@@ -1,18 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AboutApp } from './apps/AboutApp';
-import { CertificatesApp } from './apps/CertificatesApp';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ContactApp } from './apps/ContactApp';
-import { EventsApp } from './apps/EventsApp';
-import { ExperienceApp } from './apps/ExperienceApp';
-import { ProjectsApp } from './apps/ProjectsApp';
-import { ServicesApp } from './apps/ServicesApp';
-import { SystemMonitorApp } from './apps/SystemMonitorApp';
 import { TerminalApp } from './apps/TerminalApp';
 import { TrashApp } from './apps/TrashApp';
 import { MacBookScene } from './components/3d/MacBookScene';
 import { DesktopIcon, type IconVariant } from './components/os/DesktopIcon';
 import { DesktopWidgets } from './components/os/DesktopWidgets';
 import { Dock } from './components/os/Dock';
+import { FloatingFileWindowView } from './components/os/FloatingFileWindow';
+import { FinderFolderView, type FinderFolderId } from './components/os/FinderFolderShell';
 import { TopBar } from './components/os/TopBar';
 import { Window } from './components/os/Window';
 import { PreferencesProvider, usePreferences } from './state/PreferencesContext';
@@ -29,8 +24,8 @@ function shouldSkipIntroByDefault(): boolean {
 }
 
 function DesktopShell() {
-  const { content, locale } = usePreferences();
-  const { openApp } = useWindowManager();
+  const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
+  const { openApp, fileWindows } = useWindowManager();
 
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroByDefault());
   const [revealStage, setRevealStage] = useState<'writing' | 'settled'>(() =>
@@ -54,7 +49,7 @@ function DesktopShell() {
     setChromeVisible(false);
 
     const start = performance.now();
-    const writeDuration = 1250;
+    const writeDuration = 1400;
 
     const tick = (now: number) => {
       const elapsed = now - start;
@@ -63,7 +58,6 @@ function DesktopShell() {
       if (pct < 100) {
         window.requestAnimationFrame(tick);
       } else {
-        // Settle Liquid Glass into theme-contrast ink & stagger desktop folders/chrome simultaneously
         setRevealStage('settled');
         setChromeVisible(true);
       }
@@ -93,78 +87,121 @@ function DesktopShell() {
   const primaryCv =
     locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
 
-  const rightColumnIcons: {
-    id: string;
-    label: string;
-    variant: IconVariant;
-    action: () => void;
-  }[] = [
-    {
-      id: 'projects',
-      label: content.ui.apps.projects.desktopLabel,
-      variant: 'folder',
-      action: () => openApp('projects'),
-    },
-    {
-      id: 'experience',
-      label: content.ui.apps.experience.desktopLabel,
-      variant: 'folder',
-      action: () => openApp('experience'),
-    },
-    {
-      id: 'services',
-      label: content.ui.apps.services.desktopLabel,
-      variant: 'folder',
-      action: () => openApp('services'),
-    },
-    {
-      id: 'skills',
-      label: content.ui.apps.skills.desktopLabel,
-      variant: 'skills',
-      action: () => openApp('skills'),
-    },
-    {
-      id: 'certificates',
-      label: content.ui.apps.certificates.desktopLabel,
-      variant: 'certificates',
-      action: () => openApp('certificates'),
-    },
-    {
-      id: 'events',
-      label: content.ui.apps.events.desktopLabel,
-      variant: 'events',
-      action: () => openApp('events'),
-    },
-    {
-      id: 'terminal',
-      label: content.ui.apps.terminal.desktopLabel,
-      variant: 'terminal',
-      action: () => openApp('terminal'),
-    },
-    {
-      id: 'contact',
-      label: content.ui.apps.contact.desktopLabel,
-      variant: 'contact',
-      action: () => openApp('contact'),
-    },
+  // Staggered macOS desktop coordinates (free-draggable anywhere on screen!)
+  const desktopIcons = useMemo(() => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 720;
+    const colRight = Math.max(w - 134, 720);
+    const colRightInner = Math.max(w - 252, 600);
+    const bottomRow = Math.max(h - 190, 420);
+
+    return [
+      {
+        id: 'resume',
+        label: locale === 'es' ? 'CV_Saul.pdf' : 'Resume.pdf',
+        variant: 'pdf' as IconVariant,
+        pos: { x: 28, y: bottomRow },
+        action: () => window.open(primaryCv, '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'about',
+        label: content.ui.apps.about.desktopLabel,
+        variant: 'folder' as IconVariant,
+        pos: { x: 146, y: bottomRow },
+        action: () => openApp('about'),
+      },
+      {
+        id: 'projects',
+        label: content.ui.apps.projects.desktopLabel,
+        variant: 'folder' as IconVariant,
+        pos: { x: colRightInner, y: 60 },
+        action: () => openApp('projects'),
+      },
+      {
+        id: 'experience',
+        label: content.ui.apps.experience.desktopLabel,
+        variant: 'folder' as IconVariant,
+        pos: { x: colRight, y: 60 },
+        action: () => openApp('experience'),
+      },
+      {
+        id: 'services',
+        label: content.ui.apps.services.desktopLabel,
+        variant: 'folder' as IconVariant,
+        pos: { x: colRightInner, y: 162 },
+        action: () => openApp('services'),
+      },
+      {
+        id: 'skills',
+        label: content.ui.apps.skills.desktopLabel,
+        variant: 'skills' as IconVariant,
+        pos: { x: colRight, y: 162 },
+        action: () => openApp('skills'),
+      },
+      {
+        id: 'certificates',
+        label: content.ui.apps.certificates.desktopLabel,
+        variant: 'certificates' as IconVariant,
+        pos: { x: colRightInner, y: 264 },
+        action: () => openApp('certificates'),
+      },
+      {
+        id: 'events',
+        label: content.ui.apps.events.desktopLabel,
+        variant: 'events' as IconVariant,
+        pos: { x: colRight, y: 264 },
+        action: () => openApp('events'),
+      },
+      {
+        id: 'terminal',
+        label: content.ui.apps.terminal.desktopLabel,
+        variant: 'terminal' as IconVariant,
+        pos: { x: colRightInner, y: 366 },
+        action: () => openApp('terminal'),
+      },
+      {
+        id: 'contact',
+        label: content.ui.apps.contact.desktopLabel,
+        variant: 'contact' as IconVariant,
+        pos: { x: colRight, y: 366 },
+        action: () => openApp('contact'),
+      },
+      {
+        id: 'trash',
+        label: content.ui.apps.trash.desktopLabel,
+        variant: 'trash' as IconVariant,
+        pos: { x: colRight, y: bottomRow },
+        action: () => openApp('trash'),
+      },
+    ];
+  }, [content.ui.apps, locale, openApp, primaryCv]);
+
+  const finderFolders: FinderFolderId[] = [
+    'about',
+    'projects',
+    'experience',
+    'services',
+    'skills',
+    'certificates',
+    'events',
   ];
 
-  const appComponents: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
-    { id: 'about', render: () => <AboutApp /> },
-    { id: 'experience', render: () => <ExperienceApp /> },
-    { id: 'projects', noPadding: true, render: () => <ProjectsApp /> },
-    { id: 'services', render: () => <ServicesApp /> },
-    { id: 'skills', render: () => <SystemMonitorApp /> },
-    { id: 'certificates', render: () => <CertificatesApp /> },
-    { id: 'events', render: () => <EventsApp /> },
+  const standaloneApps: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
     { id: 'terminal', noPadding: true, render: () => <TerminalApp /> },
     { id: 'contact', render: () => <ContactApp /> },
     { id: 'trash', render: () => <TrashApp /> },
   ];
 
   return (
-    <main className="os-root" data-testid="os-desktop">
+    <main
+      className={`os-root ${localeTransitioning ? 'is-locale-switching' : ''}`}
+      data-testid="os-desktop"
+    >
       <div className="os-backdrop-vignette" aria-hidden="true" />
+      <div
+        className={`theme-transition-overlay ${themeTransitioning ? 'is-active' : ''}`}
+        aria-hidden="true"
+      />
 
       <TopBar visible={chromeVisible} onReplayIntro={handleReplayIntro} />
 
@@ -174,51 +211,41 @@ function DesktopShell() {
         chromeVisible={chromeVisible}
       />
 
-      {/* Bottom-left quick icons (like Inika Jhamvar reference: Resume.pdf + About Me) */}
-      <div className="desktop-icons-left-bottom">
-        <DesktopIcon
-          label={locale === 'es' ? 'CV_Saul.pdf' : 'Resume.pdf'}
-          variant="pdf"
-          visible={chromeVisible}
-          staggerIndex={0}
-          testId="desktop-icon-resume"
-          onClick={() => window.open(primaryCv, '_blank', 'noopener,noreferrer')}
-        />
-        <DesktopIcon
-          label={content.ui.apps.about.desktopLabel}
-          variant="folder"
-          visible={chromeVisible}
-          staggerIndex={1}
-          testId="desktop-icon-about"
-          onClick={() => openApp('about')}
-        />
-      </div>
-
-      {/* Right-side desktop folders & apps + Trash */}
-      <div className="desktop-icons-column">
-        {rightColumnIcons.map((item, idx) => (
+      {/* Free-draggable Desktop Icons (staggered like macOS / Inika Jhamvar) */}
+      <div className="desktop-icons-free-layer">
+        {desktopIcons.map((item, idx) => (
           <DesktopIcon
             key={item.id}
             label={item.label}
             variant={item.variant}
             visible={chromeVisible}
-            staggerIndex={idx + 2}
+            staggerIndex={idx}
+            initialPos={item.pos}
             testId={`desktop-icon-${item.id}`}
             onClick={item.action}
           />
         ))}
-        <DesktopIcon
-          label={content.ui.apps.trash.desktopLabel}
-          variant="trash"
-          visible={chromeVisible}
-          staggerIndex={rightColumnIcons.length + 2}
-          testId="desktop-icon-trash"
-          onClick={() => openApp('trash')}
-        />
       </div>
 
-      {/* Window Manager Layer */}
-      {appComponents.map(({ id, noPadding, render }) => (
+      {/* Compact Finder Folder Windows (click any file to open a larger separate window!) */}
+      {finderFolders.map((folderId) => (
+        <Window
+          key={folderId}
+          id={folderId}
+          title={content.ui.apps[folderId].title}
+          noPadding
+        >
+          <FinderFolderView initialFolder={folderId} />
+        </Window>
+      ))}
+
+      {/* Separate, larger floating File Viewer Windows (aboutme.md, IMG_Saul.png, Projects, Cert previews) */}
+      {fileWindows.map((file) => (
+        <FloatingFileWindowView key={file.id} file={file} />
+      ))}
+
+      {/* Standalone utility apps (Terminal, Contact, Trash) */}
+      {standaloneApps.map(({ id, noPadding, render }) => (
         <Window key={id} id={id} title={content.ui.apps[id].title} noPadding={noPadding}>
           {render()}
         </Window>

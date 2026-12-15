@@ -1,62 +1,76 @@
 :root,
 html[data-theme='dark'] {
-  --bg-canvas: #09070d;
+  --bg-canvas: #0e1014;
   --wallpaper-url: url('/wallpapers/dark.jpg');
-  --topbar-bg: rgba(13, 11, 20, 0.62);
-  --dock-bg: rgba(20, 16, 30, 0.56);
-  --window-bg: rgba(18, 15, 26, 0.86);
-  --window-header-bg: rgba(27, 23, 39, 0.9);
-  --sidebar-bg: rgba(13, 10, 20, 0.72);
-  --surface-card: rgba(255, 255, 255, 0.045);
-  --surface-card-hover: rgba(255, 255, 255, 0.08);
-  --text-primary: #f5f3f9;
-  --text-secondary: #b4adc4;
-  --text-muted: #7f7892;
-  --hero-prefix: rgba(235, 229, 248, 0.76);
-  --hero-ink: #fbf9ff;
-  --accent: #b97cff;
-  --accent-soft: rgba(185, 124, 255, 0.16);
-  --accent-border: rgba(185, 124, 255, 0.38);
-  --border-glass: rgba(255, 255, 255, 0.13);
+  --backdrop-scrim: radial-gradient(circle at 60% 48%, transparent 45%, rgba(6, 8, 12, 0.28) 100%);
+  --topbar-bg: rgba(18, 20, 26, 0.68);
+  --dock-bg: rgba(24, 27, 34, 0.62);
+  --window-bg: rgba(22, 24, 30, 0.88);
+  --window-header-bg: rgba(30, 33, 41, 0.92);
+  --sidebar-bg: rgba(17, 19, 24, 0.78);
+  --surface-card: rgba(255, 255, 255, 0.05);
+  --surface-card-hover: rgba(255, 255, 255, 0.09);
+  --text-primary: #f2f4f8;
+  --text-secondary: #adb5c2;
+  --text-muted: #788294;
+  --hero-prefix: rgba(235, 240, 248, 0.78);
+  --hero-ink: #f6f8fc;
+  --accent: #6ea8fe;
+  --accent-soft: rgba(110, 168, 254, 0.16);
+  --accent-border: rgba(110, 168, 254, 0.38);
+  --border-glass: rgba(255, 255, 255, 0.14);
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --shadow-window: 0 28px 70px rgba(0, 0, 0, 0.62), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
-  --icon-label-bg: rgba(10, 8, 16, 0.52);
-  --icon-label-text: #f6f4fb;
-  --sticky-bg: #f6e79c;
-  --sticky-ink: #262214;
-  --sticky-muted: #655d3e;
-  --folder-front: #8f62e8;
-  --folder-back: #6841b8;
+  --shadow-window: 0 28px 70px rgba(0, 0, 0, 0.64), 0 1px 0 rgba(255, 255, 255, 0.09) inset;
+  --icon-label-bg: rgba(15, 17, 22, 0.62);
+  --icon-label-text: #f1f4f9;
+  --icon-tile-bg: rgba(36, 40, 50, 0.82);
+  --sticky-bg: rgba(32, 34, 41, 0.84);
+  --sticky-ink: #eef1f6;
+  --sticky-muted: #8b94a4;
+  --folder-front: #52749a;
+  --folder-back: #395370;
+  --status-dot: #6ea8fe;
+  --terminal-bg: #111318;
+  --terminal-fg: #edf1f7;
+  --terminal-prompt: #6ea8fe;
+  --terminal-muted: #b8c2d1;
 }
 
 html[data-theme='light'] {
   --bg-canvas: #b7beb1;
   --wallpaper-url: url('/wallpapers/light.jpg');
-  --topbar-bg: rgba(246, 247, 243, 0.68);
-  --dock-bg: rgba(247, 248, 244, 0.62);
-  --window-bg: rgba(250, 250, 246, 0.9);
-  --window-header-bg: rgba(240, 242, 236, 0.92);
-  --sidebar-bg: rgba(233, 236, 228, 0.82);
-  --surface-card: rgba(24, 34, 27, 0.045);
-  --surface-card-hover: rgba(24, 34, 27, 0.08);
-  --text-primary: #18211a;
-  --text-secondary: #48544b;
-  --text-muted: #6c786e;
-  --hero-prefix: rgba(24, 33, 26, 0.66);
-  --hero-ink: #141c16;
-  --accent: #2e5e46;
-  --accent-soft: rgba(46, 94, 70, 0.13);
-  --accent-border: rgba(46, 94, 70, 0.32);
-  --border-glass: rgba(24, 33, 26, 0.13);
-  --border-subtle: rgba(24, 33, 26, 0.08);
-  --shadow-window: 0 24px 58px rgba(22, 30, 24, 0.22), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
-  --icon-label-bg: rgba(248, 249, 245, 0.72);
-  --icon-label-text: #162018;
-  --sticky-bg: #f8eba8;
-  --sticky-ink: #242114;
-  --sticky-muted: #665e3e;
-  --folder-front: #4a7c62;
-  --folder-back: #345c47;
+  --backdrop-scrim: radial-gradient(circle at 60% 48%, transparent 40%, rgba(20, 26, 22, 0.1) 100%);
+  --topbar-bg: rgba(246, 247, 245, 0.74);
+  --dock-bg: rgba(247, 248, 246, 0.68);
+  --window-bg: rgba(250, 251, 250, 0.92);
+  --window-header-bg: rgba(239, 242, 245, 0.94);
+  --sidebar-bg: rgba(231, 235, 240, 0.86);
+  --surface-card: rgba(22, 30, 42, 0.045);
+  --surface-card-hover: rgba(22, 30, 42, 0.085);
+  --text-primary: #18202b;
+  --text-secondary: #475569;
+  --text-muted: #6b7788;
+  --hero-prefix: rgba(24, 32, 43, 0.66);
+  --hero-ink: #141c26;
+  --accent: #316291;
+  --accent-soft: rgba(49, 98, 145, 0.13);
+  --accent-border: rgba(49, 98, 145, 0.34);
+  --border-glass: rgba(24, 32, 43, 0.13);
+  --border-subtle: rgba(24, 32, 43, 0.08);
+  --shadow-window: 0 24px 58px rgba(18, 26, 38, 0.2), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --icon-label-bg: rgba(248, 250, 252, 0.78);
+  --icon-label-text: #16202b;
+  --icon-tile-bg: rgba(248, 250, 252, 0.88);
+  --sticky-bg: rgba(246, 244, 236, 0.9);
+  --sticky-ink: #1c232d;
+  --sticky-muted: #687280;
+  --folder-front: #5278a0;
+  --folder-back: #3b5a7c;
+  --status-dot: #16a34a;
+  --terminal-bg: #f4f6f9;
+  --terminal-fg: #18202b;
+  --terminal-prompt: #316291;
+  --terminal-muted: #4b5a6d;
 }
 
 *,
@@ -109,7 +123,8 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 62% 48%, transparent 40%, rgba(0, 0, 0, 0.16) 100%);
+  background: var(--backdrop-scrim);
+  transition: background 0.35s ease;
 }
 
 /* Top Menu Bar */
@@ -164,8 +179,8 @@ input:focus-visible {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--status-dot);
+  box-shadow: 0 0 8px var(--status-dot);
 }
 
 .topbar-btn {
@@ -206,15 +221,35 @@ input:focus-visible {
   font-weight: 500;
 }
 
-/* Editorial Hero + Liquid Glass Writing Reveal */
+/* Editorial Hero + Liquid Glass Writing Reveal (Centered!) */
 .desktop-hero {
   position: absolute;
-  left: 54%;
-  top: 46%;
+  left: 50%;
+  top: 47%;
   transform: translate(-50%, -50%);
   text-align: center;
   pointer-events: none;
   z-index: 2;
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.os-root.is-locale-switching .desktop-hero,
+.os-root.is-locale-switching .sticky-note {
+  opacity: 0.65;
+}
+
+.theme-transition-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1100;
+  opacity: 0;
+  background: radial-gradient(circle at 86% 4%, var(--accent-soft) 0%, transparent 65%);
+  transition: opacity 0.24s ease;
+}
+
+.theme-transition-overlay.is-active {
+  opacity: 0.7;
 }
 
 .desktop-hero-prefix {
@@ -233,14 +268,35 @@ input:focus-visible {
 
 .desktop-hero-title {
   margin: 0;
+  padding: 6px 24px 10px;
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-size: clamp(64px, 8.5vw, 124px);
-  line-height: 0.94;
+  line-height: 0.96;
   letter-spacing: -0.02em;
   color: var(--hero-ink);
-  transition: color 0.22s ease, filter 0.35s ease;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: baseline;
+  transition: color 0.26s ease, filter 0.35s ease;
+}
+
+.hero-letter {
+  display: inline-block;
+  transform-origin: center bottom;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.32s ease;
+  cursor: default;
+  will-change: transform;
+}
+
+.hero-letter:hover {
+  transform: scale(1.18) translateY(-4px);
+  color: var(--accent);
+}
+
+.desktop-hero.is-liquid-glass .hero-letter {
+  color: inherit;
 }
 
 /* Liquid Glass active state during reveal */
@@ -266,7 +322,12 @@ input:focus-visible {
 
 .liquid-reveal-mask {
   display: inline-block;
-  clip-path: inset(0 calc(100% - var(--write-progress, 100%)) 0 0);
+  padding: 0 18px;
+  clip-path: none;
+}
+
+.desktop-hero.is-liquid-glass .liquid-reveal-mask {
+  clip-path: inset(-18% calc(100% - var(--write-progress, 100%)) -18% -18px);
   transition: clip-path 0.08s linear;
 }
 
@@ -302,11 +363,14 @@ input:focus-visible {
   padding: 15px 16px 16px;
   background: var(--sticky-bg);
   color: var(--sticky-ink);
-  border-radius: 10px;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
   z-index: 4;
   transform: rotate(-1.2deg);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, background 0.3s ease;
 }
 
 .sticky-note.is-hidden {
@@ -382,12 +446,27 @@ input:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   transition:
     background 0.18s ease,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.48s ease;
   transition-delay: var(--stagger-delay, 0ms);
+}
+
+.desktop-icon-btn.is-free-placed {
+  position: absolute;
+  z-index: 5;
+}
+
+.desktop-icon-btn.is-dragging {
+  cursor: grabbing;
+  z-index: 40;
+  transition: none;
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--border-glass);
 }
 
 .desktop-icon-btn.is-hidden {
@@ -502,25 +581,130 @@ input:focus-visible {
   border: 1px solid var(--border-glass);
   box-shadow: var(--shadow-window);
   overflow: hidden;
-  animation: windowPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: windowPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
 }
 
-.os-window.is-maximized {
-  left: 10px !important;
-  top: 42px !important;
-  width: calc(100vw - 20px) !important;
-  height: calc(100vh - 118px) !important;
+.os-window.is-minimizing {
+  animation: windowMinimize 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
 }
 
 @keyframes windowPop {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.94) translateY(14px);
   }
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
+}
+
+@keyframes windowMinimize {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.28) translateY(42vh);
+  }
+}
+
+.window-resize-e {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  bottom: 14px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.window-resize-s {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.window-resize-se {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+
+.window-resize-se::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  opacity: 0.55;
+  border-radius: 0 0 2px 0;
+}
+
+/* Finder File Grid (Inika Jhamvar style) */
+.finder-file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 14px;
+}
+
+.finder-file-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.finder-file-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface-card-hover);
+  border-color: var(--accent-border);
+}
+
+.finder-file-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.finder-file-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.finder-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .window-titlebar {
@@ -734,10 +918,10 @@ input:focus-visible {
   border-color: var(--accent-border);
 }
 
-/* Terminal App */
+/* Terminal App (adapts to Dark & Light mode!) */
 .terminal-shell {
-  background: #0c0a12;
-  color: #e9e4f5;
+  background: var(--terminal-bg);
+  color: var(--terminal-fg);
   font-family: 'JetBrains Mono', monospace;
   font-size: 12.5px;
   line-height: 1.55;
@@ -748,10 +932,11 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .terminal-prompt {
-  color: #b97cff;
+  color: var(--terminal-prompt);
   font-weight: 600;
 }
 
@@ -765,7 +950,7 @@ input:focus-visible {
   flex: 1;
   background: transparent;
   border: none;
-  color: #f7f5ff;
+  color: var(--terminal-fg);
   font-family: 'JetBrains Mono', monospace;
   font-size: 12.5px;
   outline: none;
@@ -803,6 +988,48 @@ input:focus-visible {
 
 .intro-skip-btn:hover {
   background: rgba(35, 28, 54, 0.85);
+}
+
+.intro-loading-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1260;
+  background: #cfc6b8;
+  color: #3a3128;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.intro-loading-curtain.is-ready {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-loading-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #5c4330;
+  animation: introPulse 1s ease-in-out infinite;
+}
+
+@keyframes introPulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
 }
 
 .intro-caption {
@@ -849,13 +1076,7 @@ input:focus-visible {
     font-size: 58px;
   }
 
-  .desktop-icons-column,
-  .desktop-icons-left-bottom {
-    position: relative;
-    top: auto;
-    right: auto;
-    left: auto;
-    bottom: auto;
+  .desktop-icons-free-layer {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
@@ -863,7 +1084,10 @@ input:focus-visible {
     margin-bottom: 12px;
   }
 
-  .desktop-icon-btn {
+  .desktop-icon-btn.is-free-placed {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
     width: 100%;
   }
 

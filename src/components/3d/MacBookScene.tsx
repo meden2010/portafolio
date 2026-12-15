@@ -10,48 +10,149 @@ interface MacBookSceneProps {
 
 type IntroPhase = 'sitting' | 'opening' | 'login' | 'zooming';
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function smootherstep(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
 }
 
-function clamp01(v: number): number {
-  return Math.max(0, Math.min(1, v));
-}
-
-function DeskEnvironment() {
+function RoomAndDeskEnvironment() {
   return (
     <group>
-      {/* Matte architectural desk surface */}
-      <mesh position={[0, -0.012, -0.02]} receiveShadow>
-        <boxGeometry args={[1.5, 0.024, 0.86]} />
-        <meshStandardMaterial color="#15131c" roughness={0.72} metalness={0.12} />
+      {/* Back wall (warm cream/sand plaster) */}
+      <mesh position={[0, 0.55, -0.78]} receiveShadow>
+        <planeGeometry args={[5.2, 2.8]} />
+        <meshStandardMaterial color="#d8cfc2" roughness={0.92} />
       </mesh>
 
-      {/* Subtle desk mat under the MacBook */}
-      <mesh position={[0, 0.0005, -0.01]} receiveShadow>
-        <boxGeometry args={[0.68, 0.0015, 0.38]} />
-        <meshStandardMaterial color="#0d0b12" roughness={0.9} metalness={0.05} />
+      {/* Left wall with soft warm daylight feel */}
+      <mesh position={[-1.45, 0.55, 0.2]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[2.6, 2.8]} />
+        <meshStandardMaterial color="#cfc5b7" roughness={0.94} />
       </mesh>
 
-      {/* Subtle chair edge / armrest silhouettes visible only while sitting down */}
-      <mesh position={[-0.29, -0.08, 0.44]}>
-        <boxGeometry args={[0.045, 0.03, 0.28]} />
-        <meshStandardMaterial color="#191622" roughness={0.6} />
+      {/* Right wall */}
+      <mesh position={[1.45, 0.55, 0.2]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[2.6, 2.8]} />
+        <meshStandardMaterial color="#c8beb0" roughness={0.94} />
       </mesh>
-      <mesh position={[0.29, -0.08, 0.44]}>
-        <boxGeometry args={[0.045, 0.03, 0.28]} />
-        <meshStandardMaterial color="#191622" roughness={0.6} />
+
+      {/* Soft window light panel on left wall */}
+      <mesh position={[-1.43, 0.62, -0.15]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[0.9, 1.05]} />
+        <meshBasicMaterial color="#fff7e8" />
+      </mesh>
+
+      {/* Minimal framed wall print behind desk */}
+      <group position={[0.42, 0.52, -0.76]}>
+        <mesh>
+          <boxGeometry args={[0.38, 0.46, 0.018]} />
+          <meshStandardMaterial color="#4e3624" roughness={0.65} />
+        </mesh>
+        <mesh position={[0, 0, 0.01]}>
+          <planeGeometry args={[0.33, 0.41]} />
+          <meshStandardMaterial color="#efe9df" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, -0.02, 0.012]}>
+          <circleGeometry args={[0.09, 32]} />
+          <meshStandardMaterial color="#6c8472" roughness={0.8} />
+        </mesh>
+      </group>
+
+      {/* Subtle wooden wall shelf on left */}
+      <mesh position={[-0.56, 0.42, -0.71]} castShadow receiveShadow>
+        <boxGeometry args={[0.52, 0.022, 0.14]} />
+        <meshStandardMaterial color="#6f4a30" roughness={0.7} />
+      </mesh>
+
+      {/* Warm brown walnut/oak wooden desk */}
+      <mesh position={[0, -0.016, -0.04]} receiveShadow castShadow>
+        <boxGeometry args={[1.65, 0.032, 0.92]} />
+        <meshStandardMaterial color="#7d5336" roughness={0.62} metalness={0.06} />
+      </mesh>
+
+      {/* Slightly darker wooden front edge trim */}
+      <mesh position={[0, -0.016, 0.422]}>
+        <boxGeometry args={[1.65, 0.032, 0.008]} />
+        <meshStandardMaterial color="#5d3b24" roughness={0.58} metalness={0.08} />
+      </mesh>
+
+      {/* Warm charcoal felt desk pad under the MacBook */}
+      <mesh position={[0, 0.0006, -0.01]} receiveShadow>
+        <boxGeometry args={[0.66, 0.0014, 0.36]} />
+        <meshStandardMaterial color="#2c2927" roughness={0.92} metalness={0.02} />
+      </mesh>
+
+      {/* Desk lamp silhouette on the left */}
+      <group position={[-0.52, 0, -0.22]}>
+        <mesh position={[0, 0.009, 0]} castShadow>
+          <cylinderGeometry args={[0.065, 0.072, 0.018, 28]} />
+          <meshStandardMaterial color="#2b2725" roughness={0.45} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.16, -0.02]} rotation={[0.14, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.008, 0.008, 0.32, 16]} />
+          <meshStandardMaterial color="#2b2725" roughness={0.4} metalness={0.5} />
+        </mesh>
+        <mesh position={[0.04, 0.31, 0.02]} rotation={[0.35, 0, -0.45]} castShadow>
+          <coneGeometry args={[0.075, 0.1, 24]} />
+          <meshStandardMaterial color="#302b28" roughness={0.4} metalness={0.35} />
+        </mesh>
+      </group>
+
+      {/* Real ceramic coffee mug with side handle, hollow rim, and espresso + crema */}
+      <group position={[0.39, 0, 0.04]} rotation={[0, 0.15, 0]}>
+        {/* Outer ceramic body (open top so coffee sits visibly inside) */}
+        <mesh position={[0, 0.046, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.041, 0.036, 0.092, 36, 1, true]} />
+          <meshStandardMaterial color="#f2ece2" roughness={0.28} metalness={0.04} side={THREE.DoubleSide} />
+        </mesh>
+        {/* Inner bottom */}
+        <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.036, 32]} />
+          <meshStandardMaterial color="#ded6ca" roughness={0.5} />
+        </mesh>
+        {/* Soft rounded ceramic lip */}
+        <mesh position={[0, 0.092, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.039, 0.0045, 16, 36]} />
+          <meshStandardMaterial color="#f8f3eb" roughness={0.24} metalness={0.04} />
+        </mesh>
+        {/* Dark coffee surface clearly visible inside the mug rim */}
+        <mesh position={[0, 0.086, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.0385, 32]} />
+          <meshStandardMaterial color="#3c2213" roughness={0.18} metalness={0.08} />
+        </mesh>
+        {/* Subtle crema ring */}
+        <mesh position={[0, 0.0866, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.024, 0.0365, 32]} />
+          <meshStandardMaterial color="#96633d" roughness={0.35} />
+        </mesh>
+        {/* Ceramic handle (C-curve torus facing right-front) */}
+        <mesh position={[0.041, 0.05, 0]} rotation={[0, 0, -Math.PI / 2]}>
+          <torusGeometry args={[0.024, 0.006, 16, 28, Math.PI]} />
+          <meshStandardMaterial color="#f2ece2" roughness={0.28} metalness={0.04} />
+        </mesh>
+      </group>
+
+      {/* Subtle office chair armrests at bottom edge while sitting */}
+      <mesh position={[-0.31, -0.09, 0.45]}>
+        <boxGeometry args={[0.048, 0.03, 0.28]} />
+        <meshStandardMaterial color="#2a2625" roughness={0.65} />
+      </mesh>
+      <mesh position={[0.31, -0.09, 0.45]}>
+        <boxGeometry args={[0.048, 0.03, 0.28]} />
+        <meshStandardMaterial color="#2a2625" roughness={0.65} />
       </mesh>
     </group>
   );
 }
 
 interface RigProps {
+  canStart: boolean;
+  onReady: () => void;
   onComplete: () => void;
   onPhaseChange: (phase: IntroPhase) => void;
 }
 
-function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
+function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) {
   const gltf = useGLTF('/models/macbook/scene.gltf');
   const { camera } = useThree();
   const { content, theme } = usePreferences();
@@ -60,13 +161,34 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
   const clip = gltf.animations[0];
 
   const elapsedRef = useRef(0);
+  const warmupFramesRef = useRef(0);
+  const readyFiredRef = useRef(false);
   const completedRef = useRef(false);
   const lastPhaseRef = useRef<IntroPhase>('sitting');
+  const screenDivRef = useRef<HTMLDivElement | null>(null);
   const [passwordCount, setPasswordCount] = useState(0);
   const [unlocked, setUnlocked] = useState(false);
-  const [screenVisible, setScreenVisible] = useState(false);
+  const [screenMounted, setScreenMounted] = useState(false);
 
-  // Start lid at t = 4.0s (verified 100% closed state in Close_Open)
+  // Darken built-in glTF XDR screen material so it looks cleanly off while opening (no green bleed)
+  useEffect(() => {
+    gltf.scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat.name === 'Display_XDR' && 'emissiveIntensity' in mat) {
+            const std = mat as THREE.MeshStandardMaterial;
+            std.emissiveIntensity = 0;
+            std.color.set('#0a0a0d');
+            std.roughness = 0.14;
+            std.metalness = 0.2;
+          }
+        }
+      }
+    });
+  }, [gltf.scene]);
+
+  // Start lid at t = 4.0s (100% closed state in Close_Open)
   useEffect(() => {
     if (!clip) return;
     const action = mixer.clipAction(clip);
@@ -82,41 +204,64 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
+    // Let WebGL finish initial shader/texture upload before lifting loading curtain or advancing clock
+    if (warmupFramesRef.current < 4) {
+      warmupFramesRef.current += 1;
+      return;
+    }
+
+    if (!readyFiredRef.current) {
+      readyFiredRef.current = true;
+      onReady();
+    }
+
+    // Hold camera & lid at starting pose while the 3s curtain is visible
+    if (!canStart) {
+      camera.position.set(0.12, 0.6, 0.92);
+      lookTarget.set(0, 0.03, -0.05);
+      camera.lookAt(lookTarget);
+      return;
+    }
+
+    const dt = Math.min(delta, 0.033);
     elapsedRef.current += dt;
     const t = elapsedRef.current;
 
-    // Phase tracking
+    // Phase timeline (~7.2s total, silky smooth):
+    // 0.0s -> 1.8s : sitting down in the chair
+    // 1.8s -> 3.6s : opening MacBook lid (screen stays cleanly off until lid is 100% open!)
+    // 3.6s -> 5.7s : Lock Screen fades in smoothly (0->1), types password, unlocks
+    // 5.7s -> 7.1s : Smooth zoom directly into the XDR screen
     let nextPhase: IntroPhase = 'sitting';
-    if (t >= 5.1) nextPhase = 'zooming';
-    else if (t >= 3.2) nextPhase = 'login';
-    else if (t >= 1.5) nextPhase = 'opening';
+    if (t >= 5.7) nextPhase = 'zooming';
+    else if (t >= 3.6) nextPhase = 'login';
+    else if (t >= 1.8) nextPhase = 'opening';
 
     if (nextPhase !== lastPhaseRef.current) {
       lastPhaseRef.current = nextPhase;
       onPhaseChange(nextPhase);
     }
 
-    // 1. POV Walk & Sit in chair (0.0s -> 1.5s)
-    if (t < 1.5) {
-      const p = easeInOutCubic(clamp01(t / 1.5));
-      const stepBob = Math.sin(t * 7.5) * 0.012 * (1 - p);
+    // 1. POV approach & sit down (0.0s -> 1.8s)
+    if (t < 1.8) {
+      const p = smootherstep(t / 1.8);
+      const gentleBob = Math.sin(p * Math.PI) * 0.01;
       camera.position.set(
-        THREE.MathUtils.lerp(0.14, 0, p),
-        THREE.MathUtils.lerp(0.62, 0.29, p) + stepBob,
-        THREE.MathUtils.lerp(0.92, 0.44, p)
+        THREE.MathUtils.lerp(0.12, 0, p),
+        THREE.MathUtils.lerp(0.6, 0.285, p) + gentleBob,
+        THREE.MathUtils.lerp(0.92, 0.45, p)
       );
-      lookTarget.set(0, THREE.MathUtils.lerp(0.03, 0.07, p), -0.05);
+      lookTarget.set(0, THREE.MathUtils.lerp(0.03, 0.075, p), -0.05);
       camera.lookAt(lookTarget);
     }
 
-    // 2. Open MacBook Pro lid via Close_Open clip (1.5s -> 3.2s => clip 4.55s -> 7.0s)
+    // 2. Smooth lid opening (1.8s -> 3.6s => clip 4.55s -> 7.0s)
     if (clip) {
       const action = mixer.clipAction(clip);
-      if (t < 1.5) {
+      if (t < 1.8) {
         action.time = 4.0;
-      } else if (t <= 3.2) {
-        const openP = easeInOutCubic(clamp01((t - 1.5) / 1.7));
+      } else if (t <= 3.6) {
+        const openP = smootherstep((t - 1.8) / 1.8);
         action.time = THREE.MathUtils.lerp(4.55, 7.0, openP);
       } else {
         action.time = 7.0;
@@ -124,51 +269,54 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
       mixer.update(0);
     }
 
-    if (t >= 1.5 && t < 5.1) {
-      const settleP = easeInOutCubic(clamp01((t - 1.5) / 1.7));
+    if (t >= 1.8 && t < 5.7) {
+      const settleP = smootherstep((t - 1.8) / 2.0);
       camera.position.set(
         0,
-        THREE.MathUtils.lerp(0.29, 0.245, settleP),
-        THREE.MathUtils.lerp(0.44, 0.34, settleP)
+        THREE.MathUtils.lerp(0.285, 0.242, settleP),
+        THREE.MathUtils.lerp(0.45, 0.34, settleP)
       );
       lookTarget.set(
         0,
-        THREE.MathUtils.lerp(0.07, 0.129, settleP),
-        THREE.MathUtils.lerp(-0.05, -0.163, settleP)
+        THREE.MathUtils.lerp(0.075, 0.1287, settleP),
+        THREE.MathUtils.lerp(-0.05, -0.1631, settleP)
       );
       camera.lookAt(lookTarget);
     }
 
-    // Turn on XDR Lock Screen overlay as lid opens past halfway
-    if (t >= 2.35 && !screenVisible) {
-      setScreenVisible(true);
+    // 3. ONLY mount & fade in Lock Screen AFTER lid is 100% open (t >= 3.62s) — via DOM ref (zero React re-renders)
+    if (t >= 3.55 && !screenMounted) {
+      setScreenMounted(true);
+    }
+    if (t >= 3.62 && screenDivRef.current) {
+      const nextOp = Math.min(1, (t - 3.62) / 0.42);
+      screenDivRef.current.style.opacity = String(nextOp);
     }
 
-    // 3. Password typing (3.35s -> 4.65s: 10 dots) + Enter unlock (4.75s)
-    if (t >= 3.35 && t < 4.75) {
-      const dots = Math.min(10, Math.floor(((t - 3.35) / 1.25) * 10) + 1);
+    // Password typing (4.05s -> 5.25s) + unlock (5.35s)
+    if (t >= 4.05 && t < 5.35) {
+      const dots = Math.min(10, Math.floor(((t - 4.05) / 1.15) * 10) + 1);
       if (dots !== passwordCount) {
         setPasswordCount(dots);
       }
-    } else if (t >= 4.75 && !unlocked) {
+    } else if (t >= 5.35 && !unlocked) {
       setPasswordCount(10);
       setUnlocked(true);
     }
 
-    // 4. Seamless zoom straight into the XDR display (5.1s -> 6.35s)
-    if (t >= 5.1) {
-      const zoomP = easeInOutCubic(clamp01((t - 5.1) / 1.25));
-      // Display center is [0, 0.1287, -0.1631], normal tilted 20deg upward [0, 0.342, 0.940]
+    // 4. Silky zoom directly into the XDR display (5.7s -> 7.05s)
+    if (t >= 5.7) {
+      const zoomP = smootherstep((t - 5.7) / 1.35);
       camera.position.set(
         0,
-        THREE.MathUtils.lerp(0.245, 0.146, zoomP),
+        THREE.MathUtils.lerp(0.242, 0.146, zoomP),
         THREE.MathUtils.lerp(0.34, -0.112, zoomP)
       );
       lookTarget.set(0, 0.1287, -0.1631);
       camera.lookAt(lookTarget);
     }
 
-    if (t >= 6.35 && !completedRef.current) {
+    if (t >= 7.05 && !completedRef.current) {
       completedRef.current = true;
       onComplete();
     }
@@ -180,25 +328,27 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
     <group>
       <primitive object={gltf.scene} />
 
-      {/* Crisp macOS Lock Screen projected directly onto the open 16" XDR Display */}
-      {screenVisible && (
+      {/* Rendered ONLY once the lid is fully open, fading smoothly inside the exact XDR glass */}
+      {screenMounted && (
         <Html
           transform
-          position={[0, 0.129, -0.1605]}
+          position={[0, 0.1289, -0.1599]}
           rotation={[-0.349, 0, 0]}
-          scale={0.0222}
+          scale={0.0216}
           style={{
-            width: '636px',
-            height: '412px',
+            width: '632px',
+            height: '408px',
             pointerEvents: 'none',
           }}
         >
           <div
+            ref={screenDivRef}
             style={{
-              width: '636px',
-              height: '412px',
-              borderRadius: '10px',
+              width: '632px',
+              height: '408px',
+              borderRadius: '7px',
               overflow: 'hidden',
+              opacity: 0,
               backgroundImage: `url(${wallpaperUrl})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
@@ -207,9 +357,8 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '34px 24px 36px',
-              color: '#ffffff',
+              color: theme === 'light' && unlocked ? '#18211a' : '#ffffff',
               fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
-              boxShadow: '0 0 30px rgba(185, 124, 255, 0.22)',
               position: 'relative',
             }}
           >
@@ -217,16 +366,26 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
               style={{
                 position: 'absolute',
                 inset: 0,
-                background: unlocked ? 'rgba(0,0,0,0.08)' : 'rgba(8, 7, 14, 0.34)',
+                background: unlocked
+                  ? 'rgba(0,0,0,0.02)'
+                  : 'rgba(12, 10, 18, 0.34)',
                 transition: 'background 0.45s ease',
               }}
             />
 
-            <div style={{ position: 'relative', textAlign: 'center', marginTop: 8 }}>
+            <div
+              style={{
+                position: 'relative',
+                textAlign: 'center',
+                marginTop: 8,
+                opacity: unlocked ? 0 : 1,
+                transition: 'opacity 0.35s ease',
+              }}
+            >
               <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 09:41
               </div>
-              <div style={{ fontSize: 13, opacity: 0.86, marginTop: 4 }}>
+              <div style={{ fontSize: 13, opacity: 0.9, marginTop: 4 }}>
                 {content.profile.role}
               </div>
             </div>
@@ -251,11 +410,11 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
                   height: 62,
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '2px solid rgba(255,255,255,0.7)',
+                  border: '2px solid rgba(255,255,255,0.75)',
                   boxShadow: '0 8px 20px rgba(0,0,0,0.35)',
                 }}
               />
-              <div style={{ fontSize: 15, fontWeight: 600, textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
+              <div style={{ fontSize: 15, fontWeight: 600, textShadow: '0 2px 8px rgba(0,0,0,0.45)' }}>
                 {content.profile.shortName}
               </div>
 
@@ -264,9 +423,9 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
                   width: 176,
                   height: 28,
                   borderRadius: 999,
-                  background: 'rgba(255, 255, 255, 0.22)',
+                  background: 'rgba(255, 255, 255, 0.24)',
                   backdropFilter: 'blur(14px)',
-                  border: '1px solid rgba(255,255,255,0.38)',
+                  border: '1px solid rgba(255,255,255,0.42)',
                   display: 'flex',
                   alignItems: 'center',
                   padding: '0 12px',
@@ -285,41 +444,34 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
 }
 
 export function MacBookScene({ onComplete }: MacBookSceneProps) {
-  const { content, locale } = usePreferences();
+  const { content } = usePreferences();
+  const [gpuReady, setGpuReady] = useState(false);
+  const [minDelayDone, setMinDelayDone] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [phase, setPhase] = useState<IntroPhase>('sitting');
+  const sceneReady = gpuReady && minDelayDone;
+
+  useEffect(() => {
+    const delayTimer = window.setTimeout(() => {
+      setMinDelayDone(true);
+    }, 3000);
+    return () => window.clearTimeout(delayTimer);
+  }, []);
 
   const finishIntro = () => {
     if (fadingOut) return;
     setFadingOut(true);
     window.setTimeout(() => {
       onComplete();
-    }, 420);
+    }, 520);
   };
 
-  // Fallback timer in case WebGL context is throttled or headless
   useEffect(() => {
     const safety = window.setTimeout(() => {
       finishIntro();
-    }, 8500);
+    }, 13000);
     return () => window.clearTimeout(safety);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const captionByPhase: Record<IntroPhase, string> =
-    locale === 'es'
-      ? {
-          sitting: 'Tomando asiento en el escritorio…',
-          opening: 'Abriendo MacBook Pro…',
-          login: content.lockScreenHint,
-          zooming: 'Entrando al portafolio…',
-        }
-      : {
-          sitting: 'Taking a seat at the desk…',
-          opening: 'Opening MacBook Pro…',
-          login: content.lockScreenHint,
-          zooming: 'Entering portfolio…',
-        };
 
   return (
     <div
@@ -337,35 +489,49 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
 
       <Canvas
         shadows
-        dpr={[1, 2]}
-        camera={{ fov: 38, near: 0.02, far: 12, position: [0.14, 0.62, 0.92] }}
+        dpr={[1, 1.75]}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        camera={{ fov: 38, near: 0.02, far: 12, position: [0.12, 0.6, 0.92] }}
       >
-        <color attach="background" args={['#09070f']} />
-        <ambientLight intensity={0.65} />
+        <color attach="background" args={['#cfc6b8']} />
+        <ambientLight intensity={0.92} color="#fff7ec" />
         <directionalLight
-          position={[0.8, 1.4, 1.1]}
-          intensity={1.65}
-          color="#f8f5ff"
+          position={[-1.1, 1.5, 0.9]}
+          intensity={1.55}
+          color="#fff4e2"
           castShadow
         />
-        <pointLight position={[-0.6, 0.55, -0.4]} intensity={1.4} color="#a855f7" />
-        <pointLight position={[0.55, 0.4, 0.5]} intensity={0.85} color="#fde68a" />
+        <pointLight position={[-0.48, 0.28, -0.18]} intensity={0.95} color="#ffd89b" />
+        <directionalLight position={[0.9, 1.0, 1.2]} intensity={0.7} color="#eef2ff" />
 
-        <DeskEnvironment />
+        <RoomAndDeskEnvironment />
 
         <Suspense fallback={null}>
-          <MacBookRig onComplete={finishIntro} onPhaseChange={setPhase} />
+          <MacBookRig
+            canStart={sceneReady}
+            onReady={() => setGpuReady(true)}
+            onComplete={finishIntro}
+            onPhaseChange={() => undefined}
+          />
           <ContactShadows
             position={[0, 0.001, 0]}
-            opacity={0.55}
-            scale={1.4}
+            opacity={0.42}
+            scale={1.5}
             blur={2.2}
-            far={0.6}
+            far={0.65}
+            frames={1}
+            resolution={256}
           />
         </Suspense>
       </Canvas>
 
-      <div className="intro-caption">{captionByPhase[phase]}</div>
+      {/* Smooth warm curtain until MacBook glTF + shaders are 100% rendered (no pop-in!) */}
+      <div
+        className={`intro-loading-curtain ${sceneReady ? 'is-ready' : ''}`}
+        aria-hidden={sceneReady}
+      >
+        <div className="intro-loading-dot" />
+      </div>
     </div>
   );
 }

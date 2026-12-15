@@ -22,7 +22,7 @@ const VALID_APPS: AppId[] = [
 
 export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
-  const { openApp } = useWindowManager();
+  const { openApp, openFileWindow } = useWindowManager();
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
     {
@@ -100,6 +100,12 @@ export function TerminalApp() {
     if (cmd === 'open') {
       if (arg === 'guardian' || arg === 'grimoir') {
         openApp('projects', { projectId: arg });
+        openFileWindow({
+          id: arg,
+          title: `${arg === 'guardian' ? 'Guardian' : 'Grimoir'}.app`,
+          kind: 'project',
+          refId: arg,
+        });
         pushLines(raw, [`Opening Projects → ${arg}...`]);
         return;
       }
@@ -160,7 +166,7 @@ export function TerminalApp() {
             <span className="terminal-prompt">saul@sdet-os:~$</span> {line.text}
           </div>
         ) : (
-          <div key={idx} style={{ color: '#cfc8e2', whiteSpace: 'pre-wrap' }}>
+          <div key={idx} style={{ color: 'var(--terminal-muted)', whiteSpace: 'pre-wrap' }}>
             {line.text}
           </div>
         )

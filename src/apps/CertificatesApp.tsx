@@ -1,12 +1,32 @@
-import { Award, ExternalLink } from 'lucide-react';
+import { Award, ShieldCheck } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
+import { useWindowManager } from '../state/WindowManagerContext';
 
 export function CertificatesApp() {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
+  const { openFileWindow } = useWindowManager();
   const { certificates, ui } = content;
 
   return (
     <div className="stack-md">
+      <div
+        className="surface-panel"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          fontSize: 12.5,
+          color: 'var(--text-secondary)',
+        }}
+      >
+        <ShieldCheck size={15} color="var(--accent)" />
+        <span>
+          {locale === 'es'
+            ? 'Vista protegida de solo lectura (descargas deshabilitadas).'
+            : 'Protected view-only mode (downloads disabled).'}
+        </span>
+      </div>
+
       {certificates.map((cert) => (
         <article
           key={cert.id}
@@ -39,15 +59,21 @@ export function CertificatesApp() {
             </p>
           </div>
 
-          <a
-            href={encodeURI(cert.file)}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
             className="action-btn is-primary"
+            onClick={() =>
+              openFileWindow({
+                id: `cert-${cert.id}`,
+                title: `${cert.title}.view`,
+                kind: 'cert-preview',
+                refId: cert.id,
+              })
+            }
           >
-            <ExternalLink size={13} />
+            <ShieldCheck size={13} />
             <span>{ui.labels.openPdf}</span>
-          </a>
+          </button>
         </article>
       ))}
     </div>
