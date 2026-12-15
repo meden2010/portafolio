@@ -1,26 +1,20 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import {
-  ArrowLeft,
   Award,
   Briefcase,
   Calendar,
   Cpu,
-  ExternalLink,
   FileCode2,
   FileText,
   FolderOpen,
+  Image as ImageIcon,
   Mail,
+  ShieldCheck,
   User,
   Wrench,
 } from 'lucide-react';
-import { AboutApp } from '../../apps/AboutApp';
-import { CertificatesApp } from '../../apps/CertificatesApp';
-import { EventsApp } from '../../apps/EventsApp';
-import { ExperienceApp } from '../../apps/ExperienceApp';
-import { ServicesApp } from '../../apps/ServicesApp';
-import { SystemMonitorApp } from '../../apps/SystemMonitorApp';
 import { usePreferences } from '../../state/PreferencesContext';
-import { useWindowManager } from '../../state/WindowManagerContext';
+import { useWindowManager, type FloatingFileKind } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
 
 export type FinderFolderId =
@@ -36,9 +30,10 @@ interface FinderFileItem {
   id: string;
   name: string;
   meta: string;
-  kind: 'doc' | 'code' | 'pdf' | 'app';
+  icon: 'doc' | 'code' | 'pdf' | 'app' | 'image' | 'protected';
+  kind?: FloatingFileKind;
+  refId?: string;
   href?: string;
-  renderDetail?: () => ReactNode;
 }
 
 const SIDEBAR_FOLDERS: { id: FinderFolderId; icon: typeof User }[] = [
@@ -51,40 +46,38 @@ const SIDEBAR_FOLDERS: { id: FinderFolderId; icon: typeof User }[] = [
   { id: 'events', icon: Calendar },
 ];
 
-interface FinderFolderViewProps {
-  initialFolder: FinderFolderId;
-  initialFileId?: string | null;
-}
-
-export function FinderFolderView({ initialFolder, initialFileId = null }: FinderFolderViewProps) {
+export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolderId }) {
   const { content, locale } = usePreferences();
-  const { openApp, markVisited, selectedProjectId, setSelectedProjectId } = useWindowManager();
-
+  const { openApp, markVisited, openFileWindow } = useWindowManager();
   const [activeFolder, setActiveFolder] = useState<FinderFolderId>(initialFolder);
-  const [openFileId, setOpenFileId] = useState<string | null>(initialFileId);
 
   const switchFolder = (folder: FinderFolderId) => {
     setActiveFolder(folder);
-    setOpenFileId(null);
     markVisited(folder);
   };
 
-  // Build clickable Finder files for the active folder
   const getFilesForFolder = (folder: FinderFolderId): FinderFileItem[] => {
     if (folder === 'about') {
       return [
         {
-          id: 'aboutme-txt',
+          id: 'file-about-md',
           name: locale === 'es' ? 'sobre_mi.md' : 'aboutme.md',
           meta: content.profile.role,
-          kind: 'doc',
-          renderDetail: () => <AboutApp />,
+          icon: 'doc',
+          kind: 'about-md',
+        },
+        {
+          id: 'file-about-photo',
+          name: 'IMG_Saul.png',
+          meta: locale === 'es' ? 'Foto de perfil' : 'Portrait photo',
+          icon: 'image',
+          kind: 'about-photo',
         },
         {
           id: 'cv-modern',
           name: locale === 'es' ? 'CV_Saul_Moderno.pdf' : 'Saul_Resume_Modern.pdf',
           meta: 'PDF · 1 page',
-          kind: 'pdf',
+          icon: 'pdf',
           href:
             locale === 'es'
               ? content.profile.cvFiles.modern_es
@@ -94,7 +87,7 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
           id: 'cv-ats',
           name: locale === 'es' ? 'CV_Saul_ATS.pdf' : 'Saul_Resume_ATS.pdf',
           meta: 'PDF · ATS Friendly',
-          kind: 'pdf',
+          icon: 'pdf',
           href:
             locale === 'es' ? content.profile.cvFiles.ats_es : content.profile.cvFiles.ats_en,
         },
@@ -102,99 +95,24 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
     }
 
     if (folder === 'projects') {
-      const projFiles: FinderFileItem[] = content.projects.map((p) => ({
-        id: p.id,
-        name: `${p.name}.app`,
-        meta: p.stack.slice(0, 2).join(' · '),
-        kind: 'app',
-        renderDetail: () => (
-          <div className="stack-md">
-            <div>
-              <span className="tag-chip is-accent">{p.type}</span>
-              <h2 style={{ margin: '10px 0 6px', fontSize: 23, fontWeight: 700 }}>{p.name}</h2>
-              <p className="app-lead">{p.summary}</p>
-            </div>
-            <div className="tag-list">
-              {p.stack.map((tech) => (
-                <span key={tech} className="tag-chip">
-                  {tech}
-                </span>
-              ))}
-            </div>
-            <div className="surface-panel">
-              <code
-                style={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: 12,
-                  color: 'var(--accent)',
-                }}
-              >
-                {p.architectureNote}
-              </code>
-            </div>
-            <ul
-              style={{
-                margin: 0,
-                paddingLeft: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                fontSize: 13.5,
-                lineHeight: 1.55,
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {p.highlights.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-            <div>
-              <a href={p.repo} target="_blank" rel="noreferrer" className="action-btn is-primary">
-                <ExternalLink size={14} />
-                <span>{content.ui.labels.viewRepo}</span>
-              </a>
-            </div>
-          </div>
-        ),
-      }));
-
-      const csFiles: FinderFileItem[] = content.caseStudies.map((cs, idx) => ({
-        id: cs.id,
-        name: `CaseStudy_0${idx + 1}.md`,
-        meta: cs.metric,
-        kind: 'code',
-        renderDetail: () => (
-          <div className="stack-md">
-            <div>
-              <span className="tag-chip is-accent">{cs.metric}</span>
-              <h2 style={{ margin: '10px 0 6px', fontSize: 20, fontWeight: 700 }}>{cs.title}</h2>
-              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)' }}>{cs.context}</p>
-            </div>
-            <div className="surface-panel">
-              <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{content.ui.labels.problem}</h3>
-              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-                {cs.problem}
-              </p>
-            </div>
-            <div className="surface-panel">
-              <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{content.ui.labels.solution}</h3>
-              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-                {cs.solution}
-              </p>
-            </div>
-            <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
-              <h3 style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--accent)' }}>
-                {content.ui.labels.impact}
-              </h3>
-              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-primary)' }}>
-                {cs.impact}
-              </p>
-            </div>
-          </div>
-        ),
-      }));
-
-      return [...projFiles, ...csFiles];
+      return [
+        ...content.projects.map((p) => ({
+          id: p.id,
+          name: `${p.name}.app`,
+          meta: p.stack.slice(0, 2).join(' · '),
+          icon: 'app' as const,
+          kind: 'project' as const,
+          refId: p.id,
+        })),
+        ...content.caseStudies.map((cs, idx) => ({
+          id: cs.id,
+          name: `CaseStudy_0${idx + 1}.md`,
+          meta: cs.metric,
+          icon: 'code' as const,
+          kind: 'case-study' as const,
+          refId: cs.id,
+        })),
+      ];
     }
 
     if (folder === 'experience') {
@@ -203,16 +121,9 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
           id: 'career-log',
           name: 'Career_Timeline.log',
           meta: 'Racing Cargo · GTIM (OXXO)',
-          kind: 'doc',
-          renderDetail: () => <ExperienceApp />,
+          icon: 'doc',
+          kind: 'experience',
         },
-        ...content.clients.map((c) => ({
-          id: `client-${c.name.toLowerCase().replace(/\s+/g, '-')}`,
-          name: `${c.name}.md`,
-          meta: c.project,
-          kind: 'doc' as const,
-          renderDetail: () => <ExperienceApp />,
-        })),
       ];
     }
 
@@ -222,8 +133,8 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
           id: 'all-services',
           name: locale === 'es' ? 'Paquetes_Freelance.cfg' : 'Freelance_Packages.cfg',
           meta: `${content.services.length} ${locale === 'es' ? 'servicios' : 'services'}`,
-          kind: 'code',
-          renderDetail: () => <ServicesApp />,
+          icon: 'code',
+          kind: 'services',
         },
       ];
     }
@@ -234,29 +145,21 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
           id: 'skills-monitor',
           name: locale === 'es' ? 'Monitor_Habilidades.sys' : 'Skills_Monitor.sys',
           meta: 'QA · CI/CD · Soft Skills (7)',
-          kind: 'app',
-          renderDetail: () => <SystemMonitorApp />,
+          icon: 'app',
+          kind: 'skills',
         },
       ];
     }
 
     if (folder === 'certificates') {
-      return [
-        {
-          id: 'certs-all',
-          name: locale === 'es' ? 'Lista_Certificados.md' : 'Certificates_List.md',
-          meta: `${content.certificates.length} PDFs`,
-          kind: 'doc',
-          renderDetail: () => <CertificatesApp />,
-        },
-        ...content.certificates.map((cert) => ({
-          id: cert.id,
-          name: `${cert.title.slice(0, 26)}${cert.title.length > 26 ? '…' : ''}.pdf`,
-          meta: `${cert.issuer} · ${cert.date}`,
-          kind: 'pdf' as const,
-          href: encodeURI(cert.file),
-        })),
-      ];
+      return content.certificates.map((cert) => ({
+        id: cert.id,
+        name: `${cert.title.slice(0, 24)}${cert.title.length > 24 ? '…' : ''}.view`,
+        meta: locale === 'es' ? `${cert.issuer} · Solo lectura` : `${cert.issuer} · View only`,
+        icon: 'protected' as const,
+        kind: 'cert-preview' as const,
+        refId: cert.id,
+      }));
     }
 
     return [
@@ -264,29 +167,24 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
         id: 'events-all',
         name: locale === 'es' ? 'Eventos_y_Jornadas.md' : 'Events_Log.md',
         meta: content.events[0]?.date ?? '2026',
-        kind: 'doc',
-        renderDetail: () => <EventsApp />,
+        icon: 'doc',
+        kind: 'events',
       },
     ];
   };
 
   const files = getFilesForFolder(activeFolder);
 
-  // Respect Terminal `open guardian` / `open grimoir` deep selection when in projects
-  const effectiveOpenId =
-    openFileId ??
-    (activeFolder === 'projects' && selectedProjectId && initialFolder === 'projects' && initialFileId
-      ? selectedProjectId
-      : null);
-
-  const activeFile = files.find((f) => f.id === effectiveOpenId) ?? null;
-
-  const renderFileIcon = (kind: FinderFileItem['kind']) => {
-    switch (kind) {
+  const renderFileIcon = (icon: FinderFileItem['icon']) => {
+    switch (icon) {
       case 'pdf':
         return <FileText size={28} color="#dc2626" />;
       case 'code':
         return <FileCode2 size={28} color="var(--accent)" />;
+      case 'image':
+        return <ImageIcon size={28} color="var(--accent)" />;
+      case 'protected':
+        return <ShieldCheck size={28} color="var(--accent)" />;
       case 'app':
         return <FolderOpen size={28} color="var(--accent)" />;
       default:
@@ -298,9 +196,7 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
     <div className="finder-layout" data-testid={`finder-${activeFolder}`}>
       <aside className="finder-sidebar">
         <div>
-          <div className="finder-group-title">
-            {locale === 'es' ? 'Carpetas' : 'Folders'}
-          </div>
+          <div className="finder-group-title">{locale === 'es' ? 'Carpetas' : 'Folders'}</div>
           {SIDEBAR_FOLDERS.map(({ id, icon: Icon }) => (
             <button
               key={id}
@@ -319,11 +215,7 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
           <div className="finder-group-title">
             {locale === 'es' ? 'Accesos rápidos' : 'Shortcuts'}
           </div>
-          <button
-            type="button"
-            className="finder-nav-btn"
-            onClick={() => openApp('contact')}
-          >
+          <button type="button" className="finder-nav-btn" onClick={() => openApp('contact')}>
             <Mail size={14} />
             <span>{content.ui.apps.contact.desktopLabel}</span>
           </button>
@@ -332,67 +224,52 @@ export function FinderFolderView({ initialFolder, initialFileId = null }: Finder
 
       <div className="finder-content">
         <div className="finder-breadcrumb">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {activeFile && (
-              <button
-                type="button"
-                className="action-btn"
-                data-testid="finder-back-btn"
-                onClick={() => setOpenFileId(null)}
-              >
-                <ArrowLeft size={13} />
-                <span>{locale === 'es' ? 'Archivos' : 'Files'}</span>
-              </button>
-            )}
-            <strong style={{ fontSize: 14 }}>
-              {content.ui.apps[activeFolder].desktopLabel}
-              {activeFile ? ` / ${activeFile.name}` : ''}
-            </strong>
-          </div>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          <strong style={{ fontSize: 13.5 }}>
+            {content.ui.apps[activeFolder].desktopLabel}
+          </strong>
+          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
             {files.length} {locale === 'es' ? 'elementos' : 'items'}
           </span>
         </div>
 
-        {activeFile && activeFile.renderDetail ? (
-          activeFile.renderDetail()
-        ) : (
-          <div className="finder-file-grid" data-testid="finder-file-grid">
-            {files.map((file) =>
-              file.href ? (
-                <a
-                  key={file.id}
-                  href={file.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="finder-file-card"
-                  data-testid={`finder-file-${file.id}`}
-                >
-                  {renderFileIcon(file.kind)}
-                  <span className="finder-file-name">{file.name}</span>
-                  <span className="finder-file-meta">{file.meta}</span>
-                </a>
-              ) : (
-                <button
-                  key={file.id}
-                  type="button"
-                  className="finder-file-card"
-                  data-testid={`finder-file-${file.id}`}
-                  onClick={() => {
-                    if (activeFolder === 'projects') {
-                      setSelectedProjectId(file.id);
-                    }
-                    setOpenFileId(file.id);
-                  }}
-                >
-                  {renderFileIcon(file.kind)}
-                  <span className="finder-file-name">{file.name}</span>
-                  <span className="finder-file-meta">{file.meta}</span>
-                </button>
-              )
-            )}
-          </div>
-        )}
+        <div className="finder-file-grid" data-testid="finder-file-grid">
+          {files.map((file) =>
+            file.href ? (
+              <a
+                key={file.id}
+                href={file.href}
+                target="_blank"
+                rel="noreferrer"
+                className="finder-file-card"
+                data-testid={`finder-file-${file.id}`}
+              >
+                {renderFileIcon(file.icon)}
+                <span className="finder-file-name">{file.name}</span>
+                <span className="finder-file-meta">{file.meta}</span>
+              </a>
+            ) : (
+              <button
+                key={file.id}
+                type="button"
+                className="finder-file-card"
+                data-testid={`finder-file-${file.id}`}
+                onClick={() =>
+                  file.kind &&
+                  openFileWindow({
+                    id: file.id,
+                    title: file.name,
+                    kind: file.kind,
+                    refId: file.refId,
+                  })
+                }
+              >
+                {renderFileIcon(file.icon)}
+                <span className="finder-file-name">{file.name}</span>
+                <span className="finder-file-meta">{file.meta}</span>
+              </button>
+            )
+          )}
+        </div>
       </div>
     </div>
   );

@@ -98,15 +98,37 @@ function RoomAndDeskEnvironment() {
         </mesh>
       </group>
 
-      {/* Ceramic coffee mug on the right */}
-      <group position={[0.42, 0, 0.05]}>
-        <mesh position={[0, 0.044, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.036, 0.033, 0.088, 28]} />
-          <meshStandardMaterial color="#eee7db" roughness={0.45} />
+      {/* Real ceramic coffee mug with side handle, hollow rim, and espresso + crema */}
+      <group position={[0.39, 0, 0.04]} rotation={[0, 0.15, 0]}>
+        {/* Outer ceramic body (open top so coffee sits visibly inside) */}
+        <mesh position={[0, 0.046, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.041, 0.036, 0.092, 36, 1, true]} />
+          <meshStandardMaterial color="#f2ece2" roughness={0.28} metalness={0.04} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0, 0.0885, 0]}>
-          <cylinderGeometry args={[0.031, 0.031, 0.002, 24]} />
-          <meshStandardMaterial color="#3a2315" roughness={0.25} />
+        {/* Inner bottom */}
+        <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.036, 32]} />
+          <meshStandardMaterial color="#ded6ca" roughness={0.5} />
+        </mesh>
+        {/* Soft rounded ceramic lip */}
+        <mesh position={[0, 0.092, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.039, 0.0045, 16, 36]} />
+          <meshStandardMaterial color="#f8f3eb" roughness={0.24} metalness={0.04} />
+        </mesh>
+        {/* Dark coffee surface clearly visible inside the mug rim */}
+        <mesh position={[0, 0.086, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.0385, 32]} />
+          <meshStandardMaterial color="#3c2213" roughness={0.18} metalness={0.08} />
+        </mesh>
+        {/* Subtle crema ring */}
+        <mesh position={[0, 0.0866, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.024, 0.0365, 32]} />
+          <meshStandardMaterial color="#96633d" roughness={0.35} />
+        </mesh>
+        {/* Ceramic handle (C-curve torus facing right-front) */}
+        <mesh position={[0.041, 0.05, 0]} rotation={[0, 0, -Math.PI / 2]}>
+          <torusGeometry args={[0.024, 0.006, 16, 28, Math.PI]} />
+          <meshStandardMaterial color="#f2ece2" roughness={0.28} metalness={0.04} />
         </mesh>
       </group>
 
@@ -285,12 +307,12 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
       {screenOpacity > 0.01 && (
         <Html
           transform
-          position={[0, 0.1287, -0.1604]}
+          position={[0, 0.1296, -0.1601]}
           rotation={[-0.349, 0, 0]}
-          scale={0.022}
+          scale={0.0226}
           style={{
             width: '636px',
-            height: '412px',
+            height: '416px',
             pointerEvents: 'none',
             opacity: screenOpacity,
             transition: 'opacity 0.2s ease',
@@ -299,8 +321,8 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
           <div
             style={{
               width: '636px',
-              height: '412px',
-              borderRadius: '10px',
+              height: '416px',
+              borderRadius: '8px',
               overflow: 'hidden',
               backgroundImage: `url(${wallpaperUrl})`,
               backgroundSize: 'cover',

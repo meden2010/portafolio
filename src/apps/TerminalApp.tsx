@@ -22,7 +22,7 @@ const VALID_APPS: AppId[] = [
 
 export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
-  const { openApp } = useWindowManager();
+  const { openApp, openFileWindow } = useWindowManager();
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
     {
@@ -100,6 +100,12 @@ export function TerminalApp() {
     if (cmd === 'open') {
       if (arg === 'guardian' || arg === 'grimoir') {
         openApp('projects', { projectId: arg });
+        openFileWindow({
+          id: arg,
+          title: `${arg === 'guardian' ? 'Guardian' : 'Grimoir'}.app`,
+          kind: 'project',
+          refId: arg,
+        });
         pushLines(raw, [`Opening Projects → ${arg}...`]);
         return;
       }

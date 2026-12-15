@@ -6,6 +6,7 @@ import { MacBookScene } from './components/3d/MacBookScene';
 import { DesktopIcon, type IconVariant } from './components/os/DesktopIcon';
 import { DesktopWidgets } from './components/os/DesktopWidgets';
 import { Dock } from './components/os/Dock';
+import { FloatingFileWindowView } from './components/os/FloatingFileWindow';
 import { FinderFolderView, type FinderFolderId } from './components/os/FinderFolderShell';
 import { TopBar } from './components/os/TopBar';
 import { Window } from './components/os/Window';
@@ -24,7 +25,7 @@ function shouldSkipIntroByDefault(): boolean {
 
 function DesktopShell() {
   const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
-  const { openApp, selectedProjectId } = useWindowManager();
+  const { openApp, fileWindows } = useWindowManager();
 
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroByDefault());
   const [revealStage, setRevealStage] = useState<'writing' | 'settled'>(() =>
@@ -226,7 +227,7 @@ function DesktopShell() {
         ))}
       </div>
 
-      {/* Finder-style Folder Windows (open expanded, resizable, with files inside!) */}
+      {/* Compact Finder Folder Windows (click any file to open a larger separate window!) */}
       {finderFolders.map((folderId) => (
         <Window
           key={folderId}
@@ -234,11 +235,13 @@ function DesktopShell() {
           title={content.ui.apps[folderId].title}
           noPadding
         >
-          <FinderFolderView
-            initialFolder={folderId}
-            initialFileId={folderId === 'projects' && selectedProjectId ? selectedProjectId : null}
-          />
+          <FinderFolderView initialFolder={folderId} />
         </Window>
+      ))}
+
+      {/* Separate, larger floating File Viewer Windows (aboutme.md, IMG_Saul.png, Projects, Cert previews) */}
+      {fileWindows.map((file) => (
+        <FloatingFileWindowView key={file.id} file={file} />
       ))}
 
       {/* Standalone utility apps (Terminal, Contact, Trash) */}
