@@ -315,11 +315,12 @@ input:focus-visible {
 
 .liquid-reveal-mask {
   display: inline-block;
+  padding: 0 18px;
   clip-path: none;
 }
 
 .desktop-hero.is-liquid-glass .liquid-reveal-mask {
-  clip-path: inset(0 calc(100% - var(--write-progress, 100%)) 0 0);
+  clip-path: inset(-18% calc(100% - var(--write-progress, 100%)) -18% -18px);
   transition: clip-path 0.08s linear;
 }
 
