@@ -1,0 +1,11 @@
+Model Information:
+* title:	MacBook Pro ProledXDR
+* source:	https://sketchfab.com/3d-models/macbook-pro-proledxdr-991bf2ef8d1e4100b099a320e89017a4
+* author:	Adreamyouvehadbefore (https://sketchfab.com/Adreamyouvehadbefore)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "MacBook Pro ProledXDR" (https://sketchfab.com/3d-models/macbook-pro-proledxdr-991bf2ef8d1e4100b099a320e89017a4) by Adreamyouvehadbefore (https://sketchfab.com/Adreamyouvehadbefore) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

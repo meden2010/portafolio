@@ -1,0 +1,256 @@
+{
+  "profile": {
+    "name": "Saúl Sosa Salazar",
+    "handle": "meden2010",
+    "role": "QA Automation Engineer | SDET",
+    "tagline": "Armo el sistema de calidad, no solo ejecuto casos.",
+    "location": "Nuevo León, México",
+    "email": "saul.sosa.qa@gmail.com",
+    "linkedin": "https://linkedin.com/in/saul-sosa-salazar",
+    "github": "https://github.com/meden2010",
+    "summary": "Ingeniero en Tecnologías de Software con más de 4 años en QA manual y automatizado en logística y retail/POS. Como primer QA en Racing Cargo, construí el área desde cero, reduciendo los tiempos de regresión en >90% mediante Playwright, Docker y CI/CD.",
+    "education": {
+      "degree": "Ingeniería en Tecnologías de Software",
+      "institution": "Universidad Autónoma de Nuevo León (FIME)",
+      "period": "Mayo 2019 – Junio 2024",
+      "location": "Nuevo León, México"
+    },
+    "languages": [
+      { "name": "Español", "level": "Nativo" },
+      { "name": "Inglés", "level": "Intermedio (B1)" }
+    ],
+    "cvFiles": {
+      "es_ats": "/CV/Saul_Sosa_CV_ATS.pdf",
+      "es_modern": "/CV/Saul_Sosa_CV_Moderno.pdf",
+      "en_ats": "/CV/Saul_Sosa_CV_ATS_EN.pdf",
+      "en_modern": "/CV/Saul_Sosa_CV_Modern_EN.pdf"
+    }
+  },
+  "clients": [
+    {
+      "name": "Racing Cargo",
+      "project": "Plataforma logística ZenIIx",
+      "sector": "Logística B2B",
+      "period": "Sep 2025 – Actualidad"
+    },
+    {
+      "name": "GTIM",
+      "project": "FEMSA / OXXO",
+      "sector": "Retail / POS",
+      "period": "May 2022 – Jul 2025"
+    }
+  ],
+  "experience": [
+    {
+      "role": "QA Developer",
+      "company": "Racing Cargo (Plataforma logística ZenIIx)",
+      "location": "Nuevo León, México",
+      "period": "Septiembre 2025 – Actualidad",
+      "highlights": [
+        "Construí desde cero el área, ambiente y pipeline de QA como primer QA de la empresa: planificación, briefs para 25+ épicas/módulos, validación de PRs y cierre de releases.",
+        "Implementé un pipeline asistido por IA (Cursor, Jira, Confluence) que genera entre 50 y 100 casos de prueba por módulo importables a Qase, acelerando el diseño de cobertura por sprint.",
+        "Automaticé 200+ specs UI (E2E, regresión y visuales) con Playwright y Page Object Model en módulos críticos de logística (embarques, cotizaciones, CRM, finanzas y SRM), reduciendo la regresión de 4 módulos de ~1 semana a 20–30 minutos.",
+        "Creé workflows de CI/CD en GitHub Actions y entornos Docker para automatizar pruebas Playwright y k6 (cotizaciones, embarques y smoke) con reportes unificados en Allure y Grimoir.",
+        "Detecté de 3 a 7 defectos críticos por ciclo antes de producción, validando UI, API (Postman, Bruno) y datos (SQL).",
+        "Conduje sesiones de Product Discovery con usuarios para levantar requerimientos, redactar historias de usuario y definir nuevos módulos para el equipo de desarrollo."
+      ]
+    },
+    {
+      "role": "QA Tester",
+      "company": "GTIM (Proyecto: FEMSA / OXXO)",
+      "location": "Nuevo León, México",
+      "period": "Mayo 2022 – Julio 2025",
+      "highlights": [
+        "Elaboré y ejecuté hasta 200 casos de prueba por sprint cubriendo hasta 3 módulos y 3 proyectos en paralelo, con matrices de trazabilidad a partir de historias de usuario y documentación técnica.",
+        "Ejecuté pruebas funcionales (integración, regresión, humo e interfaz) y pruebas exploratorias para comprender a fondo los flujos y reglas del sistema.",
+        "Validé integridad y consistencia de datos mediante consultas SQL y ejecuté pruebas de integración sobre APIs REST con Postman.",
+        "Ejecuté pruebas de integración hardware-software en puntos de venta físicos (POS) y gestioné defectos y ciclos de prueba en ALM Octane y Azure DevOps."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "guardian",
+      "name": "Guardian",
+      "stack": ["Rust", "Tree-sitter", "GitHub Actions", "BYOK / AI"],
+      "type": "Open Source",
+      "repo": "https://github.com/meden2010/guardian",
+      "summary": "Revisor de PRs con IA zero-infra que reduce ruido y falsos positivos mediante análisis AST (Tree-sitter) y filtrado determinista en 7 etapas.",
+      "highlights": [
+        "Arquitectura Elephant–Goldfish con embudo determinista de 7 etapas.",
+        "Probado en flujos reales de GitHub Actions con runners self-hosted."
+      ]
+    },
+    {
+      "id": "grimoir",
+      "name": "Grimoir",
+      "stack": ["TypeScript", "Bun", "Playwright", "Vitest", "k6", "Postman"],
+      "type": "Open Source",
+      "repo": "https://github.com/meden2010/grimoir",
+      "summary": "CLI y generador de reporte HTML unificado (estética Arcane Dark, portable offline) para Playwright, Vitest/Jest, Postman/Newman y k6.",
+      "highlights": [
+        "Diseñado para QA/SDET que necesitan consolidar resultados dispersos en un solo artefacto.",
+        "Integrado en el flujo real de reportes de ZenIIx."
+      ]
+    }
+  ],
+  "caseStudies": [
+    {
+      "id": "zenix-regression-ci",
+      "title": "De 1 semana de regresión manual a 20–30 minutos en CI/CD",
+      "context": "Plataforma logística ZenIIx (Racing Cargo) — 4 módulos críticos (embarques, cotizaciones, CRM, finanzas/SRM)",
+      "problem": "Sin área de QA previa, validar releases tomaba ~1 semana de pruebas manuales repetitivas.",
+      "solution": "Arquitectura desde cero con Playwright + Page Object Model (200+ specs UI), entornos aislados en Docker, workflows en GitHub Actions y reportes en Allure/Grimoir.",
+      "impact": "Reducción >90% en tiempo de regresión (20–30 min por ciclo) y detección temprana de 3 a 7 defectos críticos antes de producción."
+    },
+    {
+      "id": "ai-qa-pipeline",
+      "title": "Pipeline de planificación QA asistido por IA (Jira → Qase)",
+      "context": "Diseño de cobertura para 25+ épicas/módulos por sprint",
+      "problem": "Escribir y estructurar manualmente casos de prueba desde épicas de Jira/Confluence consumía demasiado tiempo de arranque por sprint.",
+      "solution": "Flujo con agentes y skills en Cursor conectados a Jira, Confluence y Qase que genera briefs QA y de 50 a 100 casos importables por módulo.",
+      "impact": "Estandarización de cobertura por sprint y trazabilidad directa desde historias de usuario hasta ejecución."
+    },
+    {
+      "id": "unified-observability-grimoir",
+      "title": "Reportes unificados E2E + API + Performance (Grimoir & k6)",
+      "context": "Ejecución paralela de pruebas funcionales, API y carga",
+      "problem": "Los resultados de Playwright, Vitest, Postman y k6 vivían en herramientas y formatos separados.",
+      "solution": "Integración de k6 en CI para flujos de cotizaciones/embarques y consolidación en un HTML portable offline con Grimoir.",
+      "impact": "Un solo reporte compartible por release para desarrollo y negocio."
+    }
+  ],
+  "services": [
+    {
+      "title": "Setup E2E con Playwright + CI/CD",
+      "description": "Arquitectura POM, Docker y GitHub Actions con reportes en Grimoir o Allure."
+    },
+    {
+      "title": "Pruebas de Performance con k6",
+      "description": "Scripts smoke y load integrados al pipeline con umbrales claros."
+    },
+    {
+      "title": "Flujo Jira → Plan de Pruebas → Qase",
+      "description": "Estandarización de cobertura y automatización de diseño de casos con IA."
+    },
+    {
+      "title": "Revisión de PRs con Guardian",
+      "description": "Configuración de análisis automático determinista + IA en GitHub."
+    },
+    {
+      "title": "Auditoría de Deuda de Tests / Shift-Left",
+      "description": "Diagnóstico de flakiness, cobertura crítica y estrategia de calidad."
+    }
+  ],
+  "skills": {
+    "testingAndQa": [
+      "Playwright",
+      "Page Object Model",
+      "k6",
+      "Qase",
+      "Allure",
+      "Postman",
+      "Bruno",
+      "Vitest",
+      "Pest",
+      "Pruebas funcionales",
+      "Exploratorias",
+      "Regresión",
+      "E2E",
+      "Visual Testing"
+    ],
+    "ciCdAndManagement": [
+      "GitHub Actions (workflows y runners)",
+      "Docker",
+      "Docker Compose",
+      "Jira",
+      "Confluence",
+      "Azure DevOps",
+      "ALM Octane",
+      "SCRUM"
+    ],
+    "languagesAndData": [
+      "TypeScript",
+      "JavaScript",
+      "SQL",
+      "PHP (Laravel/Vue lectura QA)",
+      "Rust",
+      "HTML",
+      "CSS"
+    ],
+    "softSkills": [
+      {
+        "name": "Ownership y autonomía",
+        "evidence": "Construcción desde cero del área, procesos y pipeline de QA como primer QA en Racing Cargo."
+      },
+      {
+        "name": "Comunicación con negocio",
+        "evidence": "Sesiones de Product Discovery con usuarios para levantar requerimientos, redactar historias de usuario y definir nuevos módulos."
+      },
+      {
+        "name": "Pensamiento analítico y atención al detalle",
+        "evidence": "Pruebas exploratorias, validación UI/API/BD y detección de 3–7 defectos críticos por ciclo."
+      },
+      {
+        "name": "Priorización y multitarea",
+        "evidence": "Gestión de hasta 3 módulos y 3 proyectos en paralelo por sprint en GTIM (FEMSA / OXXO)."
+      },
+      {
+        "name": "Documentación y estandarización",
+        "evidence": "Briefs QA, matrices de trazabilidad y tooling/agentes reutilizables para el equipo."
+      },
+      {
+        "name": "Adaptabilidad",
+        "evidence": "Transición entre entornos retail/POS (FEMSA / OXXO) y logística B2B (ZenIIx), adoptando automatización e IA."
+      },
+      {
+        "name": "Trabajo en equipo",
+        "evidence": "Colaboración directa con desarrollo, negocio y usuarios en Product Discovery, validación de PRs y cierre de releases."
+      }
+    ]
+  },
+  "achievements": {
+    "certificates": [
+      {
+        "title": "Curso de Automatizaciones con n8n e Inteligencia Artificial",
+        "issuer": "Raiola Networks",
+        "date": "Julio 2026",
+        "file": "/Certificados/_certificado-Curso_de_automatizaciones_con_N8N_e_Inteligencia_Artificial-Sa_l_Sosa_Salazar-20260709-003333.pdf"
+      },
+      {
+        "title": "Iniciación al Desarrollo con IA: Programa con Agentes",
+        "issuer": "mouredev / BIG school",
+        "date": "Junio 2026",
+        "hours": "6 horas",
+        "file": "/Certificados/Certificado-Saul-Sosa-Salazar-avm24ql1.pdf"
+      },
+      {
+        "title": "Seguridad defensiva: OWASP como framework",
+        "issuer": "LinkedIn Learning",
+        "date": "Febrero 2026",
+        "file": "/Certificados/CertificadoDeFinalizacion_Seguridad defensiva OWASP como framework.pdf"
+      },
+      {
+        "title": "Fundamentos de la programación: Pruebas de software y QA",
+        "issuer": "LinkedIn Learning",
+        "date": "Enero 2026",
+        "file": "/Certificados/CertificadoDeFinalizacion_Fundamentos de la programacion Pruebas de software y QA.pdf"
+      },
+      {
+        "title": "Python",
+        "issuer": "Santander Open Academy",
+        "date": "Octubre 2025",
+        "hours": "8 horas",
+        "file": "/Certificados/508_saulsosa2010@hotmail.com.pdf"
+      }
+    ],
+    "events": [
+      {
+        "title": "Jornadas formativas: Desarrollo con IA — Programa con Agentes",
+        "organizer": "mouredev / BIG school",
+        "date": "Junio 2026",
+        "note": "[POR CONFIRMAR: si el evento único que mencionaste es este u otro distinto, actualízalo aquí]"
+      }
+    ]
+  }
+}
