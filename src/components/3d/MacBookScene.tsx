@@ -146,11 +146,12 @@ function RoomAndDeskEnvironment() {
 }
 
 interface RigProps {
+  onReady: () => void;
   onComplete: () => void;
   onPhaseChange: (phase: IntroPhase) => void;
 }
 
-function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
+function MacBookRig({ onReady, onComplete, onPhaseChange }: RigProps) {
   const gltf = useGLTF('/models/macbook/scene.gltf');
   const { camera } = useThree();
   const { content, theme } = usePreferences();
@@ -160,6 +161,7 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
 
   const elapsedRef = useRef(0);
   const warmupFramesRef = useRef(0);
+  const readyFiredRef = useRef(false);
   const completedRef = useRef(false);
   const lastPhaseRef = useRef<IntroPhase>('sitting');
   const screenDivRef = useRef<HTMLDivElement | null>(null);
@@ -201,10 +203,15 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
-    // Let WebGL finish initial shader/texture upload before starting clock
-    if (warmupFramesRef.current < 3) {
+    // Let WebGL finish initial shader/texture upload before lifting loading curtain or advancing clock
+    if (warmupFramesRef.current < 4) {
       warmupFramesRef.current += 1;
       return;
+    }
+
+    if (!readyFiredRef.current) {
+      readyFiredRef.current = true;
+      onReady();
     }
 
     const dt = Math.min(delta, 0.033);
@@ -429,6 +436,7 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
 
 export function MacBookScene({ onComplete }: MacBookSceneProps) {
   const { content, locale } = usePreferences();
+  const [sceneReady, setSceneReady] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [phase, setPhase] = useState<IntroPhase>('sitting');
 
@@ -497,7 +505,11 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
         <RoomAndDeskEnvironment />
 
         <Suspense fallback={null}>
-          <MacBookRig onComplete={finishIntro} onPhaseChange={setPhase} />
+          <MacBookRig
+            onReady={() => setSceneReady(true)}
+            onComplete={finishIntro}
+            onPhaseChange={setPhase}
+          />
           <ContactShadows
             position={[0, 0.001, 0]}
             opacity={0.42}
@@ -510,7 +522,16 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
         </Suspense>
       </Canvas>
 
-      <div className="intro-caption">{captionByPhase[phase]}</div>
+      {/* Smooth warm curtain until MacBook glTF + shaders are 100% rendered (no pop-in!) */}
+      <div
+        className={`intro-loading-curtain ${sceneReady ? 'is-ready' : ''}`}
+        aria-hidden={sceneReady}
+      >
+        <div className="intro-loading-dot" />
+        <span>{locale === 'es' ? 'Preparando escritorio…' : 'Preparing workspace…'}</span>
+      </div>
+
+      {sceneReady && <div className="intro-caption">{captionByPhase[phase]}</div>}
     </div>
   );
 }

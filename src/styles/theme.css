@@ -980,6 +980,48 @@ input:focus-visible {
   background: rgba(35, 28, 54, 0.85);
 }
 
+.intro-loading-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1260;
+  background: #cfc6b8;
+  color: #3a3128;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.intro-loading-curtain.is-ready {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-loading-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #5c4330;
+  animation: introPulse 1s ease-in-out infinite;
+}
+
+@keyframes introPulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
 .intro-caption {
   position: fixed;
   bottom: 26px;
