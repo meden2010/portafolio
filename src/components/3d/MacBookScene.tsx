@@ -146,12 +146,13 @@ function RoomAndDeskEnvironment() {
 }
 
 interface RigProps {
+  canStart: boolean;
   onReady: () => void;
   onComplete: () => void;
   onPhaseChange: (phase: IntroPhase) => void;
 }
 
-function MacBookRig({ onReady, onComplete, onPhaseChange }: RigProps) {
+function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) {
   const gltf = useGLTF('/models/macbook/scene.gltf');
   const { camera } = useThree();
   const { content, theme } = usePreferences();
@@ -212,6 +213,14 @@ function MacBookRig({ onReady, onComplete, onPhaseChange }: RigProps) {
     if (!readyFiredRef.current) {
       readyFiredRef.current = true;
       onReady();
+    }
+
+    // Hold camera & lid at starting pose while the 3s curtain is visible
+    if (!canStart) {
+      camera.position.set(0.12, 0.6, 0.92);
+      lookTarget.set(0, 0.03, -0.05);
+      camera.lookAt(lookTarget);
+      return;
     }
 
     const dt = Math.min(delta, 0.033);
@@ -436,9 +445,18 @@ function MacBookRig({ onReady, onComplete, onPhaseChange }: RigProps) {
 
 export function MacBookScene({ onComplete }: MacBookSceneProps) {
   const { content, locale } = usePreferences();
-  const [sceneReady, setSceneReady] = useState(false);
+  const [gpuReady, setGpuReady] = useState(false);
+  const [minDelayDone, setMinDelayDone] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [phase, setPhase] = useState<IntroPhase>('sitting');
+  const sceneReady = gpuReady && minDelayDone;
+
+  useEffect(() => {
+    const delayTimer = window.setTimeout(() => {
+      setMinDelayDone(true);
+    }, 3000);
+    return () => window.clearTimeout(delayTimer);
+  }, []);
 
   const finishIntro = () => {
     if (fadingOut) return;
@@ -451,7 +469,7 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
   useEffect(() => {
     const safety = window.setTimeout(() => {
       finishIntro();
-    }, 9500);
+    }, 13000);
     return () => window.clearTimeout(safety);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -506,7 +524,8 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
 
         <Suspense fallback={null}>
           <MacBookRig
-            onReady={() => setSceneReady(true)}
+            canStart={sceneReady}
+            onReady={() => setGpuReady(true)}
             onComplete={finishIntro}
             onPhaseChange={setPhase}
           />
