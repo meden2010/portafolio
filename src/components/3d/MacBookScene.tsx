@@ -444,11 +444,10 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
 }
 
 export function MacBookScene({ onComplete }: MacBookSceneProps) {
-  const { content, locale } = usePreferences();
+  const { content } = usePreferences();
   const [gpuReady, setGpuReady] = useState(false);
   const [minDelayDone, setMinDelayDone] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [phase, setPhase] = useState<IntroPhase>('sitting');
   const sceneReady = gpuReady && minDelayDone;
 
   useEffect(() => {
@@ -473,21 +472,6 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
     return () => window.clearTimeout(safety);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const captionByPhase: Record<IntroPhase, string> =
-    locale === 'es'
-      ? {
-          sitting: 'Tomando asiento en el escritorio…',
-          opening: 'Abriendo MacBook Pro…',
-          login: content.lockScreenHint,
-          zooming: 'Entrando al portafolio…',
-        }
-      : {
-          sitting: 'Taking a seat at the desk…',
-          opening: 'Opening MacBook Pro…',
-          login: content.lockScreenHint,
-          zooming: 'Entering portfolio…',
-        };
 
   return (
     <div
@@ -527,7 +511,7 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
             canStart={sceneReady}
             onReady={() => setGpuReady(true)}
             onComplete={finishIntro}
-            onPhaseChange={setPhase}
+            onPhaseChange={() => undefined}
           />
           <ContactShadows
             position={[0, 0.001, 0]}
@@ -547,10 +531,7 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
         aria-hidden={sceneReady}
       >
         <div className="intro-loading-dot" />
-        <span>{locale === 'es' ? 'Preparando escritorio…' : 'Preparing workspace…'}</span>
       </div>
-
-      {sceneReady && <div className="intro-caption">{captionByPhase[phase]}</div>}
     </div>
   );
 }
