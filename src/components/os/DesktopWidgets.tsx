@@ -61,7 +61,9 @@ export function DesktopWidgets({
               fontWeight: 700,
               padding: '1px 7px',
               borderRadius: 999,
-              background: 'rgba(38, 34, 20, 0.12)',
+              background: 'var(--accent-soft)',
+              color: 'var(--accent)',
+              border: '1px solid var(--accent-border)',
             }}
           >
             {completedCount}/{EXPLORE_SECTIONS.length}

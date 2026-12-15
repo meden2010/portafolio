@@ -27,6 +27,11 @@ test.describe('Saúl Sosa v1.2 3D Room + Finder + Protected Certs E2E', () => {
     await page.getByTestId('hero-letter-0').hover();
     await page.waitForTimeout(260);
     await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_hero_hover_p.png` });
+
+    // Capture matching Light Mode desktop
+    await page.getByTestId('theme-toggle').click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_desktop_light_match.png` });
     expect(pageErrors).toEqual([]);
   });
 
