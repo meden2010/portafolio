@@ -29,6 +29,7 @@ html[data-theme='dark'] {
   --sticky-muted: #8b94a4;
   --folder-front: #52749a;
   --folder-back: #395370;
+  --status-dot: #22c55e;
   --terminal-bg: #111318;
   --terminal-fg: #edf1f7;
   --terminal-prompt: #6ea8fe;
@@ -65,6 +66,7 @@ html[data-theme='light'] {
   --sticky-muted: #687280;
   --folder-front: #5278a0;
   --folder-back: #3b5a7c;
+  --status-dot: #16a34a;
   --terminal-bg: #f4f6f9;
   --terminal-fg: #18202b;
   --terminal-prompt: #316291;
@@ -177,8 +179,8 @@ input:focus-visible {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--status-dot);
+  box-shadow: 0 0 8px var(--status-dot);
 }
 
 .topbar-btn {
