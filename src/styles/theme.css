@@ -228,8 +228,7 @@ input:focus-visible {
 
 .os-root.is-locale-switching .desktop-hero,
 .os-root.is-locale-switching .sticky-note {
-  opacity: 0.72;
-  filter: blur(1.5px);
+  opacity: 0.65;
 }
 
 .theme-transition-overlay {
@@ -238,14 +237,12 @@ input:focus-visible {
   pointer-events: none;
   z-index: 1100;
   opacity: 0;
-  backdrop-filter: blur(0px);
   background: radial-gradient(circle at 86% 4%, var(--accent-soft) 0%, transparent 65%);
-  transition: opacity 0.24s ease, backdrop-filter 0.24s ease;
+  transition: opacity 0.24s ease;
 }
 
 .theme-transition-overlay.is-active {
-  opacity: 0.85;
-  backdrop-filter: blur(1.5px);
+  opacity: 0.7;
 }
 
 .desktop-hero-prefix {
