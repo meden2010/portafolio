@@ -10,14 +10,23 @@ interface WindowProps {
 }
 
 export function Window({ id, title, noPadding = false, children }: WindowProps) {
-  const { windows, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp } =
+  const { windows, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp, resizeApp } =
     useWindowManager();
   const win = windows[id];
+
   const dragState = useRef<{
     startX: number;
     startY: number;
     origX: number;
     origY: number;
+  } | null>(null);
+
+  const resizeState = useRef<{
+    dir: 'se' | 'e' | 's';
+    startX: number;
+    startY: number;
+    origW: number;
+    origH: number;
   } | null>(null);
 
   if (!win.isOpen || win.isMinimized) {
@@ -27,7 +36,7 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
   const onHeaderPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     focusApp(id);
-    if (win.isMaximized || window.innerWidth < 768) return;
+    if (window.innerWidth < 768) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
     dragState.current = {
@@ -51,17 +60,49 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
     dragState.current = null;
   };
 
+  const startResize = (dir: 'se' | 'e' | 's') => (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (window.innerWidth < 768) return;
+    e.stopPropagation();
+    focusApp(id);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    resizeState.current = {
+      dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      origW: win.size.width,
+      origH: win.size.height,
+    };
+  };
+
+  const onResizeMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizeState.current) return;
+    const { dir, startX, startY, origW, origH } = resizeState.current;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const maxW = window.innerWidth - win.position.x - 10;
+    const maxH = window.innerHeight - win.position.y - 84;
+    const nextW =
+      dir === 's' ? origW : Math.max(400, Math.min(maxW, origW + dx));
+    const nextH =
+      dir === 'e' ? origH : Math.max(300, Math.min(maxH, origH + dy));
+    resizeApp(id, { width: nextW, height: nextH });
+  };
+
+  const onResizeUp = () => {
+    resizeState.current = null;
+  };
+
   return (
     <section
       role="dialog"
       aria-label={title}
       data-testid={`window-${id}`}
-      className={`os-window ${win.isMaximized ? 'is-maximized' : ''}`}
+      className={`os-window ${win.isMinimizing ? 'is-minimizing' : ''}`}
       style={{
         left: win.position.x,
         top: win.position.y,
-        width: Math.min(win.size.width, typeof window !== 'undefined' ? window.innerWidth - 24 : win.size.width),
-        height: Math.min(win.size.height, typeof window !== 'undefined' ? window.innerHeight - 126 : win.size.height),
+        width: win.size.width,
+        height: win.size.height,
         zIndex: win.zIndex,
       }}
       onPointerDown={() => focusApp(id)}
@@ -85,12 +126,14 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
             type="button"
             className="traffic-btn traffic-minimize"
             aria-label={`Minimize ${title}`}
+            data-testid={`minimize-${id}`}
             onClick={() => minimizeApp(id)}
           />
           <button
             type="button"
             className="traffic-btn traffic-maximize"
-            aria-label={`Maximize ${title}`}
+            aria-label={`Toggle expand ${title}`}
+            data-testid={`maximize-${id}`}
             onClick={() => toggleMaximizeApp(id)}
           />
         </div>
@@ -101,6 +144,27 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
       </div>
 
       <div className={`window-body ${noPadding ? 'no-padding' : ''}`}>{children}</div>
+
+      {/* Interactive Resize Handles (Right, Bottom, Bottom-Right corner) */}
+      <div
+        className="window-resize-e"
+        onPointerDown={startResize('e')}
+        onPointerMove={onResizeMove}
+        onPointerUp={onResizeUp}
+      />
+      <div
+        className="window-resize-s"
+        onPointerDown={startResize('s')}
+        onPointerMove={onResizeMove}
+        onPointerUp={onResizeUp}
+      />
+      <div
+        className="window-resize-se"
+        data-testid={`resize-${id}`}
+        onPointerDown={startResize('se')}
+        onPointerMove={onResizeMove}
+        onPointerUp={onResizeUp}
+      />
     </section>
   );
 }

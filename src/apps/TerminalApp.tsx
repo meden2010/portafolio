@@ -160,7 +160,7 @@ export function TerminalApp() {
             <span className="terminal-prompt">saul@sdet-os:~$</span> {line.text}
           </div>
         ) : (
-          <div key={idx} style={{ color: '#cfc8e2', whiteSpace: 'pre-wrap' }}>
+          <div key={idx} style={{ color: 'var(--terminal-muted)', whiteSpace: 'pre-wrap' }}>
             {line.text}
           </div>
         )
