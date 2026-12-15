@@ -307,12 +307,12 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
       {screenOpacity > 0.01 && (
         <Html
           transform
-          position={[0, 0.1282, -0.1598]}
+          position={[0, 0.1289, -0.1599]}
           rotation={[-0.349, 0, 0]}
-          scale={0.0204}
+          scale={0.0216}
           style={{
-            width: '620px',
-            height: '398px',
+            width: '632px',
+            height: '408px',
             pointerEvents: 'none',
             opacity: screenOpacity,
             transition: 'opacity 0.2s ease',
@@ -320,9 +320,9 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
         >
           <div
             style={{
-              width: '620px',
-              height: '398px',
-              borderRadius: '6px',
+              width: '632px',
+              height: '408px',
+              borderRadius: '7px',
               overflow: 'hidden',
               backgroundImage: `url(${wallpaperUrl})`,
               backgroundSize: 'cover',

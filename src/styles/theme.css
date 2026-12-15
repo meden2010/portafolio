@@ -264,28 +264,30 @@ input:focus-visible {
 
 .desktop-hero-title {
   margin: 0;
+  padding: 6px 24px 10px;
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-size: clamp(64px, 8.5vw, 124px);
-  line-height: 0.94;
+  line-height: 0.96;
   letter-spacing: -0.02em;
   color: var(--hero-ink);
   pointer-events: auto;
   display: inline-flex;
   align-items: baseline;
-  transition: color 0.22s ease, filter 0.35s ease;
+  transition: color 0.26s ease, filter 0.35s ease;
 }
 
 .hero-letter {
   display: inline-block;
   transform-origin: center bottom;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.32s ease;
   cursor: default;
+  will-change: transform;
 }
 
 .hero-letter:hover {
-  transform: scale(1.28) translateY(-6px);
+  transform: scale(1.18) translateY(-4px);
   color: var(--accent);
 }
 
@@ -316,6 +318,10 @@ input:focus-visible {
 
 .liquid-reveal-mask {
   display: inline-block;
+  clip-path: none;
+}
+
+.desktop-hero.is-liquid-glass .liquid-reveal-mask {
   clip-path: inset(0 calc(100% - var(--write-progress, 100%)) 0 0);
   transition: clip-path 0.08s linear;
 }
