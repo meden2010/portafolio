@@ -271,49 +271,26 @@ input:focus-visible {
   line-height: 0.94;
   letter-spacing: -0.02em;
   color: var(--hero-ink);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: baseline;
   transition: color 0.22s ease, filter 0.35s ease;
-  animation: heroFloat 5.2s ease-in-out infinite;
-  will-change: transform;
 }
 
-.desktop-hero:not(.is-liquid-glass) .desktop-hero-title {
-  position: relative;
+.hero-letter {
+  display: inline-block;
+  transform-origin: center bottom;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  cursor: default;
 }
 
-.desktop-hero:not(.is-liquid-glass) .desktop-hero-title::after {
-  content: '';
-  position: absolute;
-  inset: -6px -18px;
-  background: linear-gradient(
-    110deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-  animation: heroSheen 6.5s ease-in-out infinite;
-  pointer-events: none;
-  mix-blend-mode: overlay;
+.hero-letter:hover {
+  transform: scale(1.28) translateY(-6px);
+  color: var(--accent);
 }
 
-@keyframes heroFloat {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-7px) rotate(-0.5deg);
-  }
-}
-
-@keyframes heroSheen {
-  0%,
-  65% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
+.desktop-hero.is-liquid-glass .hero-letter {
+  color: inherit;
 }
 
 /* Liquid Glass active state during reveal */

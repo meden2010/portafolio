@@ -99,9 +99,17 @@ export function DesktopWidgets({
           </span>
         </p>
         <div className="desktop-hero-title-wrap">
-          <h1 className="desktop-hero-title">
+          <h1 className="desktop-hero-title" aria-label={content.heroTitle}>
             <span className="liquid-reveal-mask" style={maskStyle}>
-              {content.heroTitle}
+              {Array.from(content.heroTitle).map((char, idx) => (
+                <span
+                  key={`${char}-${idx}`}
+                  className="hero-letter"
+                  data-testid={`hero-letter-${idx}`}
+                >
+                  {char === ' ' ? '\u00A0' : char}
+                </span>
+              ))}
             </span>
           </h1>
         </div>

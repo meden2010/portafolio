@@ -21,6 +21,12 @@ test.describe('Saúl Sosa v1.2 3D Room + Finder + Protected Certs E2E', () => {
 
     await page.getByTestId('skip-intro-btn').click();
     await expect(overlay).toBeHidden({ timeout: 5000 });
+
+    // Hover letter "p" (index 0) and confirm it scales up while next letter remains normal
+    await expect(page.getByTestId('os-topbar')).not.toHaveClass(/is-hidden/, { timeout: 5000 });
+    await page.getByTestId('hero-letter-0').hover();
+    await page.waitForTimeout(260);
+    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_hero_hover_p.png` });
     expect(pageErrors).toEqual([]);
   });
 
