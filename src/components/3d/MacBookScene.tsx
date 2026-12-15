@@ -159,11 +159,13 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
   const clip = gltf.animations[0];
 
   const elapsedRef = useRef(0);
+  const warmupFramesRef = useRef(0);
   const completedRef = useRef(false);
   const lastPhaseRef = useRef<IntroPhase>('sitting');
+  const screenDivRef = useRef<HTMLDivElement | null>(null);
   const [passwordCount, setPasswordCount] = useState(0);
   const [unlocked, setUnlocked] = useState(false);
-  const [screenOpacity, setScreenOpacity] = useState(0);
+  const [screenMounted, setScreenMounted] = useState(false);
 
   // Darken built-in glTF XDR screen material so it looks cleanly off while opening (no green bleed)
   useEffect(() => {
@@ -199,7 +201,13 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
+    // Let WebGL finish initial shader/texture upload before starting clock
+    if (warmupFramesRef.current < 3) {
+      warmupFramesRef.current += 1;
+      return;
+    }
+
+    const dt = Math.min(delta, 0.033);
     elapsedRef.current += dt;
     const t = elapsedRef.current;
 
@@ -260,12 +268,13 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
       camera.lookAt(lookTarget);
     }
 
-    // 3. ONLY fade in Lock Screen AFTER lid is 100% open (t >= 3.62s) — zero overlap with animation!
-    if (t >= 3.62) {
+    // 3. ONLY mount & fade in Lock Screen AFTER lid is 100% open (t >= 3.62s) — via DOM ref (zero React re-renders)
+    if (t >= 3.55 && !screenMounted) {
+      setScreenMounted(true);
+    }
+    if (t >= 3.62 && screenDivRef.current) {
       const nextOp = Math.min(1, (t - 3.62) / 0.42);
-      if (Math.abs(nextOp - screenOpacity) > 0.04 || (nextOp === 1 && screenOpacity !== 1)) {
-        setScreenOpacity(nextOp);
-      }
+      screenDivRef.current.style.opacity = String(nextOp);
     }
 
     // Password typing (4.05s -> 5.25s) + unlock (5.35s)
@@ -304,7 +313,7 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
       <primitive object={gltf.scene} />
 
       {/* Rendered ONLY once the lid is fully open, fading smoothly inside the exact XDR glass */}
-      {screenOpacity > 0.01 && (
+      {screenMounted && (
         <Html
           transform
           position={[0, 0.1289, -0.1599]}
@@ -314,16 +323,16 @@ function MacBookRig({ onComplete, onPhaseChange }: RigProps) {
             width: '632px',
             height: '408px',
             pointerEvents: 'none',
-            opacity: screenOpacity,
-            transition: 'opacity 0.2s ease',
           }}
         >
           <div
+            ref={screenDivRef}
             style={{
               width: '632px',
               height: '408px',
               borderRadius: '7px',
               overflow: 'hidden',
+              opacity: 0,
               backgroundImage: `url(${wallpaperUrl})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
@@ -470,7 +479,8 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
 
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.75]}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
         camera={{ fov: 38, near: 0.02, far: 12, position: [0.12, 0.6, 0.92] }}
       >
         <color attach="background" args={['#cfc6b8']} />
@@ -492,8 +502,10 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
             position={[0, 0.001, 0]}
             opacity={0.42}
             scale={1.5}
-            blur={2.4}
+            blur={2.2}
             far={0.65}
+            frames={1}
+            resolution={256}
           />
         </Suspense>
       </Canvas>
