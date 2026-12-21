@@ -1,0 +1,18 @@
+version: 1
+language: es
+review:
+  min_severity: medium
+  max_comments: 6
+  skip_drafts: true
+  skip_bots: true
+  ignore_paths:
+    - "CV/**"
+    - "public/CV/**"
+    - "public/images/**"
+    - "package-lock.json"
+    - "tsconfig.tsbuildinfo"
+limits:
+  max_files: 30
+behavior:
+  suggestions: true
+  fail_on_error: false
