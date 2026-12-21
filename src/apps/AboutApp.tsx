@@ -63,11 +63,13 @@ export function AboutApp() {
         </div>
       </div>
 
-      <div className="surface-panel">
-        <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, fontStyle: 'italic' }}>
-          “{profile.tagline}”
-        </p>
-      </div>
+      {profile.tagline && (
+        <div className="surface-panel">
+          <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, fontStyle: 'italic' }}>
+            “{profile.tagline}”
+          </p>
+        </div>
+      )}
 
       <div>
         {profile.aboutParagraphs.map((paragraph, i) => (
@@ -76,6 +78,25 @@ export function AboutApp() {
           </p>
         ))}
       </div>
+
+      {profile.secondaryPhoto && (
+        <div
+          className="surface-panel"
+          style={{ padding: 10, display: 'flex', justifyContent: 'center' }}
+        >
+          <img
+            src={profile.secondaryPhoto}
+            alt={profile.name}
+            style={{
+              width: '100%',
+              maxHeight: 280,
+              objectFit: 'cover',
+              borderRadius: 8,
+              display: 'block',
+            }}
+          />
+        </div>
+      )}
 
       <div className="grid-2">
         <div className="surface-panel">

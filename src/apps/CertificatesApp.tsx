@@ -39,24 +39,56 @@ export function CertificatesApp() {
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <h3
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 240 }}>
+            <button
+              type="button"
+              onClick={() =>
+                openFileWindow({
+                  id: `cert-${cert.id}`,
+                  title: `${cert.title}.view`,
+                  kind: 'cert-preview',
+                  refId: cert.id,
+                })
+              }
               style={{
-                margin: '0 0 4px',
-                fontSize: 14.5,
-                fontWeight: 700,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 7,
+                padding: 0,
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 6,
+                overflow: 'hidden',
+                width: 72,
+                height: 52,
+                cursor: 'pointer',
+                background: '#111216',
+                flexShrink: 0,
               }}
+              aria-label={cert.title}
             >
-              <Award size={15} />
-              <span>{cert.title}</span>
-            </h3>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>
-              {cert.issuer} — {cert.date}
-              {cert.hours ? ` (${cert.hours})` : ''}
-            </p>
+              <img
+                src={cert.file}
+                alt={cert.title}
+                draggable={false}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            </button>
+            <div>
+              <h3
+                style={{
+                  margin: '0 0 4px',
+                  fontSize: 14.5,
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 7,
+                }}
+              >
+                <Award size={15} />
+                <span>{cert.title}</span>
+              </h3>
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                {cert.issuer} — {cert.date}
+                {cert.hours ? ` (${cert.hours})` : ''}
+              </p>
+            </div>
           </div>
 
           <button

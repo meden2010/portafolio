@@ -8,26 +8,6 @@ export function ExperienceApp() {
   return (
     <div className="stack-md">
       <div>
-        <h2 className="app-section-title">{ui.labels.clientsHeader}</h2>
-        <div className="grid-2">
-          {clients.map((client) => (
-            <div key={client.name} className="surface-panel">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <Building2 size={15} />
-                <strong style={{ fontSize: 14 }}>{client.name}</strong>
-              </div>
-              <p style={{ margin: '0 0 3px', fontSize: 13, color: 'var(--text-primary)' }}>
-                {client.project}
-              </p>
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-                {client.sector} — {client.period}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div>
         <h2 className="app-section-title">{ui.labels.experienceHeader}</h2>
         <div className="stack-md">
           {experience.map((item) => (
@@ -49,7 +29,7 @@ export function ExperienceApp() {
               </div>
               <p
                 style={{
-                  margin: '0 0 10px',
+                  margin: item.evolutionNote ? '0 0 6px' : '0 0 10px',
                   fontSize: 13,
                   fontWeight: 500,
                   color: 'var(--text-secondary)',
@@ -57,6 +37,18 @@ export function ExperienceApp() {
               >
                 {item.company} — {item.location}
               </p>
+              {item.evolutionNote && (
+                <p
+                  style={{
+                    margin: '0 0 10px',
+                    fontSize: 12.2,
+                    fontStyle: 'italic',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  {item.evolutionNote}
+                </p>
+              )}
               <ul
                 style={{
                   margin: 0,
@@ -75,6 +67,76 @@ export function ExperienceApp() {
               </ul>
             </article>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="app-section-title">{ui.labels.clientsHeader}</h2>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {clients.map((client) => {
+            const accent = client.accentColor ?? 'var(--accent)';
+            return (
+              <div
+                key={client.name}
+                className="surface-panel"
+                style={{
+                  borderTop: `3px solid ${accent}`,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                {client.logo ? (
+                  <div
+                    style={{
+                      height: 94,
+                      borderRadius: 10,
+                      background: '#ffffff',
+                      padding: '6px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: `1px solid ${accent}44`,
+                    }}
+                  >
+                    <img
+                      src={client.logo}
+                      alt={client.name}
+                      style={{
+                        maxHeight: '100%',
+                        maxWidth: '100%',
+                        objectFit: 'contain',
+                        display: 'block',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Building2 size={15} color={accent} />
+                    <strong style={{ fontSize: 14 }}>{client.name}</strong>
+                  </div>
+                )}
+
+                <div>
+                  <strong style={{ display: 'block', fontSize: 14, marginBottom: 3 }}>
+                    {client.name}
+                  </strong>
+                  <p style={{ margin: '0 0 3px', fontSize: 12.5, color: 'var(--text-primary)' }}>
+                    {client.project}
+                  </p>
+                  <p style={{ margin: 0, fontSize: 11.8, color: 'var(--text-muted)' }}>
+                    {client.sector} · {client.period}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

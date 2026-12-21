@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ContactApp } from './apps/ContactApp';
+import { ExperienceApp } from './apps/ExperienceApp';
+import { ServicesApp } from './apps/ServicesApp';
 import { TerminalApp } from './apps/TerminalApp';
 import { TrashApp } from './apps/TrashApp';
 import { MacBookScene } from './components/3d/MacBookScene';
@@ -179,14 +181,14 @@ function DesktopShell() {
   const finderFolders: FinderFolderId[] = [
     'about',
     'projects',
-    'experience',
-    'services',
     'skills',
     'certificates',
     'events',
   ];
 
   const standaloneApps: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
+    { id: 'experience', render: () => <ExperienceApp /> },
+    { id: 'services', render: () => <ServicesApp /> },
     { id: 'terminal', noPadding: true, render: () => <TerminalApp /> },
     { id: 'contact', render: () => <ContactApp /> },
     { id: 'trash', render: () => <TrashApp /> },

@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { PORTFOLIO_DATA } from '../data/portfolio';
 import type { AppId } from '../types/portfolio';
 
 export interface WindowState {
@@ -22,6 +23,7 @@ export interface WindowState {
 export type FloatingFileKind =
   | 'about-md'
   | 'about-photo'
+  | 'about-photo-2'
   | 'project'
   | 'case-study'
   | 'experience'
@@ -29,7 +31,8 @@ export type FloatingFileKind =
   | 'skills'
   | 'cert-preview'
   | 'cert-list'
-  | 'events';
+  | 'events'
+  | 'event-item';
 
 export interface FloatingFileWindow {
   id: string;
@@ -47,10 +50,12 @@ interface WindowManagerContextValue {
   activeApp: AppId | null;
   visitedApps: AppId[];
   selectedProjectId: string;
+  selectedServiceTitle: string | null;
   fileWindows: FloatingFileWindow[];
   setSelectedProjectId: (id: string) => void;
+  setSelectedServiceTitle: (title: string | null) => void;
   markVisited: (id: AppId) => void;
-  openApp: (id: AppId, options?: { projectId?: string }) => void;
+  openApp: (id: AppId, options?: { projectId?: string; serviceTitle?: string }) => void;
   closeApp: (id: AppId) => void;
   minimizeApp: (id: AppId) => void;
   toggleMaximizeApp: (id: AppId) => void;
@@ -70,17 +75,25 @@ interface WindowManagerContextValue {
   moveFileWindow: (id: string, position: { x: number; y: number }) => void;
   resizeFileWindow: (id: string, size: { width: number; height: number }) => void;
   toggleExpandFileWindow: (id: string) => void;
+  updateFileWindowRef: (id: string, refId: string, title: string) => void;
 }
 
 const FINDER_IDS: AppId[] = [
   'about',
   'projects',
-  'experience',
-  'services',
   'skills',
   'certificates',
   'events',
 ];
+
+function getFolderFileCount(id: AppId): number {
+  const data = PORTFOLIO_DATA.es;
+  if (id === 'projects') return data.projects.length + data.caseStudies.length;
+  if (id === 'certificates') return data.certificates.length;
+  if (id === 'events') return data.events.length;
+  if (id === 'about') return data.profile.secondaryPhoto ? 5 : 4;
+  return 1;
+}
 
 function getCompactFinderRect(id: AppId) {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
@@ -88,18 +101,32 @@ function getCompactFinderRect(id: AppId) {
   const isFinder = FINDER_IDS.includes(id);
 
   if (isFinder) {
-    const w = Math.min(620, vw - 40);
-    const h = Math.min(400, vh - 150);
+    if (id === 'about') {
+      const w = Math.min(540, vw - 40);
+      const h = Math.min(340, vh - 180);
+      return {
+        position: { x: 16, y: 46 },
+        size: { width: w, height: h },
+      };
+    }
+
+    const count = getFolderFileCount(id);
+    const maxCols = vw >= 1100 && count >= 7 ? 4 : 3;
+    const cols = Math.min(maxCols, Math.max(1, count));
+    const rows = Math.ceil(count / cols);
+    const w = Math.max(460, Math.min(vw - 48, 224 + cols * 182));
+    const h = Math.max(300, Math.min(vh - 130, 128 + rows * 168));
     return {
-      position: { x: 42, y: 66 },
+      position: { x: Math.max(24, Math.round((vw - w) / 2) - 40), y: 62 },
       size: { width: w, height: h },
     };
   }
 
-  const w = Math.min(680, vw - 60);
-  const h = Math.min(450, vh - 150);
+  const isLargeStandalone = id === 'services' || id === 'experience';
+  const w = isLargeStandalone ? Math.min(820, vw - 60) : Math.min(680, vw - 60);
+  const h = isLargeStandalone ? Math.min(580, vh - 130) : Math.min(450, vh - 150);
   return {
-    position: { x: Math.max(40, Math.round((vw - w) / 2)), y: Math.max(58, Math.round((vh - h) / 2 - 16)) },
+    position: { x: Math.max(40, Math.round((vw - w) / 2)), y: Math.max(52, Math.round((vh - h) / 2 - 14)) },
     size: { width: w, height: h },
   };
 }
@@ -167,6 +194,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [visitedApps, setVisitedApps] = useState<AppId[]>([]);
   const [, setTopZ] = useState(24);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [selectedServiceTitle, setSelectedServiceTitle] = useState<string | null>(null);
 
   const markVisited = useCallback((id: AppId) => {
     setVisitedApps((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -199,7 +227,13 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
               f.id === params.id ? { ...f, title: params.title, zIndex: z } : f
             );
           }
-          const fallbackRect = getLargeFileRect(prev.length % 4);
+          const openFullScreen =
+            params.kind === 'project' ||
+            params.kind === 'case-study' ||
+            params.kind === 'event-item';
+          const fallbackRect = openFullScreen
+            ? getExpandedRect()
+            : getLargeFileRect(prev.length % 4);
           return [
             ...prev,
             {
@@ -210,7 +244,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
               position: params.position ?? fallbackRect.position,
               size: params.size ?? fallbackRect.size,
               zIndex: z,
-              isExpanded: false,
+              isExpanded: openFullScreen,
             },
           ];
         });
@@ -221,9 +255,12 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   );
 
   const openApp = useCallback(
-    (id: AppId, options?: { projectId?: string }) => {
+    (id: AppId, options?: { projectId?: string; serviceTitle?: string }) => {
       if (options?.projectId) {
         setSelectedProjectId(options.projectId);
+      }
+      if (options?.serviceTitle !== undefined) {
+        setSelectedServiceTitle(options.serviceTitle);
       }
       markVisited(id);
       const compactRect = getCompactFinderRect(id);
@@ -253,23 +290,28 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       });
       setActiveApp(id);
 
-      // Auto-open About Me markdown & photo windows separately (like Inika Jhamvar!)
+      // Auto-open About Me markdown & photo windows matching Saúl's preferred layout
       if (id === 'about') {
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
         const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+        const photoW = Math.min(430, Math.max(320, Math.round(vw * 0.33)));
+        const photoH = Math.min(520, Math.max(380, vh - 210));
+        const mdX = Math.max(450, Math.round(vw * 0.42));
+        const mdW = Math.max(540, vw - mdX - 24);
+        const mdH = Math.max(460, vh - 110);
         openFileWindow({
           id: 'file-about-md',
-          title: 'aboutme.md',
+          title: 'sobre_mi.md',
           kind: 'about-md',
-          position: { x: Math.max(24, Math.min(vw - 660, 460)), y: 58 },
-          size: { width: Math.min(640, vw - 48), height: Math.min(520, vh - 140) },
+          position: { x: Math.min(mdX, Math.max(24, vw - mdW - 16)), y: 46 },
+          size: { width: Math.min(mdW, vw - 32), height: mdH },
         });
         openFileWindow({
           id: 'file-about-photo',
           title: 'IMG_Saul.png',
           kind: 'about-photo',
-          position: { x: 64, y: Math.max(260, vh - 405) },
-          size: { width: 290, height: 310 },
+          position: { x: Math.min(54, Math.max(16, vw - photoW - 20)), y: 84 },
+          size: { width: photoW, height: photoH },
         });
       }
     },
@@ -401,14 +443,22 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateFileWindowRef = useCallback((id: string, refId: string, title: string) => {
+    setFileWindows((prev) =>
+      prev.map((f) => (f.id === id ? { ...f, refId, title } : f))
+    );
+  }, []);
+
   const value = useMemo<WindowManagerContextValue>(
     () => ({
       windows,
       activeApp,
       visitedApps,
       selectedProjectId,
+      selectedServiceTitle,
       fileWindows,
       setSelectedProjectId,
+      setSelectedServiceTitle,
       markVisited,
       openApp,
       closeApp,
@@ -423,12 +473,14 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       moveFileWindow,
       resizeFileWindow,
       toggleExpandFileWindow,
+      updateFileWindowRef,
     }),
     [
       windows,
       activeApp,
       visitedApps,
       selectedProjectId,
+      selectedServiceTitle,
       fileWindows,
       markVisited,
       openApp,
@@ -444,6 +496,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       moveFileWindow,
       resizeFileWindow,
       toggleExpandFileWindow,
+      updateFileWindowRef,
     ]
   );
 

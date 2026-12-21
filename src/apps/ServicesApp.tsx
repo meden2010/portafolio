@@ -53,7 +53,7 @@ export function ServicesApp() {
           <button
             type="button"
             className="action-btn"
-            onClick={() => openApp('contact')}
+            onClick={() => openApp('contact', { serviceTitle: svc.title })}
           >
             <Mail size={13} />
             <span>{ui.labels.requestService}</span>

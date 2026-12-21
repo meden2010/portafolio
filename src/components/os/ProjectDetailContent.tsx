@@ -1,0 +1,325 @@
+import { ExternalLink } from 'lucide-react';
+import type { CaseStudyItem, Locale, PortfolioContent, ProjectItem } from '../../types/portfolio';
+
+export function ProjectDetailView({
+  project,
+  labels,
+  locale,
+}: {
+  project: ProjectItem;
+  labels: PortfolioContent['ui']['labels'];
+  locale: Locale;
+}) {
+  return (
+    <div className="stack-md">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+        {project.logo && (
+          <img
+            src={project.logo}
+            alt={`${project.name} logo`}
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 12,
+              objectFit: 'contain',
+              border: '1px solid var(--border-subtle)',
+              background: '#111216',
+              padding: 4,
+              flexShrink: 0,
+            }}
+          />
+        )}
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <span className="tag-chip is-accent">{project.roleStatus ?? project.type}</span>
+          <h2 style={{ margin: '8px 0 4px', fontSize: 23, fontWeight: 700 }}>{project.name}</h2>
+        </div>
+      </div>
+
+      <p className="app-lead" style={{ margin: 0 }}>
+        {project.summary}
+      </p>
+
+      {project.animation && (
+        <div
+          className="surface-panel"
+          style={{ display: 'flex', justifyContent: 'center', padding: 14, background: '#0e1015' }}
+        >
+          <img
+            src={project.animation}
+            alt={`${project.name} animation`}
+            style={{ maxWidth: '100%', height: 112, display: 'block' }}
+          />
+        </div>
+      )}
+
+      <div className="tag-list">
+        {project.stack.map((tech) => (
+          <span key={tech} className="tag-chip">
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      {project.problem && (
+        <div className="surface-panel">
+          <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{labels.problem}</h3>
+          <p style={{ margin: 0, fontSize: 13.2, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+            {project.problem}
+          </p>
+        </div>
+      )}
+
+      {project.solutionItems && project.solutionItems.length > 0 ? (
+        <div className="surface-panel">
+          <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{labels.solution}</h3>
+          {project.solutionIntro && (
+            <p
+              style={{
+                margin: '0 0 8px',
+                fontSize: 13.2,
+                lineHeight: 1.55,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {project.solutionIntro}
+            </p>
+          )}
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 7,
+              fontSize: 13,
+              lineHeight: 1.55,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {project.solutionItems.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <ul
+          style={{
+            margin: 0,
+            paddingLeft: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            fontSize: 13.5,
+            lineHeight: 1.55,
+            color: 'var(--text-secondary)',
+          }}
+        >
+          {project.highlights.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      )}
+
+      {project.impactItems && project.impactItems.length > 0 && (
+        <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
+          <h3 style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--accent)' }}>
+            {labels.impact}
+          </h3>
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              fontSize: 13,
+              lineHeight: 1.55,
+              color: 'var(--text-primary)',
+            }}
+          >
+            {project.impactItems.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {project.diagram ? (
+        <div className="surface-panel" style={{ padding: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>
+            {locale === 'es' ? 'Diagrama de flujo' : 'Workflow diagram'}
+          </div>
+          <img
+            src={project.diagram}
+            alt={`${project.name} diagram`}
+            style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
+          />
+        </div>
+      ) : (
+        <div className="surface-panel">
+          <code
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 12,
+              color: 'var(--accent)',
+            }}
+          >
+            {project.architectureNote}
+          </code>
+        </div>
+      )}
+
+      {project.screenshots && project.screenshots.length > 0 && (
+        <div>
+          <h3 style={{ margin: '0 0 8px', fontSize: 13.5 }}>
+            {locale === 'es' ? 'Capturas en acción' : 'Screenshots in action'}
+          </h3>
+          <div
+            className={project.screenshots.length > 1 ? 'grid-2' : undefined}
+            style={project.screenshots.length === 1 ? { display: 'grid', gridTemplateColumns: '1fr' } : undefined}
+          >
+            {project.screenshots.map((shot) => (
+              <figure
+                key={shot.src}
+                className="surface-panel"
+                style={{ margin: 0, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
+              >
+                <img
+                  src={shot.src}
+                  alt={shot.caption}
+                  style={{ width: '100%', height: 'auto', borderRadius: 6, display: 'block' }}
+                />
+                <figcaption style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                  {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <a href={project.repo} target="_blank" rel="noreferrer" className="action-btn is-primary">
+          <ExternalLink size={14} />
+          <span>{labels.viewRepo}</span>
+        </a>
+        {project.exampleUrl && (
+          <a href={project.exampleUrl} target="_blank" rel="noreferrer" className="action-btn">
+            <ExternalLink size={14} />
+            <span>{project.exampleLabel ?? (locale === 'es' ? 'Ver ejemplo' : 'View example')}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function CaseStudyDetailView({
+  caseStudy,
+  labels,
+  locale,
+}: {
+  caseStudy: CaseStudyItem;
+  labels: PortfolioContent['ui']['labels'];
+  locale: Locale;
+}) {
+  return (
+    <div className="stack-md">
+      <div>
+        <span className="tag-chip is-accent">{caseStudy.metric}</span>
+        <h2 style={{ margin: '10px 0 6px', fontSize: 20, fontWeight: 700 }}>{caseStudy.title}</h2>
+        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)' }}>{caseStudy.context}</p>
+      </div>
+
+      {caseStudy.stack && caseStudy.stack.length > 0 && (
+        <div className="tag-list">
+          {caseStudy.stack.map((tech) => (
+            <span key={tech} className="tag-chip">
+              {tech}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="surface-panel">
+        <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{labels.problem}</h3>
+        <p style={{ margin: 0, fontSize: 13.3, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+          {caseStudy.problem}
+        </p>
+      </div>
+
+      <div className="surface-panel">
+        <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{labels.solution}</h3>
+        <p
+          style={{
+            margin: caseStudy.solutionItems ? '0 0 8px' : 0,
+            fontSize: 13.3,
+            lineHeight: 1.55,
+            color: 'var(--text-secondary)',
+          }}
+        >
+          {caseStudy.solution}
+        </p>
+        {caseStudy.solutionItems && caseStudy.solutionItems.length > 0 && (
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 7,
+              fontSize: 13,
+              lineHeight: 1.55,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {caseStudy.solutionItems.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
+        <h3 style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--accent)' }}>
+          {labels.impact}
+        </h3>
+        {caseStudy.impactItems && caseStudy.impactItems.length > 0 ? (
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              fontSize: 13,
+              lineHeight: 1.55,
+              color: 'var(--text-primary)',
+            }}
+          >
+            {caseStudy.impactItems.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-primary)' }}>
+            {caseStudy.impact}
+          </p>
+        )}
+      </div>
+
+      {caseStudy.diagram && (
+        <div className="surface-panel" style={{ padding: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>
+            {locale === 'es' ? 'Diagrama de arquitectura' : 'Architecture diagram'}
+          </div>
+          <img
+            src={caseStudy.diagram}
+            alt={`${caseStudy.title} diagram`}
+            style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
