@@ -334,19 +334,19 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
           transform
           position={[0, 0.1289, -0.1599]}
           rotation={[-0.349, 0, 0]}
-          scale={0.0216}
+          scale={0.0108}
           style={{
-            width: '632px',
-            height: '408px',
+            width: '1264px',
+            height: '816px',
             pointerEvents: 'none',
           }}
         >
           <div
             ref={screenDivRef}
             style={{
-              width: '632px',
-              height: '408px',
-              borderRadius: '7px',
+              width: '1264px',
+              height: '816px',
+              borderRadius: '14px',
               overflow: 'hidden',
               opacity: 0,
               backgroundImage: `url(${wallpaperUrl})`,
@@ -356,7 +356,7 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '34px 24px 36px',
+              padding: '68px 48px 72px',
               color: theme === 'light' && unlocked ? '#18211a' : '#ffffff',
               fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
               position: 'relative',
@@ -377,15 +377,15 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
               style={{
                 position: 'relative',
                 textAlign: 'center',
-                marginTop: 8,
+                marginTop: 16,
                 opacity: unlocked ? 0 : 1,
                 transition: 'opacity 0.35s ease',
               }}
             >
-              <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>
+              <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 09:41
               </div>
-              <div style={{ fontSize: 13, opacity: 0.9, marginTop: 4 }}>
+              <div style={{ fontSize: 26, opacity: 0.9, marginTop: 8 }}>
                 {content.profile.role}
               </div>
             </div>
@@ -396,7 +396,7 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 10,
+                gap: 20,
                 opacity: unlocked ? 0 : 1,
                 transform: unlocked ? 'scale(0.95)' : 'scale(1)',
                 transition: 'opacity 0.38s ease, transform 0.38s ease',
@@ -405,32 +405,33 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
               <img
                 src={content.profile.avatar}
                 alt={content.profile.shortName}
+                decoding="sync"
                 style={{
-                  width: 62,
-                  height: 62,
+                  width: 140,
+                  height: 140,
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '2px solid rgba(255,255,255,0.75)',
-                  boxShadow: '0 8px 20px rgba(0,0,0,0.35)',
+                  border: '4px solid rgba(255,255,255,0.78)',
+                  boxShadow: '0 16px 40px rgba(0,0,0,0.35)',
                 }}
               />
-              <div style={{ fontSize: 15, fontWeight: 600, textShadow: '0 2px 8px rgba(0,0,0,0.45)' }}>
+              <div style={{ fontSize: 30, fontWeight: 600, textShadow: '0 4px 16px rgba(0,0,0,0.45)' }}>
                 {content.profile.shortName}
               </div>
 
               <div
                 style={{
-                  width: 176,
-                  height: 28,
+                  width: 352,
+                  height: 56,
                   borderRadius: 999,
                   background: 'rgba(255, 255, 255, 0.24)',
-                  backdropFilter: 'blur(14px)',
-                  border: '1px solid rgba(255,255,255,0.42)',
+                  backdropFilter: 'blur(28px)',
+                  border: '2px solid rgba(255,255,255,0.42)',
                   display: 'flex',
                   alignItems: 'center',
-                  padding: '0 12px',
-                  fontSize: 15,
-                  letterSpacing: '3px',
+                  padding: '0 24px',
+                  fontSize: 30,
+                  letterSpacing: '6px',
                 }}
               >
                 {'•'.repeat(passwordCount)}
