@@ -18,6 +18,9 @@ export interface ClientItem {
   project: string;
   sector: string;
   period: string;
+  logo?: string;
+  accentColor?: string;
+  secondaryColor?: string;
 }
 
 export interface ExperienceItem {
@@ -25,6 +28,7 @@ export interface ExperienceItem {
   company: string;
   location: string;
   period: string;
+  evolutionNote?: string;
   highlights: string[];
 }
 
@@ -33,10 +37,21 @@ export interface ProjectItem {
   name: string;
   stack: string[];
   type: string;
+  roleStatus?: string;
   repo: string;
+  exampleUrl?: string;
+  exampleLabel?: string;
   summary: string;
+  problem?: string;
+  solutionIntro?: string;
+  solutionItems?: string[];
+  impactItems?: string[];
   highlights: string[];
   architectureNote: string;
+  logo?: string;
+  animation?: string;
+  screenshots?: { src: string; caption: string }[];
+  diagram?: string;
 }
 
 export interface CaseStudyItem {
@@ -46,7 +61,11 @@ export interface CaseStudyItem {
   metric: string;
   problem: string;
   solution: string;
+  solutionItems?: string[];
   impact: string;
+  impactItems?: string[];
+  stack?: string[];
+  diagram?: string;
 }
 
 export interface ServiceItem {
@@ -77,6 +96,12 @@ export interface EventItem {
   date: string;
   location: string;
   summary: string;
+  badge?: string;
+  role?: string;
+  stack?: string[];
+  link?: string;
+  linkLabel?: string;
+  images?: { src: string; alt: string }[];
 }
 
 export interface TodoItem {
@@ -93,12 +118,14 @@ export interface PortfolioContent {
     shortName: string;
     handle: string;
     role: string;
-    tagline: string;
+    tagline?: string;
     location: string;
+    workMode?: string;
     email: string;
     linkedin: string;
     github: string;
     avatar: string;
+    secondaryPhoto?: string;
     aboutParagraphs: string[];
     summary: string;
     availability: string;

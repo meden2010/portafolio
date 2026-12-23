@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Mail } from 'lucide-react';
+import { Check, Copy, ExternalLink, Mail, X } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
+import { useWindowManager } from '../state/WindowManagerContext';
 
 export function ContactApp() {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
+  const { selectedServiceTitle, setSelectedServiceTitle } = useWindowManager();
   const { profile, ui } = content;
   const [copied, setCopied] = useState(false);
 
@@ -17,14 +19,54 @@ export function ContactApp() {
     }
   };
 
+  const mailtoHref = selectedServiceTitle
+    ? `mailto:${profile.email}?subject=${encodeURIComponent(
+        locale === 'es'
+          ? `Consulta de servicio: ${selectedServiceTitle}`
+          : `Service inquiry: ${selectedServiceTitle}`
+      )}`
+    : `mailto:${profile.email}`;
+
   return (
     <div className="stack-md">
       <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
         <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700 }}>{profile.availability}</p>
-        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+        <p style={{ margin: '0 0 2px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
           {profile.location}
         </p>
+        {profile.workMode && (
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>{profile.workMode}</p>
+        )}
       </div>
+
+      {selectedServiceTitle && (
+        <div
+          className="surface-panel"
+          style={{
+            borderColor: 'var(--accent-border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
+          <div style={{ fontSize: 12.8 }}>
+            <span style={{ color: 'var(--text-muted)' }}>
+              {locale === 'es' ? 'Servicio seleccionado: ' : 'Selected service: '}
+            </span>
+            <strong>{selectedServiceTitle}</strong>
+          </div>
+          <button
+            type="button"
+            className="action-btn"
+            style={{ padding: '4px 8px' }}
+            aria-label="Clear selected service"
+            onClick={() => setSelectedServiceTitle(null)}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
 
       <div className="surface-panel">
         <p style={{ margin: '0 0 8px', fontSize: 12, color: 'var(--text-muted)' }}>Email</p>
@@ -43,7 +85,7 @@ export function ContactApp() {
             {copied ? <Check size={14} /> : <Copy size={14} />}
             <span>{copied ? ui.labels.copied : ui.labels.copyEmail}</span>
           </button>
-          <a href={`mailto:${profile.email}`} className="action-btn">
+          <a href={mailtoHref} className="action-btn">
             <Mail size={14} />
             <span>{ui.labels.sendEmail}</span>
           </a>

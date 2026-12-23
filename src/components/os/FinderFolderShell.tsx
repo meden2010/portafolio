@@ -20,8 +20,6 @@ import type { AppId } from '../../types/portfolio';
 export type FinderFolderId =
   | 'about'
   | 'projects'
-  | 'experience'
-  | 'services'
   | 'skills'
   | 'certificates'
   | 'events';
@@ -34,13 +32,12 @@ interface FinderFileItem {
   kind?: FloatingFileKind;
   refId?: string;
   href?: string;
+  thumbnail?: string;
 }
 
 const SIDEBAR_FOLDERS: { id: FinderFolderId; icon: typeof User }[] = [
   { id: 'about', icon: User },
   { id: 'projects', icon: FolderOpen },
-  { id: 'experience', icon: Briefcase },
-  { id: 'services', icon: Wrench },
   { id: 'skills', icon: Cpu },
   { id: 'certificates', icon: Award },
   { id: 'events', icon: Calendar },
@@ -72,7 +69,20 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
           meta: locale === 'es' ? 'Foto de perfil' : 'Portrait photo',
           icon: 'image',
           kind: 'about-photo',
+          thumbnail: content.profile.avatar,
         },
+        ...(content.profile.secondaryPhoto
+          ? [
+              {
+                id: 'file-about-photo-2',
+                name: 'IMG_Saul_Plantel.jpg',
+                meta: locale === 'es' ? 'Foto adicional' : 'Additional photo',
+                icon: 'image' as const,
+                kind: 'about-photo-2' as const,
+                thumbnail: content.profile.secondaryPhoto,
+              },
+            ]
+          : []),
         {
           id: 'cv-modern',
           name: locale === 'es' ? 'CV_Saul_Moderno.pdf' : 'Saul_Resume_Modern.pdf',
@@ -115,30 +125,6 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
       ];
     }
 
-    if (folder === 'experience') {
-      return [
-        {
-          id: 'career-log',
-          name: 'Career_Timeline.log',
-          meta: 'Racing Cargo · GTIM (OXXO)',
-          icon: 'doc',
-          kind: 'experience',
-        },
-      ];
-    }
-
-    if (folder === 'services') {
-      return [
-        {
-          id: 'all-services',
-          name: locale === 'es' ? 'Paquetes_Freelance.cfg' : 'Freelance_Packages.cfg',
-          meta: `${content.services.length} ${locale === 'es' ? 'servicios' : 'services'}`,
-          icon: 'code',
-          kind: 'services',
-        },
-      ];
-    }
-
     if (folder === 'skills') {
       return [
         {
@@ -159,18 +145,19 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
         icon: 'protected' as const,
         kind: 'cert-preview' as const,
         refId: cert.id,
+        thumbnail: cert.file,
       }));
     }
 
-    return [
-      {
-        id: 'events-all',
-        name: locale === 'es' ? 'Eventos_y_Jornadas.md' : 'Events_Log.md',
-        meta: content.events[0]?.date ?? '2026',
-        icon: 'doc',
-        kind: 'events',
-      },
-    ];
+    return content.events.map((ev) => ({
+      id: ev.id,
+      name: `${ev.title.slice(0, 26)}${ev.title.length > 26 ? '…' : ''}.md`,
+      meta: `${ev.badge ? `${ev.badge} · ` : ''}${ev.date}`,
+      icon: 'doc' as const,
+      kind: 'event-item' as const,
+      refId: ev.id,
+      thumbnail: ev.images?.[0]?.src,
+    }));
   };
 
   const files = getFilesForFolder(activeFolder);
@@ -215,6 +202,14 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
           <div className="finder-group-title">
             {locale === 'es' ? 'Accesos rápidos' : 'Shortcuts'}
           </div>
+          <button type="button" className="finder-nav-btn" onClick={() => openApp('experience')}>
+            <Briefcase size={14} />
+            <span>{content.ui.apps.experience.desktopLabel}</span>
+          </button>
+          <button type="button" className="finder-nav-btn" onClick={() => openApp('services')}>
+            <Wrench size={14} />
+            <span>{content.ui.apps.services.desktopLabel}</span>
+          </button>
           <button type="button" className="finder-nav-btn" onClick={() => openApp('contact')}>
             <Mail size={14} />
             <span>{content.ui.apps.contact.desktopLabel}</span>
@@ -243,7 +238,36 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
                 className="finder-file-card"
                 data-testid={`finder-file-${file.id}`}
               >
-                {renderFileIcon(file.icon)}
+                {file.thumbnail ? (
+                  <div
+                    style={{
+                      width: 68,
+                      height: 48,
+                      borderRadius: 6,
+                      overflow: 'hidden',
+                      border: '1px solid var(--border-subtle)',
+                      background: '#111216',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={file.thumbnail}
+                      alt={file.name}
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  renderFileIcon(file.icon)
+                )}
                 <span className="finder-file-name">{file.name}</span>
                 <span className="finder-file-meta">{file.meta}</span>
               </a>
@@ -263,7 +287,36 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
                   })
                 }
               >
-                {renderFileIcon(file.icon)}
+                {file.thumbnail ? (
+                  <div
+                    style={{
+                      width: 68,
+                      height: 48,
+                      borderRadius: 6,
+                      overflow: 'hidden',
+                      border: '1px solid var(--border-subtle)',
+                      background: '#111216',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={file.thumbnail}
+                      alt={file.name}
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  renderFileIcon(file.icon)
+                )}
                 <span className="finder-file-name">{file.name}</span>
                 <span className="finder-file-meta">{file.meta}</span>
               </button>

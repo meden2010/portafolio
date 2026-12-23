@@ -1,11 +1,12 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
 import { AboutApp } from '../../apps/AboutApp';
 import { CertificatesApp } from '../../apps/CertificatesApp';
 import { EventsApp } from '../../apps/EventsApp';
 import { ExperienceApp } from '../../apps/ExperienceApp';
 import { ServicesApp } from '../../apps/ServicesApp';
 import { SystemMonitorApp } from '../../apps/SystemMonitorApp';
+import { CaseStudyDetailView, ProjectDetailView } from './ProjectDetailContent';
 import { usePreferences } from '../../state/PreferencesContext';
 import {
   useWindowManager,
@@ -20,7 +21,33 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     moveFileWindow,
     resizeFileWindow,
     toggleExpandFileWindow,
+    updateFileWindowRef,
   } = useWindowManager();
+
+  const certs = content.certificates;
+  const certIdx =
+    file.kind === 'cert-preview' ? certs.findIndex((c) => c.id === file.refId) : -1;
+
+  const navigateCert = (delta: number) => {
+    if (certIdx < 0 || certs.length <= 1) return;
+    const next = certs[(certIdx + delta + certs.length) % certs.length];
+    updateFileWindowRef(file.id, next.id, `${next.title}.view`);
+  };
+
+  useEffect(() => {
+    if (file.kind !== 'cert-preview') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigateCert(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navigateCert(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
@@ -80,7 +107,11 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
 
   const renderContent = () => {
     if (file.kind === 'about-md') return <AboutApp />;
-    if (file.kind === 'about-photo') {
+    if (file.kind === 'about-photo' || file.kind === 'about-photo-2') {
+      const src =
+        file.kind === 'about-photo-2' && content.profile.secondaryPhoto
+          ? content.profile.secondaryPhoto
+          : content.profile.avatar;
       return (
         <div
           style={{
@@ -91,14 +122,14 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
           }}
         >
           <img
-            src={content.profile.avatar}
+            src={src}
             alt={content.profile.name}
             draggable={false}
             style={{
               width: '100%',
               borderRadius: 10,
               objectFit: 'cover',
-              aspectRatio: '1 / 1',
+              aspectRatio: file.kind === 'about-photo-2' ? '4 / 3' : '1 / 1',
               border: '1px solid var(--border-subtle)',
             }}
           />
@@ -117,70 +148,138 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     if (file.kind === 'project') {
       const p = content.projects.find((item) => item.id === file.refId);
       if (!p) return null;
-      return (
-        <div className="stack-md">
-          <div>
-            <span className="tag-chip is-accent">{p.type}</span>
-            <h2 style={{ margin: '10px 0 6px', fontSize: 23, fontWeight: 700 }}>{p.name}</h2>
-            <p className="app-lead">{p.summary}</p>
-          </div>
-          <div className="tag-list">
-            {p.stack.map((tech) => (
-              <span key={tech} className="tag-chip">
-                {tech}
-              </span>
-            ))}
-          </div>
-          <div className="surface-panel">
-            <code style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: 'var(--accent)' }}>
-              {p.architectureNote}
-            </code>
-          </div>
-          <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-            {p.highlights.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-          <div>
-            <a href={p.repo} target="_blank" rel="noreferrer" className="action-btn is-primary">
-              <ExternalLink size={14} />
-              <span>{content.ui.labels.viewRepo}</span>
-            </a>
-          </div>
-        </div>
-      );
+      return <ProjectDetailView project={p} labels={content.ui.labels} locale={locale} />;
     }
 
     if (file.kind === 'case-study') {
       const cs = content.caseStudies.find((item) => item.id === file.refId);
       if (!cs) return null;
+      return <CaseStudyDetailView caseStudy={cs} labels={content.ui.labels} locale={locale} />;
+    }
+
+    if (file.kind === 'event-item') {
+      const ev = content.events.find((item) => item.id === file.refId);
+      if (!ev) return null;
       return (
         <div className="stack-md">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {ev.badge && <span className="tag-chip is-accent">{ev.badge}</span>}
+              {ev.role && (
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  {ev.role}
+                </span>
+              )}
+            </div>
+            <span className="tag-chip">{ev.date}</span>
+          </div>
+
           <div>
-            <span className="tag-chip is-accent">{cs.metric}</span>
-            <h2 style={{ margin: '10px 0 6px', fontSize: 20, fontWeight: 700 }}>{cs.title}</h2>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)' }}>{cs.context}</p>
+            <h2
+              style={{
+                margin: '0 0 8px',
+                fontSize: 21,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <Calendar size={18} />
+              <span>{ev.title}</span>
+            </h2>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 13,
+                color: 'var(--text-muted)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <MapPin size={14} />
+              <span>
+                {ev.organizer} — {ev.location}
+              </span>
+            </p>
           </div>
+
           <div className="surface-panel">
-            <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{content.ui.labels.problem}</h3>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              {cs.problem}
+            <p
+              style={{
+                margin: 0,
+                fontSize: 13.8,
+                lineHeight: 1.65,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {ev.summary}
             </p>
           </div>
-          <div className="surface-panel">
-            <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{content.ui.labels.solution}</h3>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              {cs.solution}
-            </p>
-          </div>
-          <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--accent)' }}>
-              {content.ui.labels.impact}
-            </h3>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-primary)' }}>
-              {cs.impact}
-            </p>
-          </div>
+
+          {ev.stack && ev.stack.length > 0 && (
+            <div className="tag-list">
+              {ev.stack.map((tech) => (
+                <span key={tech} className="tag-chip">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {ev.images && ev.images.length > 0 && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns:
+                  ev.images.length > 1 ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr',
+                gap: 14,
+              }}
+            >
+              {ev.images.map((img) => (
+                <div
+                  key={img.src}
+                  className="surface-panel"
+                  style={{
+                    padding: 10,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    style={{
+                      width: '100%',
+                      maxHeight: 520,
+                      objectFit: 'contain',
+                      borderRadius: 8,
+                      display: 'block',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {ev.link && (
+            <div>
+              <a href={ev.link} target="_blank" rel="noreferrer" className="action-btn is-primary">
+                <ExternalLink size={14} />
+                <span>{ev.linkLabel ?? 'LinkedIn'}</span>
+              </a>
+            </div>
+          )}
         </div>
       );
     }
@@ -210,13 +309,36 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
               <strong>{cert.issuer}</strong> — {cert.date}
               {cert.hours ? ` (${cert.hours})` : ''}
             </span>
-            <span
-              className="tag-chip is-accent"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-            >
-              <ShieldCheck size={12} />
-              <span>{locale === 'es' ? 'Solo lectura' : 'View only'}</span>
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                className="action-btn"
+                style={{ padding: '4px 8px' }}
+                aria-label={locale === 'es' ? 'Certificado anterior' : 'Previous certificate'}
+                onClick={() => navigateCert(-1)}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span style={{ fontSize: 11.5, color: 'var(--text-muted)', minWidth: 34, textAlign: 'center' }}>
+                {certIdx + 1} / {certs.length}
+              </span>
+              <button
+                type="button"
+                className="action-btn"
+                style={{ padding: '4px 8px' }}
+                aria-label={locale === 'es' ? 'Siguiente certificado' : 'Next certificate'}
+                onClick={() => navigateCert(1)}
+              >
+                <ChevronRight size={14} />
+              </button>
+              <span
+                className="tag-chip is-accent"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <ShieldCheck size={12} />
+                <span>{locale === 'es' ? 'Solo lectura' : 'View only'}</span>
+              </span>
+            </div>
           </div>
 
           <div
@@ -240,6 +362,54 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
                 userSelect: 'none',
               }}
             />
+            <button
+              type="button"
+              onClick={() => navigateCert(-1)}
+              aria-label={locale === 'es' ? 'Certificado anterior' : 'Previous certificate'}
+              style={{
+                position: 'absolute',
+                left: 10,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.22)',
+                background: 'rgba(15, 17, 23, 0.72)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                backdropFilter: 'blur(6px)',
+              }}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateCert(1)}
+              aria-label={locale === 'es' ? 'Siguiente certificado' : 'Next certificate'}
+              style={{
+                position: 'absolute',
+                right: 10,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.22)',
+                background: 'rgba(15, 17, 23, 0.72)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                backdropFilter: 'blur(6px)',
+              }}
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
         </div>
       );
