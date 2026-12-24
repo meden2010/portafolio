@@ -165,4 +165,42 @@ test.describe('Multi-viewport safety net (Responsive, Performance & A11y)', () =
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('window-projects')).toBeHidden();
   });
+
+  test('Terminal keeps input focus on open and Escape inside input does not close window', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile-'), 'Desktop keyboard flow');
+
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('dock-terminal').click();
+
+    const termWin = page.getByTestId('window-terminal');
+    const termInput = page.getByTestId('terminal-input');
+    await expect(termWin).toBeVisible();
+    await expect(termInput).toBeFocused();
+
+    // Escape while typing in an editable input should NOT close the window
+    await termInput.fill('whoami');
+    await page.keyboard.press('Escape');
+    await expect(termWin).toBeVisible();
+    await expect(termInput).toHaveValue('whoami');
+
+    // Focusing window chrome (non-editable) allows Escape to close it
+    await termInput.blur();
+    await termWin.focus();
+    await page.keyboard.press('Escape');
+    await expect(termWin).toBeHidden();
+  });
+
+  test('CvModal dismisses when clicking outside on the backdrop', async ({ page }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('topbar-cv-more').click();
+
+    const modal = page.getByTestId('cv-modal');
+    await expect(modal).toBeVisible();
+
+    // Click near the top-left viewport corner, outside the centered <dialog>
+    await page.mouse.click(4, 4);
+    await expect(modal).toBeHidden();
+  });
 });

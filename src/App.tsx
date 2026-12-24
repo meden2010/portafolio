@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { AboutApp } from './apps/AboutApp';
 import { ContactApp } from './apps/ContactApp';
 import { ExperienceApp } from './apps/ExperienceApp';
@@ -26,6 +35,26 @@ const LazyMacBookScene = lazy(() =>
 );
 
 const INTRO_SEEN_KEY = 'portfolio_intro_seen';
+
+class IntroErrorBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 function shouldSkipIntroByDefault(): boolean {
   if (typeof window === 'undefined') return false;
@@ -293,9 +322,11 @@ function DesktopShell() {
       <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
 
       {showIntro && (
-        <Suspense fallback={null}>
-          <LazyMacBookScene onComplete={handleIntroComplete} />
-        </Suspense>
+        <IntroErrorBoundary onError={handleIntroComplete}>
+          <Suspense fallback={null}>
+            <LazyMacBookScene onComplete={handleIntroComplete} />
+          </Suspense>
+        </IntroErrorBoundary>
       )}
     </main>
   );

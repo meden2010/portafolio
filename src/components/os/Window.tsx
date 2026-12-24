@@ -35,8 +35,13 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
   } | null>(null);
 
   useEffect(() => {
-    if (win.isOpen && !win.isMinimized) {
-      dialogRef.current?.focus({ preventScroll: true });
+    if (
+      win.isOpen &&
+      !win.isMinimized &&
+      dialogRef.current &&
+      !dialogRef.current.contains(document.activeElement)
+    ) {
+      dialogRef.current.focus({ preventScroll: true });
     }
   }, [win.isOpen, win.isMinimized]);
 

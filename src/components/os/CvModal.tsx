@@ -35,20 +35,22 @@ export function CvModal({ open, onClose }: CvModalProps) {
 
     let pressedOutside = false;
     const onPointerDown = (e: PointerEvent) => {
+      if (!dialog.open) return;
       pressedOutside = isOutside(e);
     };
     const onPointerUp = (e: PointerEvent) => {
+      if (!dialog.open) return;
       if (pressedOutside && isOutside(e)) {
         dialog.close();
       }
       pressedOutside = false;
     };
 
-    dialog.addEventListener('pointerdown', onPointerDown);
-    dialog.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointerup', onPointerUp);
     return () => {
-      dialog.removeEventListener('pointerdown', onPointerDown);
-      dialog.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerup', onPointerUp);
     };
   }, []);
 
