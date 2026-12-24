@@ -1,5 +1,12 @@
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { Award, Calendar, Cpu, FileText, Mail, TerminalSquare, Trash2 } from 'lucide-react';
+import { isMobileViewport } from '../../utils/viewport';
 
 export type IconVariant =
   | 'folder'
@@ -195,6 +202,7 @@ export function DesktopIcon({
 }: DesktopIconProps) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(initialPos ?? null);
   const [isDragging, setIsDragging] = useState(false);
+  const userDraggedRef = useRef(false);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -203,8 +211,24 @@ export function DesktopIcon({
     moved: boolean;
   } | null>(null);
 
+  useEffect(() => {
+    if (!initialPos) return;
+    if (!userDraggedRef.current) {
+      setPos(initialPos);
+    } else if (typeof window !== 'undefined') {
+      setPos((prev) =>
+        prev
+          ? {
+              x: Math.max(10, Math.min(window.innerWidth - 114, prev.x)),
+              y: Math.max(42, Math.min(window.innerHeight - 156, prev.y)),
+            }
+          : initialPos
+      );
+    }
+  }, [initialPos]);
+
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (typeof window === 'undefined' || window.innerWidth < 768 || !pos) return;
+    if (isMobileViewport() || !pos) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       startX: e.clientX,
@@ -221,6 +245,7 @@ export function DesktopIcon({
     const dy = e.clientY - dragRef.current.startY;
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 5) {
       dragRef.current.moved = true;
+      userDraggedRef.current = true;
       setIsDragging(true);
     }
     if (dragRef.current.moved) {
@@ -240,9 +265,14 @@ export function DesktopIcon({
     }
   };
 
+  const clearDrag = () => {
+    dragRef.current = null;
+    setIsDragging(false);
+  };
+
   const handleClick = () => {
     // Fallback for keyboard Enter/Space or mobile touch where pointer drag isn't active
-    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    if (isMobileViewport()) {
       onClick();
     }
   };
@@ -265,6 +295,8 @@ export function DesktopIcon({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerCancel={clearDrag}
+      onLostPointerCapture={clearDrag}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

@@ -86,7 +86,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
         {
           id: 'cv-modern',
           name: locale === 'es' ? 'CV_Saul_Moderno.pdf' : 'Saul_Resume_Modern.pdf',
-          meta: 'PDF · 1 page',
+          meta: locale === 'es' ? 'PDF · 1 página' : 'PDF · 1 page',
           icon: 'pdf',
           href:
             locale === 'es'
@@ -140,7 +140,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
     if (folder === 'certificates') {
       return content.certificates.map((cert) => ({
         id: cert.id,
-        name: `${cert.title.slice(0, 24)}${cert.title.length > 24 ? '…' : ''}.view`,
+        name: cert.title,
         meta: locale === 'es' ? `${cert.issuer} · Solo lectura` : `${cert.issuer} · View only`,
         icon: 'protected' as const,
         kind: 'cert-preview' as const,

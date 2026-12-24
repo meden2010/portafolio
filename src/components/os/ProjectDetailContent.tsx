@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import { ExpandableImage } from './ImageLightbox';
 import type { CaseStudyItem, Locale, PortfolioContent, ProjectItem } from '../../types/portfolio';
 
 export function ProjectDetailView({
@@ -17,6 +18,8 @@ export function ProjectDetailView({
           <img
             src={project.logo}
             alt={`${project.name} logo`}
+            loading="lazy"
+            decoding="async"
             style={{
               width: 58,
               height: 58,
@@ -44,10 +47,12 @@ export function ProjectDetailView({
           className="surface-panel"
           style={{ display: 'flex', justifyContent: 'center', padding: 14, background: '#0e1015' }}
         >
-          <img
+          <ExpandableImage
             src={project.animation}
             alt={`${project.name} animation`}
-            style={{ maxWidth: '100%', height: 112, display: 'block' }}
+            darkSurface
+            buttonStyle={{ display: 'flex', justifyContent: 'center' }}
+            style={{ maxWidth: '100%', height: 112, display: 'block', margin: '0 auto' }}
           />
         </div>
       )}
@@ -149,9 +154,10 @@ export function ProjectDetailView({
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>
             {locale === 'es' ? 'Diagrama de flujo' : 'Workflow diagram'}
           </div>
-          <img
+          <ExpandableImage
             src={project.diagram}
             alt={`${project.name} diagram`}
+            caption={locale === 'es' ? `${project.name} — Diagrama de flujo` : `${project.name} — Workflow diagram`}
             style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
           />
         </div>
@@ -184,9 +190,10 @@ export function ProjectDetailView({
                 className="surface-panel"
                 style={{ margin: 0, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}
               >
-                <img
+                <ExpandableImage
                   src={shot.src}
                   alt={shot.caption}
+                  caption={shot.caption}
                   style={{ width: '100%', height: 'auto', borderRadius: 6, display: 'block' }}
                 />
                 <figcaption style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
@@ -313,9 +320,14 @@ export function CaseStudyDetailView({
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>
             {locale === 'es' ? 'Diagrama de arquitectura' : 'Architecture diagram'}
           </div>
-          <img
+          <ExpandableImage
             src={caseStudy.diagram}
             alt={`${caseStudy.title} diagram`}
+            caption={
+              locale === 'es'
+                ? `${caseStudy.title} — Diagrama de arquitectura`
+                : `${caseStudy.title} — Architecture diagram`
+            }
             style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
           />
         </div>

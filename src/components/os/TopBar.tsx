@@ -1,16 +1,26 @@
 import { useEffect, useState } from 'react';
-import { FileText, Globe, Mail, Moon, RotateCcw, Sun } from 'lucide-react';
+import {
+  ChevronDown,
+  FileText,
+  Globe,
+  Mail,
+  Moon,
+  RotateCcw,
+  Sun,
+  X,
+} from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 
 interface TopBarProps {
   visible: boolean;
   onReplayIntro: () => void;
+  onOpenCvModal: () => void;
 }
 
-export function TopBar({ visible, onReplayIntro }: TopBarProps) {
+export function TopBar({ visible, onReplayIntro, onOpenCvModal }: TopBarProps) {
   const { theme, toggleTheme, locale, toggleLocale, content } = usePreferences();
-  const { openApp } = useWindowManager();
+  const { openApp, openCount, closeAllWindows } = useWindowManager();
   const [clock, setClock] = useState<string>('');
 
   useEffect(() => {
@@ -31,6 +41,7 @@ export function TopBar({ visible, onReplayIntro }: TopBarProps) {
 
   const primaryCv =
     locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
+  const themeLabel = theme === 'dark' ? content.ui.topBar.themeDark : content.ui.topBar.themeLight;
 
   return (
     <header
@@ -41,7 +52,7 @@ export function TopBar({ visible, onReplayIntro }: TopBarProps) {
         <button
           type="button"
           className="topbar-brand"
-          onClick={() => openApp('about')}
+          onClick={() => openApp('about', { locale })}
         >
           <span className="topbar-brand-dot" aria-hidden="true" />
           <span>{content.profile.shortName}</span>
@@ -49,31 +60,65 @@ export function TopBar({ visible, onReplayIntro }: TopBarProps) {
 
         <button
           type="button"
-          className="topbar-btn"
+          className="topbar-btn topbar-hide-mobile"
           onClick={() => openApp('contact')}
         >
-          <Mail size={13} />
+          <Mail size={13} aria-hidden="true" />
           <span>{content.ui.topBar.contact}</span>
         </button>
 
-        <a
-          className="topbar-btn"
-          href={primaryCv}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <FileText size={13} />
-          <span>{content.ui.topBar.resume}</span>
-        </a>
+        <div className="topbar-cv-group">
+          <a
+            className="topbar-btn topbar-cv-primary"
+            href={primaryCv}
+            target="_blank"
+            rel="noreferrer"
+            data-testid="topbar-cv-primary"
+            title={
+              locale === 'es'
+                ? 'Descargar CV Moderno (ES)'
+                : 'Download Modern Resume (EN)'
+            }
+          >
+            <FileText size={13} aria-hidden="true" />
+            <span>{content.ui.topBar.resume}</span>
+          </a>
+          <button
+            type="button"
+            className="topbar-btn topbar-cv-more"
+            onClick={onOpenCvModal}
+            data-testid="topbar-cv-more"
+            aria-label={
+              locale === 'es'
+                ? 'Otras versiones de CV (ATS y Moderno, ES/EN)'
+                : 'Other resume versions (ATS & Modern, ES/EN)'
+            }
+            title={locale === 'es' ? 'Otras versiones (4 CVs)' : 'Other versions (4 CVs)'}
+          >
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+        </div>
 
         <button
           type="button"
           className="topbar-btn topbar-hide-mobile"
           onClick={onReplayIntro}
         >
-          <RotateCcw size={13} />
+          <RotateCcw size={13} aria-hidden="true" />
           <span>{content.ui.topBar.replay3d}</span>
         </button>
+
+        {openCount >= 2 && (
+          <button
+            type="button"
+            className="topbar-btn topbar-close-all topbar-hide-mobile"
+            onClick={closeAllWindows}
+            data-testid="close-all-windows"
+          >
+            <X size={13} aria-hidden="true" />
+            <span>{locale === 'es' ? 'Cerrar todo' : 'Close all'}</span>
+          </button>
+        )}
       </div>
 
       <div className="topbar-right">
@@ -82,10 +127,17 @@ export function TopBar({ visible, onReplayIntro }: TopBarProps) {
           className="topbar-btn topbar-pill"
           onClick={toggleTheme}
           data-testid="theme-toggle"
-          aria-label="Toggle theme"
+          title={locale === 'es' ? 'Cambiar tema claro/oscuro' : 'Switch light/dark theme'}
         >
-          {theme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
-          <span>{theme === 'dark' ? content.ui.topBar.themeDark : content.ui.topBar.themeLight}</span>
+          {theme === 'dark' ? (
+            <Moon size={13} aria-hidden="true" />
+          ) : (
+            <Sun size={13} aria-hidden="true" />
+          )}
+          <span>{themeLabel}</span>
+          <span className="sr-only">
+            {locale === 'es' ? ' — Cambiar tema' : ' — Switch theme'}
+          </span>
         </button>
 
         <button
@@ -93,10 +145,13 @@ export function TopBar({ visible, onReplayIntro }: TopBarProps) {
           className="topbar-btn topbar-pill"
           onClick={toggleLocale}
           data-testid="locale-toggle"
-          aria-label="Toggle language"
+          title={locale === 'es' ? 'Cambiar idioma a inglés' : 'Switch language to Spanish'}
         >
-          <Globe size={13} />
+          <Globe size={13} aria-hidden="true" />
           <span>{locale.toUpperCase()}</span>
+          <span className="sr-only">
+            {locale === 'es' ? ' — Cambiar idioma' : ' — Switch language'}
+          </span>
         </button>
 
         <span className="topbar-clock topbar-hide-mobile">{clock}</span>

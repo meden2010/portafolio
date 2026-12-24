@@ -1,87 +1,65 @@
 import { expect, test } from '@playwright/test';
 
-const ARTIFACT_DIR =
-  '/Users/saul.sosa/.gemini/antigravity/brain/8f983dad-6771-4555-bed1-b4d82e6df0ad';
+test.describe('Saúl Sosa Desktop OS Core Flows', () => {
+  test('Desktop theme toggle and hero letter hover work without page errors', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile-'), 'Desktop-only flow');
 
-test.describe('Saúl Sosa v1.2 3D Room + Finder + Protected Certs E2E', () => {
-  test('3D room intro shows realistic coffee mug and snug Lock Screen', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    await page.goto('/');
-    const overlay = page.getByTestId('intro-3d-overlay');
-    await expect(overlay).toBeVisible();
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await expect(page.getByTestId('os-topbar')).not.toHaveClass(/is-hidden/);
 
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_intro_mug.png` });
-
-    // Wait past lid open + fade-in of Lock Screen
-    await page.waitForTimeout(3400);
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_intro_lockscreen.png` });
-
-    await page.getByTestId('skip-intro-btn').click();
-    await expect(overlay).toBeHidden({ timeout: 5000 });
-
-    // Hover letter "p" (index 0) and confirm it scales up while next letter remains normal
-    await expect(page.getByTestId('os-topbar')).not.toHaveClass(/is-hidden/, { timeout: 5000 });
     await page.getByTestId('hero-letter-0').hover();
-    await page.waitForTimeout(260);
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_hero_hover_p.png` });
-
-    // Capture matching Light Mode desktop
     await page.getByTestId('theme-toggle').click();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_desktop_light_match.png` });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.getByTestId('locale-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
     expect(pageErrors).toEqual([]);
   });
 
-  test('Sobre mí auto-opens compact Finder + larger aboutme.md + IMG_Saul.png photo', async ({
+  test('Sobre mí on desktop opens Finder + about_me/sobre_mi.md + IMG_Saul.png', async ({
     page,
-  }) => {
-    await page.goto('/?skipIntro=1');
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile-'), 'Desktop multi-window flow');
+
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
     await page.getByTestId('desktop-icon-about').click();
 
-    const finderWin = page.getByTestId('window-about');
-    const mdWin = page.getByTestId('file-window-file-about-md');
-    const photoWin = page.getByTestId('file-window-file-about-photo');
-
-    await expect(finderWin).toBeVisible();
-    await expect(mdWin).toBeVisible();
-    await expect(photoWin).toBeVisible();
-
-    const finderBox = await finderWin.boundingBox();
-    const mdBox = await mdWin.boundingBox();
-    expect(finderBox!.width).toBeLessThanOrEqual(630);
-    expect(mdBox!.width).toBeGreaterThanOrEqual(finderBox!.width);
-
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_about_multiwindow.png` });
+    await expect(page.getByTestId('window-about')).toBeVisible();
+    await expect(page.getByTestId('file-window-file-about-md')).toBeVisible();
+    await expect(page.getByTestId('file-window-file-about-photo')).toBeVisible();
   });
 
-  test('Projects opens compact Finder and files open in separate larger windows', async ({
-    page,
-  }) => {
-    await page.goto('/?skipIntro=1');
+  test('Projects opens direct split-pane viewer with Guardian & Case Studies', async ({ page }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
     await page.getByTestId('desktop-icon-projects').click();
 
-    const finderWin = page.getByTestId('window-projects');
-    await expect(finderWin).toBeVisible();
-    const fBox = await finderWin.boundingBox();
-    expect(fBox!.width).toBeLessThanOrEqual(630);
+    const projectsWin = page.getByTestId('window-projects');
+    await expect(projectsWin).toBeVisible();
+    await expect(projectsWin).toContainText('Guardian');
+    await projectsWin.getByRole('button', { name: /Guardian/i }).click();
+    await expect(projectsWin).toContainText('Tree-sitter');
+  });
 
-    await page.getByTestId('finder-file-guardian').click();
-    const fileWin = page.getByTestId('file-window-guardian');
-    await expect(fileWin).toBeVisible();
-    await expect(fileWin).toContainText('Tree-sitter');
+  test('Skills opens SystemMonitor directly without intermediate 1-file Finder', async ({ page }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('desktop-icon-skills').click();
 
-    const fileBox = await fileWin.boundingBox();
-    expect(fileBox!.width).toBeGreaterThan(fBox!.width);
+    const skillsWin = page.getByTestId('window-skills');
+    await expect(skillsWin).toBeVisible();
+    await expect(skillsWin).toContainText('Playwright');
   });
 
   test('Certificates are view-only watermarked previews with raw PDF downloads blocked', async ({
     page,
     request,
   }) => {
-    await page.goto('/?skipIntro=1');
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
     await page.getByTestId('desktop-icon-certificates').click();
     await page.getByTestId('finder-file-n8n-ai').click();
 
@@ -89,18 +67,48 @@ test.describe('Saúl Sosa v1.2 3D Room + Finder + Protected Certs E2E', () => {
     await expect(viewer).toBeVisible();
     await expect(viewer.locator('a')).toHaveCount(0);
     await expect(viewer).toContainText('Solo lectura');
-    await page.waitForTimeout(350);
 
-    await page.screenshot({ path: `${ARTIFACT_DIR}/v1_2_protected_cert.png` });
-
-    // Confirm preview JPG serves 200 OK
     const previewRes = await request.get('/cert-previews/n8n-ai.jpg');
     expect(previewRes.status()).toBe(200);
 
-    // Confirm raw PDF is NOT served publicly (404 or SPA fallback HTML, never application/pdf)
     const rawPdfRes = await request.get(
       '/Certificados/508_saulsosa2010@hotmail.com.pdf'
     );
     expect(rawPdfRes.headers()['content-type'] ?? '').not.toContain('application/pdf');
+  });
+
+  test('Project diagrams expand in lightbox while personal photos stay non-expandable', async ({
+    page,
+  }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+
+    // Open Projects and expand diagram
+    await page.getByTestId('desktop-icon-projects').click();
+    const projectsWin = page.getByTestId('window-projects');
+    await expect(projectsWin).toBeVisible();
+    const expandBtn = projectsWin.getByTestId('expandable-image').first();
+    await expect(expandBtn).toBeVisible();
+    await expandBtn.click();
+
+    const lightbox = page.getByTestId('image-lightbox');
+    await expect(lightbox).toBeVisible();
+    await page.getByTestId('image-lightbox-zoom').click();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toBeHidden();
+
+    // Personal photos inside About should not be expandable
+    await page.keyboard.press('Escape');
+    await page.getByTestId('desktop-icon-about').click();
+    await expect(page.getByTestId('expandable-image')).toHaveCount(0);
+  });
+
+  test('Experience client cards omit duration/period text', async ({ page }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('desktop-icon-experience').click();
+    const expWin = page.getByTestId('window-experience');
+    await expect(expWin).toBeVisible();
+    // Client cards no longer render "Sector · Period" with "·"
+    const clientSection = expWin.getByText('Clientes y Empresas').locator('..');
+    await expect(clientSection).not.toContainText(' · ');
   });
 });

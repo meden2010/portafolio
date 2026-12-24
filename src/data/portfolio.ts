@@ -16,8 +16,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       email: 'saul.sosa.qa@gmail.com',
       linkedin: 'https://linkedin.com/in/saul-sosa-salazar',
       github: 'https://github.com/meden2010',
-      avatar: '/avatar.png',
-      secondaryPhoto: '/images/about-plantel.jpg',
+      avatar: '/avatar.webp',
+      secondaryPhoto: '/images/about-plantel.webp',
       aboutParagraphs: [
         'Hola, soy Saúl, ingeniero en Tecnología de Software especializado en QA Automation desde Nuevo León, México.',
         'Empecé en QA manual en GTIM, en proyectos para FEMSA / OXXO, donde por más de tres años validé sistemas críticos de retail de punta a punta: puntos de venta físicos y periféricos (escáneres, pinpads, lectores de INE, básculas, dispositivos Feria e impresoras), flujos Front y Back Office, integraciones con webMethods y MySQL para OXXO Lealtad (Spin Premia), y Jobs masivos de miles a millones de registros (Planchado y Cargas Masivas). Ahí aprendí a entender un sistema complejo a fondo antes de automatizarlo.',
@@ -195,10 +195,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         architectureNote: 'Playwright + Vitest + k6 + Lighthouse → Grimoir CLI → Offline HTML',
         logo: '/images/projects/grimoir-logo.png',
         screenshots: [
-          { src: '/images/projects/grimoir-overview-1.png', caption: 'Execution Overview & Release Health Score' },
-          { src: '/images/projects/grimoir-overview-2.png', caption: 'Global Failure Drawer & k6 Summary' },
-          { src: '/images/projects/grimoir-automated.png', caption: 'Vista Automated (Split-Pane)' },
-          { src: '/images/projects/grimoir-performance.png', caption: 'Vista Performance (k6)' },
+          { src: '/images/projects/grimoir-overview-1.webp', caption: 'Execution Overview & Release Health Score' },
+          { src: '/images/projects/grimoir-overview-2.webp', caption: 'Global Failure Drawer & k6 Summary' },
+          { src: '/images/projects/grimoir-automated.webp', caption: 'Vista Automated (Split-Pane)' },
+          { src: '/images/projects/grimoir-performance.webp', caption: 'Vista Performance (k6)' },
         ],
         diagram: '/images/projects/grimoir-diagram-es.png',
       },
@@ -457,7 +457,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         stack: ['TypeScript', 'Claude SDK', 'Zod', 'Express SSE', 'React + Tailwind', 'SQLite', 'Vitest (46 tests)'],
         images: [
           { src: '/images/events/hackathon-flyer.jpg', alt: 'Flyer Hackathon de Agentes de IA Racing Cargo' },
-          { src: '/images/events/hackathon-team.jpg', alt: 'Equipo del Hackathon de Agentes de IA en Digital Hub Monterrey' },
+          { src: '/images/events/hackathon-team.webp', alt: 'Equipo del Hackathon de Agentes de IA en Digital Hub Monterrey' },
         ],
       },
       {
@@ -563,8 +563,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       email: 'saul.sosa.qa@gmail.com',
       linkedin: 'https://linkedin.com/in/saul-sosa-salazar',
       github: 'https://github.com/meden2010',
-      avatar: '/avatar.png',
-      secondaryPhoto: '/images/about-plantel.jpg',
+      avatar: '/avatar.webp',
+      secondaryPhoto: '/images/about-plantel.webp',
       aboutParagraphs: [
         'Hi, I’m Saúl, a Software Technology Engineer specialized in QA Automation based in Nuevo León, Mexico.',
         'I started in manual QA at GTIM on projects for FEMSA / OXXO, where for over three years I validated mission-critical retail systems end to end: physical POS terminals and peripherals (scanners, bank pinpads, ID readers, scales, transit card readers, receipt printers), Front & Back Office flows, webMethods and MySQL integrations for OXXO Loyalty (Spin Premia), and high-volume batch Jobs processing thousands to millions of records. That taught me to understand complex systems deeply before automating them.',
@@ -742,10 +742,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         architectureNote: 'Playwright + Vitest + k6 + Lighthouse → Grimoir CLI → Offline HTML',
         logo: '/images/projects/grimoir-logo.png',
         screenshots: [
-          { src: '/images/projects/grimoir-overview-1.png', caption: 'Execution Overview & Release Health Score' },
-          { src: '/images/projects/grimoir-overview-2.png', caption: 'Global Failure Drawer & k6 Summary' },
-          { src: '/images/projects/grimoir-automated.png', caption: 'Automated Tab (Split-Pane)' },
-          { src: '/images/projects/grimoir-performance.png', caption: 'Performance Tab (k6)' },
+          { src: '/images/projects/grimoir-overview-1.webp', caption: 'Execution Overview & Release Health Score' },
+          { src: '/images/projects/grimoir-overview-2.webp', caption: 'Global Failure Drawer & k6 Summary' },
+          { src: '/images/projects/grimoir-automated.webp', caption: 'Automated Tab (Split-Pane)' },
+          { src: '/images/projects/grimoir-performance.webp', caption: 'Performance Tab (k6)' },
         ],
         diagram: '/images/projects/grimoir-diagram-en.png',
       },
@@ -1003,7 +1003,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         stack: ['TypeScript', 'Claude SDK', 'Zod', 'Express SSE', 'React + Tailwind', 'SQLite', 'Vitest (46 tests)'],
         images: [
           { src: '/images/events/hackathon-flyer.jpg', alt: 'Racing Cargo AI Agents Hackathon Flyer' },
-          { src: '/images/events/hackathon-team.jpg', alt: 'AI Agents Hackathon Team at Digital Hub Monterrey' },
+          { src: '/images/events/hackathon-team.webp', alt: 'AI Agents Hackathon Team at Digital Hub Monterrey' },
         ],
       },
       {

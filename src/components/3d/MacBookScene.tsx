@@ -445,31 +445,35 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
 }
 
 export function MacBookScene({ onComplete }: MacBookSceneProps) {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
   const [gpuReady, setGpuReady] = useState(false);
-  const [minDelayDone, setMinDelayDone] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const sceneReady = gpuReady && minDelayDone;
-
-  useEffect(() => {
-    const delayTimer = window.setTimeout(() => {
-      setMinDelayDone(true);
-    }, 3000);
-    return () => window.clearTimeout(delayTimer);
-  }, []);
+  const sceneReady = gpuReady;
 
   const finishIntro = () => {
     if (fadingOut) return;
     setFadingOut(true);
     window.setTimeout(() => {
       onComplete();
-    }, 520);
+    }, 360);
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        finishIntro();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fadingOut]);
 
   useEffect(() => {
     const safety = window.setTimeout(() => {
       finishIntro();
-    }, 13000);
+    }, 9500);
     return () => window.clearTimeout(safety);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -532,9 +536,10 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
         aria-hidden={sceneReady}
       >
         <div className="intro-loading-dot" />
+        <span className="intro-loading-label">
+          {locale === 'es' ? 'Cargando entorno 3D…' : 'Loading 3D environment…'}
+        </span>
       </div>
     </div>
   );
 }
-
-useGLTF.preload('/models/macbook/scene.gltf');
