@@ -1,6 +1,9 @@
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
+import { isMobileViewport } from '../../utils/viewport';
 
 interface WindowProps {
   id: AppId;
@@ -10,9 +13,11 @@ interface WindowProps {
 }
 
 export function Window({ id, title, noPadding = false, children }: WindowProps) {
+  const { locale } = usePreferences();
   const { windows, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp, resizeApp } =
     useWindowManager();
   const win = windows[id];
+  const dialogRef = useRef<HTMLElement | null>(null);
 
   const dragState = useRef<{
     startX: number;
@@ -29,6 +34,17 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
     origH: number;
   } | null>(null);
 
+  useEffect(() => {
+    if (
+      win.isOpen &&
+      !win.isMinimized &&
+      dialogRef.current &&
+      !dialogRef.current.contains(document.activeElement)
+    ) {
+      dialogRef.current.focus({ preventScroll: true });
+    }
+  }, [win.isOpen, win.isMinimized]);
+
   if (!win.isOpen || win.isMinimized) {
     return null;
   }
@@ -36,7 +52,7 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
   const onHeaderPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     focusApp(id);
-    if (window.innerWidth < 768) return;
+    if (isMobileViewport()) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
     dragState.current = {
@@ -56,12 +72,12 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
     moveApp(id, { x: nextX, y: nextY });
   };
 
-  const onHeaderPointerUp = () => {
+  const clearDrag = () => {
     dragState.current = null;
   };
 
   const startResize = (dir: 'se' | 'e' | 's') => (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (window.innerWidth < 768) return;
+    if (isMobileViewport()) return;
     e.stopPropagation();
     focusApp(id);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -81,19 +97,23 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
     const dy = e.clientY - startY;
     const maxW = window.innerWidth - win.position.x - 10;
     const maxH = window.innerHeight - win.position.y - 84;
-    const nextW =
-      dir === 's' ? origW : Math.max(400, Math.min(maxW, origW + dx));
-    const nextH =
-      dir === 'e' ? origH : Math.max(300, Math.min(maxH, origH + dy));
+    const nextW = dir === 's' ? origW : Math.max(400, Math.min(maxW, origW + dx));
+    const nextH = dir === 'e' ? origH : Math.max(300, Math.min(maxH, origH + dy));
     resizeApp(id, { width: nextW, height: nextH });
   };
 
-  const onResizeUp = () => {
+  const clearResize = () => {
     resizeState.current = null;
   };
 
+  const closeLabel = locale === 'es' ? `Cerrar ${title}` : `Close ${title}`;
+  const minimizeLabel = locale === 'es' ? `Minimizar ${title}` : `Minimize ${title}`;
+  const maximizeLabel = locale === 'es' ? `Expandir ${title}` : `Toggle expand ${title}`;
+
   return (
     <section
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-label={title}
       data-testid={`window-${id}`}
@@ -111,28 +131,32 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
         className="window-titlebar"
         onPointerDown={onHeaderPointerDown}
         onPointerMove={onHeaderPointerMove}
-        onPointerUp={onHeaderPointerUp}
-        onDoubleClick={() => toggleMaximizeApp(id)}
+        onPointerUp={clearDrag}
+        onPointerCancel={clearDrag}
+        onLostPointerCapture={clearDrag}
+        onDoubleClick={() => {
+          if (!isMobileViewport()) toggleMaximizeApp(id);
+        }}
       >
         <div className="traffic-lights">
           <button
             type="button"
             className="traffic-btn traffic-close"
-            aria-label={`Close ${title}`}
+            aria-label={closeLabel}
             data-testid={`close-${id}`}
             onClick={() => closeApp(id)}
           />
           <button
             type="button"
             className="traffic-btn traffic-minimize"
-            aria-label={`Minimize ${title}`}
+            aria-label={minimizeLabel}
             data-testid={`minimize-${id}`}
             onClick={() => minimizeApp(id)}
           />
           <button
             type="button"
             className="traffic-btn traffic-maximize"
-            aria-label={`Toggle expand ${title}`}
+            aria-label={maximizeLabel}
             data-testid={`maximize-${id}`}
             onClick={() => toggleMaximizeApp(id)}
           />
@@ -140,7 +164,18 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
 
         <span className="window-title">{title}</span>
 
-        <span style={{ width: 52 }} aria-hidden="true" />
+        <div className="window-titlebar-end">
+          <button
+            type="button"
+            className="mobile-sheet-close"
+            aria-label={closeLabel}
+            data-testid={`mobile-close-${id}`}
+            onClick={() => closeApp(id)}
+          >
+            <X size={16} aria-hidden="true" />
+            <span>{locale === 'es' ? 'Cerrar' : 'Close'}</span>
+          </button>
+        </div>
       </div>
 
       <div className={`window-body ${noPadding ? 'no-padding' : ''}`}>{children}</div>
@@ -150,20 +185,26 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
         className="window-resize-e"
         onPointerDown={startResize('e')}
         onPointerMove={onResizeMove}
-        onPointerUp={onResizeUp}
+        onPointerUp={clearResize}
+        onPointerCancel={clearResize}
+        onLostPointerCapture={clearResize}
       />
       <div
         className="window-resize-s"
         onPointerDown={startResize('s')}
         onPointerMove={onResizeMove}
-        onPointerUp={onResizeUp}
+        onPointerUp={clearResize}
+        onPointerCancel={clearResize}
+        onLostPointerCapture={clearResize}
       />
       <div
         className="window-resize-se"
         data-testid={`resize-${id}`}
         onPointerDown={startResize('se')}
         onPointerMove={onResizeMove}
-        onPointerUp={onResizeUp}
+        onPointerUp={clearResize}
+        onPointerCancel={clearResize}
+        onLostPointerCapture={clearResize}
       />
     </section>
   );

@@ -1,4 +1,5 @@
 import { Calendar, ExternalLink, MapPin } from 'lucide-react';
+import { ExpandableImage } from '../components/os/ImageLightbox';
 import { usePreferences } from '../state/PreferencesContext';
 
 export function EventsApp() {
@@ -91,10 +92,11 @@ export function EventsApp() {
               }}
             >
               {ev.images.map((img) => (
-                <img
+                <ExpandableImage
                   key={img.src}
                   src={img.src}
                   alt={img.alt}
+                  caption={img.alt}
                   style={{
                     width: '100%',
                     maxHeight: 260,

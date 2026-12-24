@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CheckSquare, Square } from 'lucide-react';
+import { CheckSquare, ChevronDown, Download, Mail, Square } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
@@ -8,6 +8,7 @@ interface DesktopWidgetsProps {
   revealStage: 'writing' | 'settled';
   writeProgress: number; // 0 to 100
   chromeVisible: boolean;
+  onOpenCvModal: () => void;
 }
 
 const EXPLORE_SECTIONS: AppId[] = [
@@ -26,11 +27,14 @@ export function DesktopWidgets({
   revealStage,
   writeProgress,
   chromeVisible,
+  onOpenCvModal,
 }: DesktopWidgetsProps) {
   const { content, locale } = usePreferences();
   const { visitedApps, openApp } = useWindowManager();
 
   const completedCount = EXPLORE_SECTIONS.filter((id) => visitedApps.includes(id)).length;
+  const primaryCv =
+    locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
 
   const maskStyle = {
     '--write-progress': `${writeProgress}%`,
@@ -38,59 +42,6 @@ export function DesktopWidgets({
 
   return (
     <>
-      <aside
-        className={`sticky-note ${chromeVisible ? '' : 'is-hidden'}`}
-        aria-label={locale === 'es' ? 'Secciones por explorar' : 'Portfolio checklist'}
-        data-testid="sticky-note"
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 9,
-          }}
-        >
-          <h2 style={{ margin: 0 }}>
-            {locale === 'es' ? 'Explorar:' : 'Explore:'}
-          </h2>
-          <span
-            data-testid="sticky-progress"
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              padding: '1px 7px',
-              borderRadius: 999,
-              background: 'var(--accent-soft)',
-              color: 'var(--accent)',
-              border: '1px solid var(--accent-border)',
-            }}
-          >
-            {completedCount}/{EXPLORE_SECTIONS.length}
-          </span>
-        </div>
-        <ul>
-          {EXPLORE_SECTIONS.map((appId) => {
-            const visited = visitedApps.includes(appId);
-            const label = content.ui.apps[appId].desktopLabel;
-            return (
-              <li
-                key={appId}
-                className={visited ? 'is-done' : ''}
-                data-testid={`todo-${appId}`}
-                onClick={() => openApp(appId)}
-                style={{ cursor: 'pointer' }}
-              >
-                <span aria-hidden="true" style={{ marginTop: 1, flexShrink: 0 }}>
-                  {visited ? <CheckSquare size={13} /> : <Square size={13} />}
-                </span>
-                <span>{label}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
-
       <div
         className={`desktop-hero ${revealStage === 'writing' ? 'is-liquid-glass' : ''}`}
         data-testid="desktop-hero"
@@ -117,13 +68,108 @@ export function DesktopWidgets({
         </div>
         <div>
           <p className={`desktop-hero-subtitle ${chromeVisible ? '' : 'is-hidden'}`}>
-            <span className="topbar-brand-dot" aria-hidden="true" />
-            <span>
-              {content.profile.name} — {content.profile.role}
+            <span className="hero-name-row">
+              <span className="topbar-brand-dot" aria-hidden="true" />
+              <strong>{content.profile.name}</strong>
             </span>
+            <span className="hero-role-sep" aria-hidden="true"> — </span>
+            <span className="hero-role-text">{content.profile.role}</span>
           </p>
         </div>
+
+        <div className={`desktop-hero-actions ${chromeVisible ? '' : 'is-hidden'}`}>
+          <div className="hero-cv-split">
+            <a
+              href={primaryCv}
+              target="_blank"
+              rel="noreferrer"
+              className="action-btn is-primary hero-cv-main"
+              data-testid="hero-cv-primary"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>{locale === 'es' ? 'Descargar CV' : 'Download Resume'}</span>
+            </a>
+            <button
+              type="button"
+              className="action-btn is-primary hero-cv-more"
+              onClick={onOpenCvModal}
+              data-testid="hero-cv-more"
+              aria-label={
+                locale === 'es'
+                  ? 'Otras versiones de CV (ATS y Moderno)'
+                  : 'Other resume versions (ATS & Modern)'
+              }
+            >
+              <span>{locale === 'es' ? 'Otras versiones' : 'Other versions'}</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="action-btn hero-contact-btn"
+            data-testid="hero-contact-btn"
+            onClick={() => openApp('contact')}
+          >
+            <Mail size={14} aria-hidden="true" />
+            <span>{content.ui.topBar.contact}</span>
+          </button>
+        </div>
       </div>
+
+      <aside
+        className={`sticky-note ${chromeVisible ? '' : 'is-hidden'}`}
+        aria-label={locale === 'es' ? 'Secciones por explorar' : 'Portfolio checklist'}
+        data-testid="sticky-note"
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 9,
+          }}
+        >
+          <p className="sticky-note-heading">
+            {locale === 'es' ? 'Explorar:' : 'Explore:'}
+          </p>
+          <span
+            data-testid="sticky-progress"
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              padding: '1px 7px',
+              borderRadius: 999,
+              background: 'var(--accent-soft)',
+              color: 'var(--accent)',
+              border: '1px solid var(--accent-border)',
+            }}
+          >
+            {completedCount}/{EXPLORE_SECTIONS.length}
+          </span>
+        </div>
+        <ul>
+          {EXPLORE_SECTIONS.map((appId) => {
+            const visited = visitedApps.includes(appId);
+            const label = content.ui.apps[appId].desktopLabel;
+            return (
+              <li key={appId} className={visited ? 'is-done' : ''}>
+                <button
+                  type="button"
+                  className="sticky-note-btn"
+                  data-testid={`todo-${appId}`}
+                  onClick={() => openApp(appId, { locale })}
+                >
+                  <span aria-hidden="true" style={{ marginTop: 1, flexShrink: 0 }}>
+                    {visited ? <CheckSquare size={13} /> : <Square size={13} />}
+                  </span>
+                  <span>{label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
     </>
   );
 }

@@ -1,33 +1,92 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { AboutApp } from './apps/AboutApp';
 import { ContactApp } from './apps/ContactApp';
 import { ExperienceApp } from './apps/ExperienceApp';
+import { ProjectsApp } from './apps/ProjectsApp';
 import { ServicesApp } from './apps/ServicesApp';
+import { SystemMonitorApp } from './apps/SystemMonitorApp';
 import { TerminalApp } from './apps/TerminalApp';
 import { TrashApp } from './apps/TrashApp';
-import { MacBookScene } from './components/3d/MacBookScene';
+import { CvModal } from './components/os/CvModal';
 import { DesktopIcon, type IconVariant } from './components/os/DesktopIcon';
 import { DesktopWidgets } from './components/os/DesktopWidgets';
 import { Dock } from './components/os/Dock';
 import { FloatingFileWindowView } from './components/os/FloatingFileWindow';
 import { FinderFolderView, type FinderFolderId } from './components/os/FinderFolderShell';
+import { ImageLightboxProvider } from './components/os/ImageLightbox';
 import { TopBar } from './components/os/TopBar';
 import { Window } from './components/os/Window';
 import { PreferencesProvider, usePreferences } from './state/PreferencesContext';
 import { WindowManagerProvider, useWindowManager } from './state/WindowManagerContext';
 import type { AppId } from './types/portfolio';
+import { isMobileViewport, useIsMobileViewport } from './utils/viewport';
+
+const LazyMacBookScene = lazy(() =>
+  import('./components/3d/MacBookScene').then((mod) => ({ default: mod.MacBookScene }))
+);
+
+const INTRO_SEEN_KEY = 'portfolio_intro_seen';
+
+class IntroErrorBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 function shouldSkipIntroByDefault(): boolean {
   if (typeof window === 'undefined') return false;
   const params = new URLSearchParams(window.location.search);
+  if (params.get('replayIntro') === '1') return false;
   if (params.get('skipIntro') === '1') return true;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-  if (window.innerWidth < 768) return true;
+  if (isMobileViewport()) return true;
+  try {
+    if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1') return true;
+  } catch {
+    // Ignore storage errors
+  }
   return false;
 }
 
 function DesktopShell() {
   const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
   const { openApp, fileWindows } = useWindowManager();
+  const isMobile = useIsMobileViewport();
+
+  const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 720,
+  }));
+
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroByDefault());
   const [revealStage, setRevealStage] = useState<'writing' | 'settled'>(() =>
@@ -51,7 +110,7 @@ function DesktopShell() {
     setChromeVisible(false);
 
     const start = performance.now();
-    const writeDuration = 1400;
+    const writeDuration = 1100;
 
     const tick = (now: number) => {
       const elapsed = now - start;
@@ -69,6 +128,11 @@ function DesktopShell() {
   }, []);
 
   const handleIntroComplete = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
     setShowIntro(false);
     runLiquidGlassReveal();
   }, [runLiquidGlassReveal]);
@@ -86,15 +150,11 @@ function DesktopShell() {
     }
   }, [showIntro, writeProgress, chromeVisible, runLiquidGlassReveal]);
 
-  const primaryCv =
-    locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
-
-  // Staggered macOS desktop coordinates (free-draggable anywhere on screen!)
+  // Responsive macOS desktop coordinates (zero horizontal overflow on 768px tablet & up)
   const desktopIcons = useMemo(() => {
-    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    const h = typeof window !== 'undefined' ? window.innerHeight : 720;
-    const colRight = Math.max(w - 134, 720);
-    const colRightInner = Math.max(w - 252, 600);
+    const { w, h } = viewport;
+    const colRight = Math.max(w - 122, 480);
+    const colRightInner = Math.max(w - 234, 360);
     const bottomRow = Math.max(h - 190, 420);
 
     return [
@@ -102,15 +162,15 @@ function DesktopShell() {
         id: 'resume',
         label: locale === 'es' ? 'CV_Saul.pdf' : 'Resume.pdf',
         variant: 'pdf' as IconVariant,
-        pos: { x: 28, y: bottomRow },
-        action: () => window.open(primaryCv, '_blank', 'noopener,noreferrer'),
+        pos: { x: 24, y: bottomRow },
+        action: () => setCvModalOpen(true),
       },
       {
         id: 'about',
         label: content.ui.apps.about.desktopLabel,
         variant: 'folder' as IconVariant,
-        pos: { x: 146, y: bottomRow },
-        action: () => openApp('about'),
+        pos: { x: 138, y: bottomRow },
+        action: () => openApp('about', { locale }),
       },
       {
         id: 'projects',
@@ -176,19 +236,18 @@ function DesktopShell() {
         action: () => openApp('trash'),
       },
     ];
-  }, [content.ui.apps, locale, openApp, primaryCv]);
+  }, [content.ui.apps, locale, openApp, viewport]);
 
-  const finderFolders: FinderFolderId[] = [
-    'about',
-    'projects',
-    'skills',
-    'certificates',
-    'events',
-  ];
+  const finderFolders: FinderFolderId[] = isMobile
+    ? ['certificates', 'events']
+    : ['about', 'certificates', 'events'];
 
   const standaloneApps: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
+    ...(isMobile ? [{ id: 'about' as AppId, render: () => <AboutApp /> }] : []),
+    { id: 'projects', noPadding: true, render: () => <ProjectsApp /> },
     { id: 'experience', render: () => <ExperienceApp /> },
     { id: 'services', render: () => <ServicesApp /> },
+    { id: 'skills', render: () => <SystemMonitorApp /> },
     { id: 'terminal', noPadding: true, render: () => <TerminalApp /> },
     { id: 'contact', render: () => <ContactApp /> },
     { id: 'trash', render: () => <TrashApp /> },
@@ -205,15 +264,20 @@ function DesktopShell() {
         aria-hidden="true"
       />
 
-      <TopBar visible={chromeVisible} onReplayIntro={handleReplayIntro} />
+      <TopBar
+        visible={chromeVisible}
+        onReplayIntro={handleReplayIntro}
+        onOpenCvModal={() => setCvModalOpen(true)}
+      />
 
       <DesktopWidgets
         revealStage={revealStage}
         writeProgress={writeProgress}
         chromeVisible={chromeVisible}
+        onOpenCvModal={() => setCvModalOpen(true)}
       />
 
-      {/* Free-draggable Desktop Icons (staggered like macOS / Inika Jhamvar) */}
+      {/* Free-draggable Desktop Icons on PC/Tablet, clean app grid on mobile */}
       <div className="desktop-icons-free-layer">
         {desktopIcons.map((item, idx) => (
           <DesktopIcon
@@ -229,7 +293,7 @@ function DesktopShell() {
         ))}
       </div>
 
-      {/* Compact Finder Folder Windows (click any file to open a larger separate window!) */}
+      {/* Compact Finder Folder Windows */}
       {finderFolders.map((folderId) => (
         <Window
           key={folderId}
@@ -241,21 +305,29 @@ function DesktopShell() {
         </Window>
       ))}
 
-      {/* Separate, larger floating File Viewer Windows (aboutme.md, IMG_Saul.png, Projects, Cert previews) */}
+      {/* Separate floating File Viewer Windows (aboutme.md, IMG_Saul.png, Cert previews, Event details) */}
       {fileWindows.map((file) => (
         <FloatingFileWindowView key={file.id} file={file} />
       ))}
 
-      {/* Standalone utility apps (Terminal, Contact, Trash) */}
+      {/* Direct-open standalone apps (Projects split-pane, Experience, Services, Skills, Terminal, Contact, Trash + unified About on mobile) */}
       {standaloneApps.map(({ id, noPadding, render }) => (
         <Window key={id} id={id} title={content.ui.apps[id].title} noPadding={noPadding}>
           {render()}
         </Window>
       ))}
 
-      <Dock visible={chromeVisible} />
+      <Dock visible={chromeVisible} onOpenCvModal={() => setCvModalOpen(true)} />
 
-      {showIntro && <MacBookScene onComplete={handleIntroComplete} />}
+      <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
+
+      {showIntro && (
+        <IntroErrorBoundary onError={handleIntroComplete}>
+          <Suspense fallback={null}>
+            <LazyMacBookScene onComplete={handleIntroComplete} />
+          </Suspense>
+        </IntroErrorBoundary>
+      )}
     </main>
   );
 }
@@ -264,7 +336,9 @@ export default function App() {
   return (
     <PreferencesProvider>
       <WindowManagerProvider>
-        <DesktopShell />
+        <ImageLightboxProvider>
+          <DesktopShell />
+        </ImageLightboxProvider>
       </WindowManagerProvider>
     </PreferencesProvider>
   );

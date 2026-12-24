@@ -60,7 +60,9 @@ export function ContactApp() {
             type="button"
             className="action-btn"
             style={{ padding: '4px 8px' }}
-            aria-label="Clear selected service"
+            aria-label={
+              locale === 'es' ? 'Quitar servicio seleccionado' : 'Clear selected service'
+            }
             onClick={() => setSelectedServiceTitle(null)}
           >
             <X size={13} />
@@ -69,7 +71,9 @@ export function ContactApp() {
       )}
 
       <div className="surface-panel">
-        <p style={{ margin: '0 0 8px', fontSize: 12, color: 'var(--text-muted)' }}>Email</p>
+        <p style={{ margin: '0 0 8px', fontSize: 12, color: 'var(--text-muted)' }}>
+          {locale === 'es' ? 'Correo electrónico' : 'Email'}
+        </p>
         <p
           style={{
             margin: '0 0 12px',

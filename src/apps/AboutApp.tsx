@@ -34,6 +34,9 @@ export function AboutApp() {
         <img
           src={profile.avatar}
           alt={profile.name}
+          width={82}
+          height={82}
+          decoding="async"
           style={{
             width: 82,
             height: 82,
@@ -87,6 +90,8 @@ export function AboutApp() {
           <img
             src={profile.secondaryPhoto}
             alt={profile.name}
+            loading="lazy"
+            decoding="async"
             style={{
               width: '100%',
               maxHeight: 280,

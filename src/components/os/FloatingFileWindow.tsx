@@ -1,17 +1,19 @@
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin, ShieldCheck, X } from 'lucide-react';
 import { AboutApp } from '../../apps/AboutApp';
 import { CertificatesApp } from '../../apps/CertificatesApp';
 import { EventsApp } from '../../apps/EventsApp';
 import { ExperienceApp } from '../../apps/ExperienceApp';
 import { ServicesApp } from '../../apps/ServicesApp';
 import { SystemMonitorApp } from '../../apps/SystemMonitorApp';
+import { ExpandableImage } from './ImageLightbox';
 import { CaseStudyDetailView, ProjectDetailView } from './ProjectDetailContent';
 import { usePreferences } from '../../state/PreferencesContext';
 import {
   useWindowManager,
   type FloatingFileWindow as FloatingFileData,
 } from '../../state/WindowManagerContext';
+import { isMobileViewport } from '../../utils/viewport';
 
 export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
   const { content, locale } = usePreferences();
@@ -22,21 +24,27 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     resizeFileWindow,
     toggleExpandFileWindow,
     updateFileWindowRef,
+    topmostFileId,
   } = useWindowManager();
 
   const certs = content.certificates;
   const certIdx =
     file.kind === 'cert-preview' ? certs.findIndex((c) => c.id === file.refId) : -1;
 
-  const navigateCert = (delta: number) => {
-    if (certIdx < 0 || certs.length <= 1) return;
-    const next = certs[(certIdx + delta + certs.length) % certs.length];
-    updateFileWindowRef(file.id, next.id, `${next.title}.view`);
-  };
+  const navigateCert = useCallback(
+    (delta: number) => {
+      if (certIdx < 0 || certs.length <= 1) return;
+      const next = certs[(certIdx + delta + certs.length) % certs.length];
+      updateFileWindowRef(file.id, next.id, next.title);
+    },
+    [certIdx, certs, file.id, updateFileWindowRef]
+  );
 
   useEffect(() => {
-    if (file.kind !== 'cert-preview') return;
+    if (file.kind !== 'cert-preview' || topmostFileId !== file.id) return;
     const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         navigateCert(-1);
@@ -47,7 +55,7 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [file.kind, file.id, topmostFileId, navigateCert]);
 
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
@@ -62,7 +70,7 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
   const onHeaderDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     focusFileWindow(file.id);
-    if (window.innerWidth < 768) return;
+    if (isMobileViewport()) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       startX: e.clientX,
@@ -256,9 +264,10 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
                     justifyContent: 'center',
                   }}
                 >
-                  <img
+                  <ExpandableImage
                     src={img.src}
                     alt={img.alt}
+                    caption={img.alt}
                     style={{
                       width: '100%',
                       maxHeight: 520,
@@ -418,6 +427,9 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     return null;
   };
 
+  const closeLabel = locale === 'es' ? `Cerrar ${file.title}` : `Close ${file.title}`;
+  const expandLabel = locale === 'es' ? `Expandir ${file.title}` : `Expand ${file.title}`;
+
   return (
     <section
       role="dialog"
@@ -440,31 +452,56 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
         onPointerUp={() => {
           dragRef.current = null;
         }}
-        onDoubleClick={() => toggleExpandFileWindow(file.id)}
+        onPointerCancel={() => {
+          dragRef.current = null;
+        }}
+        onLostPointerCapture={() => {
+          dragRef.current = null;
+        }}
+        onDoubleClick={() => {
+          if (!isMobileViewport()) toggleExpandFileWindow(file.id);
+        }}
       >
         <div className="traffic-lights">
           <button
             type="button"
             className="traffic-btn traffic-close"
-            aria-label={`Close ${file.title}`}
+            aria-label={closeLabel}
             data-testid={`close-file-${file.id}`}
             onClick={() => closeFileWindow(file.id)}
           />
           <button
             type="button"
-            className="traffic-btn traffic-minimize"
-            aria-label={`Minimize ${file.title}`}
-            onClick={() => closeFileWindow(file.id)}
+            className="traffic-btn traffic-minimize is-disabled"
+            aria-disabled="true"
+            tabIndex={-1}
+            aria-label={
+              locale === 'es'
+                ? 'Minimizar no disponible en vista de archivo'
+                : 'Minimize unavailable for file preview'
+            }
+            onClick={(e) => e.preventDefault()}
           />
           <button
             type="button"
             className="traffic-btn traffic-maximize"
-            aria-label={`Expand ${file.title}`}
+            aria-label={expandLabel}
             onClick={() => toggleExpandFileWindow(file.id)}
           />
         </div>
         <span className="window-title">{file.title}</span>
-        <span style={{ width: 52 }} aria-hidden="true" />
+        <div className="window-titlebar-end">
+          <button
+            type="button"
+            className="mobile-sheet-close"
+            aria-label={closeLabel}
+            data-testid={`mobile-close-file-${file.id}`}
+            onClick={() => closeFileWindow(file.id)}
+          >
+            <X size={16} aria-hidden="true" />
+            <span>{locale === 'es' ? 'Cerrar' : 'Close'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="window-body">{renderContent()}</div>
@@ -474,6 +511,12 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
         onPointerDown={onResizeDown}
         onPointerMove={onResizeMove}
         onPointerUp={() => {
+          resizeRef.current = null;
+        }}
+        onPointerCancel={() => {
+          resizeRef.current = null;
+        }}
+        onLostPointerCapture={() => {
           resizeRef.current = null;
         }}
       />

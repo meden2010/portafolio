@@ -108,6 +108,8 @@ export function ExperienceApp() {
                     <img
                       src={client.logo}
                       alt={client.name}
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         maxHeight: '100%',
                         maxWidth: '100%',
@@ -131,7 +133,7 @@ export function ExperienceApp() {
                     {client.project}
                   </p>
                   <p style={{ margin: 0, fontSize: 11.8, color: 'var(--text-muted)' }}>
-                    {client.sector} · {client.period}
+                    {client.sector}
                   </p>
                 </div>
               </div>

@@ -2,12 +2,15 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { PORTFOLIO_DATA } from '../data/portfolio';
-import type { AppId } from '../types/portfolio';
+import type { AppId, Locale } from '../types/portfolio';
+import { isMobileViewport } from '../utils/viewport';
 
 export interface WindowState {
   id: AppId;
@@ -52,11 +55,18 @@ interface WindowManagerContextValue {
   selectedProjectId: string;
   selectedServiceTitle: string | null;
   fileWindows: FloatingFileWindow[];
+  openCount: number;
+  topmostFileId: string | null;
   setSelectedProjectId: (id: string) => void;
   setSelectedServiceTitle: (title: string | null) => void;
   markVisited: (id: AppId) => void;
-  openApp: (id: AppId, options?: { projectId?: string; serviceTitle?: string }) => void;
+  openApp: (
+    id: AppId,
+    options?: { projectId?: string; serviceTitle?: string; locale?: Locale }
+  ) => void;
   closeApp: (id: AppId) => void;
+  closeAllWindows: () => void;
+  closeTopmostWindow: () => boolean;
   minimizeApp: (id: AppId) => void;
   toggleMaximizeApp: (id: AppId) => void;
   focusApp: (id: AppId) => void;
@@ -78,17 +88,11 @@ interface WindowManagerContextValue {
   updateFileWindowRef: (id: string, refId: string, title: string) => void;
 }
 
-const FINDER_IDS: AppId[] = [
-  'about',
-  'projects',
-  'skills',
-  'certificates',
-  'events',
-];
+const FINDER_IDS: AppId[] = ['about', 'certificates', 'events'];
+const VISITED_STORAGE_KEY = 'portfolio_visited_apps';
 
 function getFolderFileCount(id: AppId): number {
   const data = PORTFOLIO_DATA.es;
-  if (id === 'projects') return data.projects.length + data.caseStudies.length;
   if (id === 'certificates') return data.certificates.length;
   if (id === 'events') return data.events.length;
   if (id === 'about') return data.profile.secondaryPhoto ? 5 : 4;
@@ -122,11 +126,15 @@ function getCompactFinderRect(id: AppId) {
     };
   }
 
-  const isLargeStandalone = id === 'services' || id === 'experience';
-  const w = isLargeStandalone ? Math.min(820, vw - 60) : Math.min(680, vw - 60);
-  const h = isLargeStandalone ? Math.min(580, vh - 130) : Math.min(450, vh - 150);
+  const isLargeStandalone =
+    id === 'projects' || id === 'services' || id === 'experience' || id === 'skills';
+  const w = isLargeStandalone ? Math.min(860, vw - 48) : Math.min(680, vw - 48);
+  const h = isLargeStandalone ? Math.min(600, vh - 124) : Math.min(460, vh - 144);
   return {
-    position: { x: Math.max(40, Math.round((vw - w) / 2)), y: Math.max(52, Math.round((vh - h) / 2 - 14)) },
+    position: {
+      x: Math.max(24, Math.round((vw - w) / 2)),
+      y: Math.max(48, Math.round((vh - h) / 2 - 12)),
+    },
     size: { width: w, height: h },
   };
 }
@@ -185,19 +193,69 @@ function createInitialWindows(): Record<AppId, WindowState> {
   return map;
 }
 
+function loadVisitedApps(): AppId[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.sessionStorage.getItem(VISITED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((item): item is AppId => APP_IDS.includes(item));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return [];
+}
+
 const WindowManagerContext = createContext<WindowManagerContextValue | null>(null);
 
 export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(createInitialWindows);
   const [fileWindows, setFileWindows] = useState<FloatingFileWindow[]>([]);
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
-  const [visitedApps, setVisitedApps] = useState<AppId[]>([]);
+  const [visitedApps, setVisitedApps] = useState<AppId[]>(loadVisitedApps);
   const [, setTopZ] = useState(24);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedServiceTitle, setSelectedServiceTitle] = useState<string | null>(null);
+  const mobileHistoryPushedRef = useRef(false);
+
+  const openWindowsList = useMemo(
+    () => APP_IDS.map((id) => windows[id]).filter((w) => w.isOpen && !w.isMinimized),
+    [windows]
+  );
+
+  const openCount = openWindowsList.length + fileWindows.length;
+
+  const topmostFileId = useMemo(() => {
+    let bestZ = -1;
+    let bestFile: string | null = null;
+    for (const w of openWindowsList) {
+      if (w.zIndex > bestZ) {
+        bestZ = w.zIndex;
+        bestFile = null;
+      }
+    }
+    for (const f of fileWindows) {
+      if (f.zIndex >= bestZ) {
+        bestZ = f.zIndex;
+        bestFile = f.id;
+      }
+    }
+    return bestFile;
+  }, [openWindowsList, fileWindows]);
 
   const markVisited = useCallback((id: AppId) => {
-    setVisitedApps((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setVisitedApps((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        window.sessionStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   }, []);
 
   const nextZIndex = useCallback(() => {
@@ -209,6 +267,17 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     return val;
   }, []);
 
+  const pushMobileSheetHistory = useCallback(() => {
+    if (!isMobileViewport() || mobileHistoryPushedRef.current) return;
+    try {
+      window.history.pushState({ osSheet: true }, '');
+      // guardian-ignore: reset to false in onPopState (line 474) and when openCount === 0 (line 484)
+      mobileHistoryPushedRef.current = true;
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, []);
+
   const openFileWindow = useCallback(
     (params: {
       id: string;
@@ -218,6 +287,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       size?: { width: number; height: number };
       position?: { x: number; y: number };
     }) => {
+      pushMobileSheetHistory();
       setTopZ((prevZ) => {
         const z = prevZ + 1;
         setFileWindows((prev) => {
@@ -251,11 +321,11 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         return z;
       });
     },
-    []
+    [pushMobileSheetHistory]
   );
 
   const openApp = useCallback(
-    (id: AppId, options?: { projectId?: string; serviceTitle?: string }) => {
+    (id: AppId, options?: { projectId?: string; serviceTitle?: string; locale?: Locale }) => {
       if (options?.projectId) {
         setSelectedProjectId(options.projectId);
       }
@@ -263,35 +333,41 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         setSelectedServiceTitle(options.serviceTitle);
       }
       markVisited(id);
+
+      const mobile = isMobileViewport();
+      if (mobile) {
+        pushMobileSheetHistory();
+        setFileWindows([]);
+      }
+
       const compactRect = getCompactFinderRect(id);
       setTopZ((prevZ) => {
         const nextZ = prevZ + 1;
         setWindows((prev) => {
-          const wasOpen = prev[id].isOpen;
-          return {
-            ...prev,
-            [id]: {
-              ...prev[id],
-              isOpen: true,
-              isMinimized: false,
-              isMinimizing: false,
-              ...(wasOpen
-                ? {}
-                : {
-                    isExpanded: false,
-                    position: compactRect.position,
-                    size: compactRect.size,
-                  }),
-              zIndex: nextZ,
-            },
+          const next = mobile ? createInitialWindows() : { ...prev };
+          const wasOpen = !mobile && prev[id].isOpen;
+          next[id] = {
+            ...prev[id],
+            isOpen: true,
+            isMinimized: false,
+            isMinimizing: false,
+            ...(wasOpen
+              ? {}
+              : {
+                  isExpanded: false,
+                  position: compactRect.position,
+                  size: compactRect.size,
+                }),
+            zIndex: nextZ,
           };
+          return next;
         });
         return nextZ;
       });
       setActiveApp(id);
 
-      // Auto-open About Me markdown & photo windows matching Saúl's preferred layout
-      if (id === 'about') {
+      // On desktop only: auto-open About Me markdown & photo windows
+      if (id === 'about' && !mobile) {
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
         const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
         const photoW = Math.min(430, Math.max(320, Math.round(vw * 0.33)));
@@ -299,9 +375,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         const mdX = Math.max(450, Math.round(vw * 0.42));
         const mdW = Math.max(540, vw - mdX - 24);
         const mdH = Math.max(460, vh - 110);
+        const docLang = options?.locale ?? (document.documentElement.lang === 'en' ? 'en' : 'es');
         openFileWindow({
           id: 'file-about-md',
-          title: 'sobre_mi.md',
+          title: docLang === 'en' ? 'about_me.md' : 'sobre_mi.md',
           kind: 'about-md',
           position: { x: Math.min(mdX, Math.max(24, vw - mdW - 16)), y: 46 },
           size: { width: Math.min(mdW, vw - 32), height: mdH },
@@ -315,7 +392,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [markVisited, openFileWindow]
+    [markVisited, openFileWindow, pushMobileSheetHistory]
   );
 
   const closeApp = useCallback((id: AppId) => {
@@ -331,6 +408,84 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     }));
     setActiveApp((prev) => (prev === id ? null : prev));
   }, []);
+
+  const closeAllWindows = useCallback(() => {
+    setWindows(createInitialWindows());
+    setFileWindows([]);
+    setActiveApp(null);
+  }, []);
+
+  const closeFileWindow = useCallback((id: string) => {
+    setFileWindows((prev) => prev.filter((f) => f.id !== id));
+  }, []);
+
+  const closeTopmostWindow = useCallback(() => {
+    let bestZ = -1;
+    let bestTarget: { type: 'app'; id: AppId } | { type: 'file'; id: string } | null = null;
+
+    for (const w of openWindowsList) {
+      if (w.zIndex > bestZ) {
+        bestZ = w.zIndex;
+        bestTarget = { type: 'app', id: w.id };
+      }
+    }
+    for (const f of fileWindows) {
+      if (f.zIndex >= bestZ) {
+        bestZ = f.zIndex;
+        bestTarget = { type: 'file', id: f.id };
+      }
+    }
+
+    if (!bestTarget) return false;
+    if (bestTarget.type === 'file') {
+      closeFileWindow(bestTarget.id);
+    } else {
+      closeApp(bestTarget.id);
+    }
+    return true;
+  }, [openWindowsList, fileWindows, closeApp, closeFileWindow]);
+
+  // Global Escape key closes the topmost open window (when no native <dialog open> is active)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('dialog[open]')) return;
+      if (closeTopmostWindow()) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [closeTopmostWindow]);
+
+  // Mobile Back button closes the active sheet instead of leaving the portfolio
+  useEffect(() => {
+    const onPopState = () => {
+      if (openCount > 0) {
+        mobileHistoryPushedRef.current = false;
+        closeAllWindows();
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [openCount, closeAllWindows]);
+
+  // Reset mobile history flag when all windows are closed via UI buttons
+  useEffect(() => {
+    if (openCount === 0 && mobileHistoryPushedRef.current) {
+      mobileHistoryPushedRef.current = false;
+    }
+  }, [openCount]);
 
   const minimizeApp = useCallback((id: AppId) => {
     setWindows((prev) => ({
@@ -397,10 +552,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const closeFileWindow = useCallback((id: string) => {
-    setFileWindows((prev) => prev.filter((f) => f.id !== id));
-  }, []);
-
   const focusFileWindow = useCallback((id: string) => {
     setTopZ((prevZ) => {
       const z = prevZ + 1;
@@ -457,11 +608,15 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       selectedProjectId,
       selectedServiceTitle,
       fileWindows,
+      openCount,
+      topmostFileId,
       setSelectedProjectId,
       setSelectedServiceTitle,
       markVisited,
       openApp,
       closeApp,
+      closeAllWindows,
+      closeTopmostWindow,
       minimizeApp,
       toggleMaximizeApp,
       focusApp,
@@ -482,9 +637,13 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       selectedProjectId,
       selectedServiceTitle,
       fileWindows,
+      openCount,
+      topmostFileId,
       markVisited,
       openApp,
       closeApp,
+      closeAllWindows,
+      closeTopmostWindow,
       minimizeApp,
       toggleMaximizeApp,
       focusApp,

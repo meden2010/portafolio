@@ -66,6 +66,8 @@ export function CertificatesApp() {
               <img
                 src={cert.file}
                 alt={cert.title}
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />

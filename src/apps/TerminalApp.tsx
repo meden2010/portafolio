@@ -24,10 +24,13 @@ export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
   const { openApp, openFileWindow } = useWindowManager();
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<TerminalLine[]>([
+  const [history, setHistory] = useState<TerminalLine[]>(() => [
     {
       type: 'output',
-      text: 'SDET-OS v2.6 — Saúl Sosa Salazar. Type "help" to list commands.',
+      text:
+        locale === 'es'
+          ? 'SDET-OS v2.6 — Saúl Sosa Salazar. Escribe "help" para ver los comandos.'
+          : 'SDET-OS v2.6 — Saúl Sosa Salazar. Type "help" to list commands.',
     },
   ]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,26 +64,44 @@ export function TerminalApp() {
     }
 
     if (cmd === 'help') {
-      pushLines(raw, [
-        'Available commands:',
-        '  whoami              Print profile summary',
-        '  ls                  List desktop applications',
-        '  cat about           Read bio summary',
-        '  open <app>          Open window (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
-        '  theme <dark|light>  Switch OS theme',
-        '  lang <es|en>        Switch OS language',
-        '  contact             Show contact links',
-        '  clear               Clear terminal output',
-      ]);
+      pushLines(
+        raw,
+        locale === 'es'
+          ? [
+              'Comandos disponibles:',
+              '  whoami              Mostrar resumen del perfil',
+              '  ls                  Listar aplicaciones del escritorio',
+              '  cat about           Leer biografía',
+              '  open <app>          Abrir ventana (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
+              '  theme <dark|light>  Cambiar tema del sistema',
+              '  lang <es|en>        Cambiar idioma (ES/EN)',
+              '  contact             Mostrar enlaces de contacto',
+              '  clear               Limpiar terminal',
+            ]
+          : [
+              'Available commands:',
+              '  whoami              Print profile summary',
+              '  ls                  List desktop applications',
+              '  cat about           Read bio summary',
+              '  open <app>          Open window (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
+              '  theme <dark|light>  Switch OS theme',
+              '  lang <es|en>        Switch OS language',
+              '  contact             Show contact links',
+              '  clear               Clear terminal output',
+            ]
+      );
       return;
     }
 
     if (cmd === 'whoami') {
-      pushLines(raw, [
+      const lines = [
         `${content.profile.name} (@${content.profile.handle})`,
         `${content.profile.role} — ${content.profile.location}`,
-        `"${content.profile.tagline}"`,
-      ]);
+      ];
+      if (content.profile.tagline) {
+        lines.push(`"${content.profile.tagline}"`);
+      }
+      pushLines(raw, lines);
       return;
     }
 
@@ -147,7 +168,11 @@ export function TerminalApp() {
       return;
     }
 
-    pushLines(raw, [`Command not found: ${cmd}. Type "help" for available commands.`]);
+    pushLines(raw, [
+      locale === 'es'
+        ? `Comando no encontrado: ${cmd}. Escribe "help" para ver los comandos disponibles.`
+        : `Command not found: ${cmd}. Type "help" for available commands.`,
+    ]);
   };
 
   return (
@@ -179,7 +204,7 @@ export function TerminalApp() {
           className="terminal-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          aria-label="Terminal command input"
+          aria-label={locale === 'es' ? 'Entrada de comandos de terminal' : 'Terminal command input'}
           data-testid="terminal-input"
           autoFocus
         />
