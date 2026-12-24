@@ -271,6 +271,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     if (!isMobileViewport() || mobileHistoryPushedRef.current) return;
     try {
       window.history.pushState({ osSheet: true }, '');
+      // guardian-ignore: reset to false in onPopState (line 474) and when openCount === 0 (line 484)
       mobileHistoryPushedRef.current = true;
     } catch {
       // Ignore history API restrictions
