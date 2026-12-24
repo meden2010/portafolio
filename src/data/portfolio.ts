@@ -162,6 +162,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
             src: '/images/projects/guardian-pr-example.png',
             caption: 'Revisión real en PR #29: Challenger Reactivo, severidad, costo estimado y métricas de tokens',
           },
+          {
+            src: '/images/projects/guardian-pr-9-finding.webp',
+            caption: 'Dogfooding en PR #9 de este portafolio: detección real de falta de ErrorBoundary en React.lazy con escenario de fallo y costo estimado',
+          },
         ],
         diagram: '/images/projects/guardian-diagram-es.png',
       },
@@ -708,6 +712,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           {
             src: '/images/projects/guardian-pr-example.png',
             caption: 'Live PR #29 review: Reactive Challenger, severity breakdown, fix cost estimate & token metrics',
+          },
+          {
+            src: '/images/projects/guardian-pr-9-finding.webp',
+            caption: 'Dogfooding on this portfolio (PR #9): caught missing ErrorBoundary around React.lazy with failure scenario & estimated fix cost',
           },
         ],
         diagram: '/images/projects/guardian-diagram-en.png',
