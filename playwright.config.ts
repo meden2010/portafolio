@@ -1,11 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const chromeChannel = process.env.CI ? undefined : 'chrome';
+
 export default defineConfig({
   testDir: './tests',
   timeout: 30_000,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['html', { open: 'never' }], ['list']] : 'list',
+  reporter: process.env.CI
+    ? [['html', { outputFolder: 'playwright-report', open: 'never' }], ['list']]
+    : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
@@ -15,7 +19,7 @@ export default defineConfig({
       name: 'desktop-1440-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 1440, height: 900 },
       },
     },
@@ -23,7 +27,7 @@ export default defineConfig({
       name: 'laptop-1280-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 1280, height: 720 },
       },
     },
@@ -31,7 +35,7 @@ export default defineConfig({
       name: 'tablet-768-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 768, height: 1024 },
         hasTouch: true,
       },
@@ -40,7 +44,7 @@ export default defineConfig({
       name: 'mobile-390-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 390, height: 844 },
         hasTouch: true,
         isMobile: true,
@@ -50,7 +54,7 @@ export default defineConfig({
       name: 'mobile-360-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 360, height: 800 },
         hasTouch: true,
         isMobile: true,
@@ -60,7 +64,7 @@ export default defineConfig({
       name: 'mobile-landscape-844-chrome',
       use: {
         ...devices['Desktop Chrome'],
-        channel: 'chrome',
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         viewport: { width: 844, height: 390 },
         hasTouch: true,
         isMobile: true,

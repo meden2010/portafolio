@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, Mail, X } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
@@ -8,14 +8,29 @@ export function ContactApp() {
   const { selectedServiceTitle, setSelectedServiceTitle } = useWindowManager();
   const { profile, ui } = content;
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const emailRef = useRef<HTMLParagraphElement | null>(null);
+
+  const selectEmailText = () => {
+    const node = emailRef.current;
+    if (!node || typeof window === 'undefined') return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  };
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
+      setCopyFailed(false);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
+      selectEmailText();
     }
   };
 
@@ -75,11 +90,15 @@ export function ContactApp() {
           {locale === 'es' ? 'Correo electrónico' : 'Email'}
         </p>
         <p
+          ref={emailRef}
+          onClick={selectEmailText}
           style={{
             margin: '0 0 12px',
-            fontFamily: "'JetBrains Mono', monospace",
+            fontFamily: 'var(--font-mono)',
             fontSize: 14,
             fontWeight: 600,
+            userSelect: 'all',
+            cursor: 'text',
           }}
         >
           {profile.email}
@@ -94,6 +113,25 @@ export function ContactApp() {
             <span>{ui.labels.sendEmail}</span>
           </a>
         </div>
+        {copyFailed && (
+          <p
+            role="status"
+            style={{
+              margin: '10px 0 0',
+              fontSize: 12,
+              color: 'var(--accent)',
+            }}
+          >
+            {locale === 'es'
+              ? 'No se pudo copiar automáticamente. El correo quedó seleccionado para copiarlo manualmente (Ctrl/Cmd+C).'
+              : 'Could not copy automatically. The email is selected so you can copy it manually (Ctrl/Cmd+C).'}
+          </p>
+        )}
+        <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+          {locale === 'es'
+            ? 'Nota: "Enviar correo" abre tu cliente predeterminado; si no tienes uno configurado, usa "Copiar correo".'
+            : 'Note: "Send email" opens your default mail client; if none is configured, use "Copy email".'}
+        </p>
       </div>
 
       <div className="grid-2">
