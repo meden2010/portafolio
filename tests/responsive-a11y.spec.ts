@@ -38,13 +38,17 @@ test.describe('Multi-viewport safety net (Responsive, Performance & A11y)', () =
     const threeDRequests: string[] = [];
     page.on('request', (req) => {
       const url = req.url();
-      if (url.includes('/models/macbook/')) {
+      if (
+        url.includes('/models/macbook/') ||
+        url.includes('/assets/three-') ||
+        url.includes('/assets/MacBookScene-')
+      ) {
         threeDRequests.push(url);
       }
     });
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    expect(threeDRequests, '3D model assets should not load on mobile or reduced-motion').toEqual(
+    expect(threeDRequests, '3D model & Three.js bundle should not load on mobile or reduced-motion').toEqual(
       []
     );
   });

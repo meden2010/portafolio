@@ -13,10 +13,11 @@ import {
   useWindowManager,
   type FloatingFileWindow as FloatingFileData,
 } from '../../state/WindowManagerContext';
-import { isMobileViewport } from '../../utils/viewport';
+import { isMobileViewport, useIsMobileViewport } from '../../utils/viewport';
 
 export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
   const { content, locale } = usePreferences();
+  const isMobile = useIsMobileViewport();
   const {
     closeFileWindow,
     focusFileWindow,
@@ -462,11 +463,12 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
           if (!isMobileViewport()) toggleExpandFileWindow(file.id);
         }}
       >
-        <div className="traffic-lights">
+        <div className="traffic-lights" aria-hidden={isMobile ? 'true' : undefined}>
           <button
             type="button"
             className="traffic-btn traffic-close"
             aria-label={closeLabel}
+            tabIndex={isMobile ? -1 : 0}
             data-testid={`close-file-${file.id}`}
             onClick={() => closeFileWindow(file.id)}
           />
@@ -486,6 +488,7 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
             type="button"
             className="traffic-btn traffic-maximize"
             aria-label={expandLabel}
+            tabIndex={isMobile ? -1 : 0}
             onClick={() => toggleExpandFileWindow(file.id)}
           />
         </div>
