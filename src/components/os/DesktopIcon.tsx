@@ -67,7 +67,7 @@ function renderGraphic(variant: IconVariant) {
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: 700,
-            fontSize: 9,
+            fontSize: 11,
             gap: 2,
           }}
         >

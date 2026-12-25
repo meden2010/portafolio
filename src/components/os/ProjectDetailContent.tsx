@@ -26,7 +26,7 @@ export function ProjectDetailView({
               borderRadius: 12,
               objectFit: 'contain',
               border: '1px solid var(--border-subtle)',
-              background: '#111216',
+              background: 'var(--media-frame-bg)',
               padding: 4,
               flexShrink: 0,
             }}

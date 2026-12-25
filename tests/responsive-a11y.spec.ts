@@ -203,4 +203,41 @@ test.describe('Multi-viewport safety net (Responsive, Performance & A11y)', () =
     await page.mouse.click(4, 4);
     await expect(modal).toBeHidden();
   });
+
+  test('SEO structured data (JSON-LD Person) and robots.txt are valid', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'domcontentloaded' });
+    const ldJsonRaw = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(ldJsonRaw).toBeTruthy();
+    const ldJson = JSON.parse(ldJsonRaw!);
+    expect(ldJson['@type']).toBe('ProfilePage');
+    expect(ldJson.mainEntity?.['@type']).toBe('Person');
+    expect(ldJson.mainEntity?.name).toContain('Saúl Sosa');
+
+    const robotsRes = await request.get('/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+  });
+
+  test('Terminal supports ArrowUp history and Tab autocomplete', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile-'), 'Desktop keyboard flow');
+
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('dock-terminal').click();
+
+    const termInput = page.getByTestId('terminal-input');
+    await expect(termInput).toBeFocused();
+
+    // Tab autocomplete
+    await termInput.fill('who');
+    await page.keyboard.press('Tab');
+    await expect(termInput).toHaveValue('whoami');
+
+    // Submit and recall via ArrowUp
+    await page.keyboard.press('Enter');
+    await expect(termInput).toHaveValue('');
+    await page.keyboard.press('ArrowUp');
+    await expect(termInput).toHaveValue('whoami');
+  });
 });

@@ -1,7 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
 import type { AppId } from '../types/portfolio';
+
+const QA_REPORT_URL = 'https://meden2010.github.io/portafolio/';
+const BASE_COMMANDS = ['help', 'whoami', 'ls', 'cat about', 'open ', 'theme ', 'lang ', 'report', 'contact', 'clear'];
 
 interface TerminalLine {
   type: 'input' | 'output';
@@ -24,6 +27,8 @@ export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
   const { openApp, openFileWindow } = useWindowManager();
   const [input, setInput] = useState('');
+  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [history, setHistory] = useState<TerminalLine[]>(() => [
     {
       type: 'output',
@@ -52,6 +57,8 @@ export function TerminalApp() {
     e.preventDefault();
     const raw = input.trim();
     if (!raw) return;
+    setCmdHistory((prev) => [...prev, raw]);
+    setHistoryIndex(-1);
     setInput('');
 
     const parts = raw.toLowerCase().split(/\s+/);
@@ -75,6 +82,7 @@ export function TerminalApp() {
               '  open <app>          Abrir ventana (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
               '  theme <dark|light>  Cambiar tema del sistema',
               '  lang <es|en>        Cambiar idioma (ES/EN)',
+              '  report              Abrir reporte Playwright E2E en vivo',
               '  contact             Mostrar enlaces de contacto',
               '  clear               Limpiar terminal',
             ]
@@ -86,6 +94,7 @@ export function TerminalApp() {
               '  open <app>          Open window (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
               '  theme <dark|light>  Switch OS theme',
               '  lang <es|en>        Switch OS language',
+              '  report              Open live Playwright E2E report',
               '  contact             Show contact links',
               '  clear               Clear terminal output',
             ]
@@ -158,6 +167,16 @@ export function TerminalApp() {
       return;
     }
 
+    if (cmd === 'report' || cmd === 'qa') {
+      window.open(QA_REPORT_URL, '_blank', 'noopener,noreferrer');
+      pushLines(raw, [
+        locale === 'es'
+          ? `Abriendo reporte Playwright E2E: ${QA_REPORT_URL}`
+          : `Opening Playwright E2E report: ${QA_REPORT_URL}`,
+      ]);
+      return;
+    }
+
     if (cmd === 'contact') {
       openApp('contact');
       pushLines(raw, [
@@ -173,6 +192,43 @@ export function TerminalApp() {
         ? `Comando no encontrado: ${cmd}. Escribe "help" para ver los comandos disponibles.`
         : `Command not found: ${cmd}. Type "help" for available commands.`,
     ]);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp') {
+      if (cmdHistory.length === 0) return;
+      e.preventDefault();
+      const nextIdx = historyIndex < 0 ? cmdHistory.length - 1 : Math.max(0, historyIndex - 1);
+      setHistoryIndex(nextIdx);
+      setInput(cmdHistory[nextIdx]);
+    } else if (e.key === 'ArrowDown') {
+      if (historyIndex < 0) return;
+      e.preventDefault();
+      const nextIdx = historyIndex + 1;
+      if (nextIdx >= cmdHistory.length) {
+        setHistoryIndex(-1);
+        setInput('');
+      } else {
+        setHistoryIndex(nextIdx);
+        setInput(cmdHistory[nextIdx]);
+      }
+    } else if (e.key === 'Tab') {
+      const current = input.toLowerCase();
+      if (!current) return;
+      let match: string | undefined;
+      if (current.startsWith('open ')) {
+        const prefix = current.slice(5);
+        const candidates = [...VALID_APPS, 'guardian', 'grimoir', 'cv'];
+        const found = candidates.find((c) => c.startsWith(prefix));
+        if (found) match = `open ${found}`;
+      } else {
+        match = BASE_COMMANDS.find((c) => c.startsWith(current));
+      }
+      if (match) {
+        e.preventDefault();
+        setInput(match);
+      }
+    }
   };
 
   return (
@@ -204,6 +260,7 @@ export function TerminalApp() {
           className="terminal-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
           aria-label={locale === 'es' ? 'Entrada de comandos de terminal' : 'Terminal command input'}
           data-testid="terminal-input"
           autoFocus
