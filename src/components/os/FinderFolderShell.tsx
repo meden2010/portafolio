@@ -58,7 +58,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
       return [
         {
           id: 'file-about-md',
-          name: locale === 'es' ? 'sobre_mi.md' : 'aboutme.md',
+          name: locale === 'es' ? 'sobre_mi.md' : 'about_me.md',
           meta: content.profile.role,
           icon: 'doc',
           kind: 'about-md',

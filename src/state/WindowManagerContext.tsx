@@ -106,11 +106,11 @@ function getCompactFinderRect(id: AppId) {
 
   if (isFinder) {
     if (id === 'about') {
-      const w = Math.min(540, vw - 40);
-      const h = Math.min(340, vh - 180);
+      const leftW = Math.min(440, Math.max(320, Math.round(vw * 0.32)));
+      const finderH = Math.min(270, Math.max(220, Math.round((vh - 140) * 0.4)));
       return {
         position: { x: 16, y: 46 },
-        size: { width: w, height: h },
+        size: { width: leftW, height: finderH },
       };
     }
 
@@ -366,15 +366,17 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       });
       setActiveApp(id);
 
-      // On desktop only: auto-open About Me markdown & photo windows
+      // On desktop only: auto-open About Me markdown & photo windows with zero overlap
       if (id === 'about' && !mobile) {
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
         const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
-        const photoW = Math.min(430, Math.max(320, Math.round(vw * 0.33)));
-        const photoH = Math.min(520, Math.max(380, vh - 210));
-        const mdX = Math.max(450, Math.round(vw * 0.42));
-        const mdW = Math.max(540, vw - mdX - 24);
-        const mdH = Math.max(460, vh - 110);
+        const leftW = compactRect.size.width;
+        const finderH = compactRect.size.height;
+        const photoY = 46 + finderH + 12;
+        const photoH = Math.max(240, vh - photoY - 86);
+        const mdX = 16 + leftW + 14;
+        const mdW = Math.max(440, vw - mdX - 16);
+        const mdH = Math.max(460, vh - 132);
         const docLang = options?.locale ?? (document.documentElement.lang === 'en' ? 'en' : 'es');
         openFileWindow({
           id: 'file-about-md',
@@ -387,8 +389,8 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
           id: 'file-about-photo',
           title: 'IMG_Saul.png',
           kind: 'about-photo',
-          position: { x: Math.min(54, Math.max(16, vw - photoW - 20)), y: 84 },
-          size: { width: photoW, height: photoH },
+          position: { x: 16, y: photoY },
+          size: { width: leftW, height: photoH },
         });
       }
     },

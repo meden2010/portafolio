@@ -513,7 +513,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         themeLight: 'Claro',
       },
       apps: {
-        about: { title: 'Sobre mí — About.md', desktopLabel: 'Sobre mí' },
+        about: { title: 'Sobre mí', desktopLabel: 'Sobre mí' },
         experience: { title: 'Experiencia y Clientes', desktopLabel: 'Experiencia' },
         projects: { title: 'Proyectos y Casos de Estudio', desktopLabel: 'Proyectos' },
         services: { title: 'Servicios Freelance', desktopLabel: 'Servicios' },
@@ -1063,7 +1063,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         themeLight: 'Light',
       },
       apps: {
-        about: { title: 'About Me — About.md', desktopLabel: 'About Me' },
+        about: { title: 'About Me', desktopLabel: 'About Me' },
         experience: { title: 'Experience & Clients', desktopLabel: 'Experience' },
         projects: { title: 'Projects & Case Studies', desktopLabel: 'Projects' },
         services: { title: 'Freelance Services', desktopLabel: 'Services' },

@@ -11,42 +11,51 @@ export function ProjectsApp() {
   const activeProject = projects.find((p) => p.id === selectedProjectId);
   const activeCaseStudy =
     caseStudies.find((c) => c.id === selectedProjectId) ?? (!activeProject ? caseStudies[0] : undefined);
+  const activeId = activeProject?.id ?? activeCaseStudy?.id;
 
   return (
     <div className="finder-layout" data-testid="finder-projects">
       <aside className="finder-sidebar">
         <div>
           <div className="finder-group-title">{ui.labels.openSource}</div>
-          {projects.map((proj) => (
-            <button
-              key={proj.id}
-              type="button"
-              className={`finder-nav-btn ${selectedProjectId === proj.id ? 'is-active' : ''}`}
-              data-testid={`finder-item-${proj.id}`}
-              onClick={() => setSelectedProjectId(proj.id)}
-            >
-              <FolderOpen size={14} />
-              <span>{proj.name}</span>
-            </button>
-          ))}
+          {projects.map((proj) => {
+            const isActive = activeId === proj.id;
+            return (
+              <button
+                key={proj.id}
+                type="button"
+                className={`finder-nav-btn ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                data-testid={`finder-item-${proj.id}`}
+                onClick={() => setSelectedProjectId(proj.id)}
+              >
+                <FolderOpen size={14} aria-hidden="true" />
+                <span>{proj.name}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div>
           <div className="finder-group-title">{ui.labels.caseStudies}</div>
-          {caseStudies.map((cs, index) => (
-            <button
-              key={cs.id}
-              type="button"
-              className={`finder-nav-btn ${selectedProjectId === cs.id ? 'is-active' : ''}`}
-              data-testid={`finder-item-${cs.id}`}
-              onClick={() => setSelectedProjectId(cs.id)}
-            >
-              <FileCode2 size={14} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {index + 1}. {cs.title}
-              </span>
-            </button>
-          ))}
+          {caseStudies.map((cs, index) => {
+            const isActive = activeId === cs.id;
+            return (
+              <button
+                key={cs.id}
+                type="button"
+                className={`finder-nav-btn ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                data-testid={`finder-item-${cs.id}`}
+                onClick={() => setSelectedProjectId(cs.id)}
+              >
+                <FileCode2 size={14} aria-hidden="true" />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {index + 1}. {cs.title}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </aside>
 

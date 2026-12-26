@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
-import { isMobileViewport } from '../../utils/viewport';
+import { isMobileViewport, useIsMobileViewport } from '../../utils/viewport';
 
 interface WindowProps {
   id: AppId;
@@ -17,7 +17,9 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
   const { windows, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp, resizeApp } =
     useWindowManager();
   const win = windows[id];
+  const isMobile = useIsMobileViewport();
   const dialogRef = useRef<HTMLElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const dragState = useRef<{
     startX: number;
@@ -35,13 +37,19 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
   } | null>(null);
 
   useEffect(() => {
-    if (
-      win.isOpen &&
-      !win.isMinimized &&
-      dialogRef.current &&
-      !dialogRef.current.contains(document.activeElement)
-    ) {
-      dialogRef.current.focus({ preventScroll: true });
+    if (win.isOpen && !win.isMinimized) {
+      if (!prevFocusRef.current && document.activeElement instanceof HTMLElement) {
+        prevFocusRef.current = document.activeElement;
+      }
+      if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+        dialogRef.current.focus({ preventScroll: true });
+      }
+    } else if (prevFocusRef.current) {
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (target.isConnected) {
+        target.focus({ preventScroll: true });
+      }
     }
   }, [win.isOpen, win.isMinimized]);
 
@@ -138,11 +146,12 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
           if (!isMobileViewport()) toggleMaximizeApp(id);
         }}
       >
-        <div className="traffic-lights">
+        <div className="traffic-lights" aria-hidden={isMobile ? 'true' : undefined}>
           <button
             type="button"
             className="traffic-btn traffic-close"
             aria-label={closeLabel}
+            tabIndex={isMobile ? -1 : 0}
             data-testid={`close-${id}`}
             onClick={() => closeApp(id)}
           />
@@ -150,6 +159,7 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
             type="button"
             className="traffic-btn traffic-minimize"
             aria-label={minimizeLabel}
+            tabIndex={isMobile ? -1 : 0}
             data-testid={`minimize-${id}`}
             onClick={() => minimizeApp(id)}
           />
@@ -157,6 +167,7 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
             type="button"
             className="traffic-btn traffic-maximize"
             aria-label={maximizeLabel}
+            tabIndex={isMobile ? -1 : 0}
             data-testid={`maximize-${id}`}
             onClick={() => toggleMaximizeApp(id)}
           />

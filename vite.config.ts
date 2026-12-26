@@ -8,12 +8,9 @@ export default defineConfig({
     host: '127.0.0.1',
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-        },
-      },
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter((dep) => !dep.includes('MacBookScene-') && !dep.includes('three-')),
     },
   },
 });

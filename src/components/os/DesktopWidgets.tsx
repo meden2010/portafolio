@@ -136,12 +136,12 @@ export function DesktopWidgets({
           <span
             data-testid="sticky-progress"
             style={{
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 700,
-              padding: '1px 7px',
+              padding: '2px 8px',
               borderRadius: 999,
-              background: 'var(--accent-soft)',
-              color: 'var(--accent)',
+              background: 'var(--window-bg)',
+              color: 'var(--text-primary)',
               border: '1px solid var(--accent-border)',
             }}
           >
