@@ -486,12 +486,13 @@ export function BugRoidsApp() {
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
-          target.tagName === 'BUTTON' ||
-          target.tagName === 'A' ||
           target.isContentEditable)
       ) {
         return;
       }
+
+      const isActionControl =
+        target !== null && (target.tagName === 'BUTTON' || target.tagName === 'A');
 
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         inputRef.current.left = true;
@@ -503,12 +504,14 @@ export function BugRoidsApp() {
         inputRef.current.thrust = true;
         e.preventDefault();
       } else if (e.code === 'Space') {
+        if (isActionControl) return;
         inputRef.current.fire = true;
         e.preventDefault();
         if (!e.repeat && (phaseRef.current === 'title' || phaseRef.current === 'gameover')) {
           startGame();
         }
       } else if (e.code === 'Enter') {
+        if (isActionControl) return;
         if (!e.repeat && (phaseRef.current === 'title' || phaseRef.current === 'gameover')) {
           e.preventDefault();
           startGame();
@@ -1063,7 +1066,10 @@ export function BugRoidsApp() {
             <button
               type="button"
               className="bugroids-icon-btn"
-              onClick={togglePause}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                togglePause();
+              }}
               aria-label={phase === 'paused' ? 'Resume' : 'Pause'}
               title={phase === 'paused' ? 'Resume (P)' : 'Pause (P)'}
             >
@@ -1073,7 +1079,10 @@ export function BugRoidsApp() {
           <button
             type="button"
             className="bugroids-icon-btn"
-            onClick={() => setMuted((m) => !m)}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setMuted((m) => !m);
+            }}
             aria-label={muted ? 'Unmute' : 'Mute'}
             title={muted ? 'Unmute' : 'Mute'}
           >
