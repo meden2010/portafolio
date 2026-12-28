@@ -74,6 +74,8 @@ export interface ServiceItem {
   title: string;
   deliverable: string;
   description: string;
+  exampleUrl?: string;
+  exampleLabel?: string;
 }
 
 export interface SoftSkillItem {

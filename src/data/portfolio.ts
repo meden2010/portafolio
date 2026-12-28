@@ -177,6 +177,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         type: 'Open Source · Unified QA Reporter',
         roleStatus: 'Autor y Maintainer · Open Source (v0.1.0, MIT) · Activo',
         repo: 'https://github.com/meden2010/grimoir',
+        exampleUrl: 'https://meden2010.github.io/qa-automation-blueprint/',
+        exampleLabel: 'Ver reporte Grimoir en vivo (4 motores)',
         summary:
           'Herramienta open source en TypeScript (CLI y reporter nativo) que consolida resultados de pruebas E2E (Playwright), unitarias (Vitest), de carga (k6) y rendimiento web (Lighthouse) en un único reporte HTML visual, portable y 100% offline.',
         problem:
@@ -290,6 +292,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Plan en Qase + Evidencia paso a paso + Reporte de bugs (.docx / Jira)',
         description:
           'Ideal para equipos sin QA o lanzamientos próximos: validación funcional, regresión y exploratoria por sprint o pre-release, con evidencias reproducibles y seguimiento claro de defectos.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/docs/qa-artifacts/test-plan-and-istqb-cases.md',
+        exampleLabel: 'Ver plan y casos ISTQB',
       },
       {
         id: 'e2e-setup',
@@ -297,6 +302,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Suite POM + Bruno API + Docker + GitHub Actions + Grimoir / Qase',
         description:
           'Implementación completa de automatización UI y API confiable, aislada en contenedores y conectada a tu pipeline para reducir regresiones de días a minutos.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/e2e',
+        exampleLabel: 'Ver código Playwright POM',
       },
       {
         id: 'pr-unit-shift-left',
@@ -304,6 +311,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Checks en PR + Suite Unitaria (Vitest / Pest) + Smoke API',
         description:
           'Revisión técnica de cambios antes del merge, ejecución y ampliación de pruebas unitarias e integración temprana para frenar regresiones antes de llegar a staging.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/unit',
+        exampleLabel: 'Ver suite Vitest + Guardian',
       },
       {
         id: 'k6-performance',
@@ -311,6 +320,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Scripts smoke/load/spike + Core Web Vitals + Umbrales en CI',
         description:
           'Detección de cuellos de botella en endpoints críticos y métricas de rendimiento frontend antes de lanzamientos o picos de tráfico.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/perf/k6',
+        exampleLabel: 'Ver scripts k6 + reporte',
       },
       {
         id: 'jira-qase-ai',
@@ -318,6 +329,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Orquestación MCP + Matriz de riesgos + Casos ISTQB trazables',
         description:
           'Estandarización del diseño de pruebas desde épicas y documentación real (Jira/Confluence) con puntos de aprobación humana para acelerar sprints sin perder criterio técnico.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/docs/ai-qa-workflow.md',
+        exampleLabel: 'Ver flujo con 3 checkpoints',
       },
       {
         id: 'qa-audit',
@@ -325,6 +339,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Diagnóstico de flakiness + Validación SQL/MySQL y APIs + Hoja de ruta',
         description:
           'Revisión de suites lentas o inestables, validación de integridad de datos (SQL/MySQL), integraciones backend y estrategia de calidad basada en riesgo.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/tests/e2e/specs/rbac-security.spec.ts',
+        exampleLabel: 'Ver pruebas RBAC / OWASP',
       },
     ],
     skills: {
@@ -730,6 +747,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         type: 'Open Source · Unified QA Reporter',
         roleStatus: 'Author & Maintainer · Open Source (v0.1.0, MIT) · Active',
         repo: 'https://github.com/meden2010/grimoir',
+        exampleUrl: 'https://meden2010.github.io/qa-automation-blueprint/',
+        exampleLabel: 'View live Grimoir report (4 engines)',
         summary:
           'Open-source TypeScript CLI and native reporter that consolidates E2E (Playwright), unit (Vitest), load (k6), and web performance (Lighthouse) test results into a single, portable, 100% offline visual HTML report.',
         problem:
@@ -842,6 +861,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Qase test plan + Step-by-step evidence + Bug report (.docx / Jira)',
         description:
           'Ideal for teams without QA or upcoming launches: functional, regression, and exploratory validation per sprint or pre-release with reproducible evidence and clear defect tracking.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/docs/qa-artifacts/test-plan-and-istqb-cases.md',
+        exampleLabel: 'View test plan & ISTQB cases',
       },
       {
         id: 'e2e-setup',
@@ -849,6 +871,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'POM Suite + Bruno API + Docker + GitHub Actions + Grimoir / Qase',
         description:
           'End-to-end implementation of reliable UI and API automation, isolated in containers and wired into your CI/CD pipeline to cut regressions from days to minutes.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/e2e',
+        exampleLabel: 'View Playwright POM code',
       },
       {
         id: 'pr-unit-shift-left',
@@ -856,6 +880,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'PR Checks + Unit Test Suite (Vitest / Pest) + API Smoke',
         description:
           'Technical review of code changes before merge, running and expanding unit and early integration tests to catch regressions before staging.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/unit',
+        exampleLabel: 'View Vitest + Guardian setup',
       },
       {
         id: 'k6-performance',
@@ -863,6 +889,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Smoke/load/spike scripts + Core Web Vitals + CI Thresholds',
         description:
           'Surface bottlenecks in critical endpoints and frontend performance metrics ahead of product launches or traffic spikes.',
+        exampleUrl: 'https://github.com/meden2010/qa-automation-blueprint/tree/main/tests/perf/k6',
+        exampleLabel: 'View k6 scripts & report',
       },
       {
         id: 'jira-qase-ai',
@@ -870,6 +898,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'MCP Orchestration + Risk Matrix + Traceable ISTQB Cases',
         description:
           'Standardize test design from real epics and documentation (Jira/Confluence) with human approval gates to accelerate sprints without losing engineering rigor.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/docs/ai-qa-workflow.md',
+        exampleLabel: 'View 3-checkpoint workflow',
       },
       {
         id: 'qa-audit',
@@ -877,6 +908,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         deliverable: 'Flakiness diagnosis + SQL/MySQL & API validation + Roadmap',
         description:
           'Review slow or flaky suites, validate data integrity (SQL/MySQL) and backend integrations, and establish a risk-based quality strategy.',
+        exampleUrl:
+          'https://github.com/meden2010/qa-automation-blueprint/blob/main/tests/e2e/specs/rbac-security.spec.ts',
+        exampleLabel: 'View RBAC / OWASP tests',
       },
     ],
     skills: {
