@@ -1,4 +1,4 @@
-import { Mail, Wrench } from 'lucide-react';
+import { ExternalLink, Mail, Wrench } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
 
@@ -50,14 +50,27 @@ export function ServicesApp() {
           >
             {svc.description}
           </p>
-          <button
-            type="button"
-            className="action-btn"
-            onClick={() => openApp('contact', { serviceTitle: svc.title })}
-          >
-            <Mail size={13} />
-            <span>{ui.labels.requestService}</span>
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button
+              type="button"
+              className="action-btn"
+              onClick={() => openApp('contact', { serviceTitle: svc.title })}
+            >
+              <Mail size={13} />
+              <span>{ui.labels.requestService}</span>
+            </button>
+            {svc.exampleUrl && (
+              <a
+                href={svc.exampleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-btn"
+              >
+                <ExternalLink size={13} />
+                <span>{svc.exampleLabel ?? 'Ver ejemplo real'}</span>
+              </a>
+            )}
+          </div>
         </article>
       ))}
     </div>
