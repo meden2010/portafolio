@@ -11,7 +11,8 @@ export type AppId =
   | 'events'
   | 'terminal'
   | 'contact'
-  | 'trash';
+  | 'trash'
+  | 'bugroids';
 
 export interface ClientItem {
   name: string;

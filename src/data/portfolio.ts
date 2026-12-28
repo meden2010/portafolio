@@ -522,7 +522,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         events: { title: 'Eventos', desktopLabel: 'Eventos' },
         terminal: { title: 'Terminal — saul@sdet-os', desktopLabel: 'Terminal.sh' },
         contact: { title: 'Contacto', desktopLabel: 'Contacto' },
-        trash: { title: 'Papelera — No mirar', desktopLabel: 'No mirar' },
+        trash: { title: 'Papelera', desktopLabel: 'Papelera' },
+        bugroids: { title: 'BUG-ROIDS — SDET-OS Arcade', desktopLabel: 'BUG-ROIDS' },
       },
       labels: {
         openSource: 'Open Source',
@@ -1072,7 +1073,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         events: { title: 'Events', desktopLabel: 'Events' },
         terminal: { title: 'Terminal — saul@sdet-os', desktopLabel: 'Terminal.sh' },
         contact: { title: 'Contact', desktopLabel: 'Contact' },
-        trash: { title: "Trash — Don't Look", desktopLabel: "Don't Look" },
+        trash: { title: 'Trash', desktopLabel: 'Trash' },
+        bugroids: { title: 'BUG-ROIDS — SDET-OS Arcade', desktopLabel: 'BUG-ROIDS' },
       },
       labels: {
         openSource: 'Open Source',

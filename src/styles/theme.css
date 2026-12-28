@@ -1845,3 +1845,287 @@ dialog::backdrop {
     transition-duration: 0.16s !important;
   }
 }
+
+/* =========================================================================
+   Easter Egg — Clues & BUG-ROIDS (Asteroids)
+   ========================================================================= */
+
+.egg-clue-inline {
+  margin: 4px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  opacity: 0.52;
+  letter-spacing: 0.02em;
+  transition: opacity 0.2s ease;
+  user-select: all;
+}
+
+.egg-clue-inline:hover {
+  opacity: 0.95;
+}
+
+.egg-clue-about {
+  display: inline;
+  margin: 0;
+}
+
+.sticky-note-egg {
+  margin-top: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px dashed var(--accent-border);
+  background: var(--window-bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: all;
+}
+
+.sticky-note-egg code {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sticky-note-egg small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.bugroids-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #080814;
+  color: #fcfcfc;
+  font-family: 'JetBrains Mono', monospace;
+  user-select: none;
+  overflow: hidden;
+}
+
+.bugroids-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 2px solid #2e3459;
+  background: #0c0d1f;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.bugroids-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: rgba(244, 244, 240, 0.65);
+}
+
+.bugroids-stats strong {
+  color: #f4f4f0;
+  font-weight: 700;
+}
+
+.bugroids-buff {
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.bugroids-boss-banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: #050507;
+  border: 1px solid #ff3b30;
+  color: #ff3b30;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.bugroids-legend-sub {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.bugroids-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bugroids-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  border: 1px solid rgba(244, 244, 240, 0.28);
+  background: transparent;
+  color: #f4f4f0;
+  cursor: pointer;
+}
+
+.bugroids-icon-btn:hover {
+  border-color: #00e5ff;
+  color: #00e5ff;
+}
+
+.bugroids-stage {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  overflow: hidden;
+  background: #050507;
+}
+
+.bugroids-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.bugroids-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 8, 20, 0.76);
+}
+
+.bugroids-arcade-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 26px;
+  text-align: center;
+  background: #080814;
+  border: 2px solid #fcfcfc;
+  box-shadow: 0 0 0 2px #080814, 0 0 0 4px #3cbcfc;
+}
+
+.bugroids-kicker {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #3cbcfc;
+}
+
+.bugroids-title {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #fcfcfc;
+  text-shadow: 2px 2px 0 #e40058;
+}
+
+.bugroids-legend {
+  margin: 0;
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.bugroids-desc {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: rgba(244, 244, 240, 0.78);
+}
+
+.bugroids-arcade-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 0;
+  border: 1px solid #39ff14;
+  background: transparent;
+  color: #39ff14;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.bugroids-arcade-btn:hover {
+  background: #39ff14;
+  color: #050507;
+}
+
+.bugroids-controls-hint {
+  margin: 4px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(244, 244, 240, 0.55);
+}
+
+.bugroids-touch-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(244, 244, 240, 0.16);
+  background: #050507;
+  flex-shrink: 0;
+}
+
+.bugroids-touch-group {
+  display: flex;
+  gap: 10px;
+}
+
+.bugroids-touch-btn {
+  width: 48px;
+  height: 44px;
+  border-radius: 0;
+  border: 1px solid rgba(244, 244, 240, 0.35);
+  background: #050507;
+  color: #f4f4f0;
+  font-size: 18px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.bugroids-touch-btn:active {
+  background: #f4f4f0;
+  color: #050507;
+}
+
+.bugroids-touch-btn.is-fire {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.bugroids-touch-btn.is-fire:active {
+  background: #39ff14;
+  color: #050507;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .bugroids-touch-bar {
+    display: flex;
+  }
+}

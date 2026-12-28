@@ -34,6 +34,10 @@ const LazyMacBookScene = lazy(() =>
   import('./components/3d/MacBookScene').then((mod) => ({ default: mod.MacBookScene }))
 );
 
+const LazyBugRoidsApp = lazy(() =>
+  import('./apps/BugRoidsApp').then((mod) => ({ default: mod.BugRoidsApp }))
+);
+
 const INTRO_SEEN_KEY = 'portfolio_intro_seen';
 
 class IntroErrorBoundary extends Component<
@@ -251,6 +255,15 @@ function DesktopShell() {
     { id: 'terminal', noPadding: true, render: () => <TerminalApp /> },
     { id: 'contact', render: () => <ContactApp /> },
     { id: 'trash', render: () => <TrashApp /> },
+    {
+      id: 'bugroids',
+      noPadding: true,
+      render: () => (
+        <Suspense fallback={null}>
+          <LazyBugRoidsApp />
+        </Suspense>
+      ),
+    },
   ];
 
   return (

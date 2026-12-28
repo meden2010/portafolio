@@ -1,9 +1,11 @@
 import { Download, GraduationCap, Languages, MapPin } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
+import { getSessionEggCode } from '../utils/easterEgg';
 
 export function AboutApp() {
   const { content, locale } = usePreferences();
   const { profile, ui } = content;
+  const aboutCode = getSessionEggCode('about');
 
   const cvOptions = [
     {
@@ -172,6 +174,9 @@ export function AboutApp() {
 
       <p style={{ margin: '6px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
         <strong>{ui.labels.credits}:</strong> {profile.modelCredit}
+        <span className="egg-clue-inline egg-clue-about" data-testid="egg-clue-about">
+          {' · '}frag 2/3: {aboutCode}
+        </span>
       </p>
     </div>
   );
