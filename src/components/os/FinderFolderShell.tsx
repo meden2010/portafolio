@@ -129,8 +129,8 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
       return [
         {
           id: 'skills-monitor',
-          name: locale === 'es' ? 'Monitor_Habilidades.sys' : 'Skills_Monitor.sys',
-          meta: 'QA · CI/CD · Soft Skills (7)',
+          name: locale === 'es' ? 'QA_y_Skills.sys' : 'QA_and_Skills.sys',
+          meta: 'Playwright · CI/CD · Skills',
           icon: 'app',
           kind: 'skills',
         },
@@ -189,6 +189,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
               key={id}
               type="button"
               className={`finder-nav-btn ${activeFolder === id ? 'is-active' : ''}`}
+              aria-current={activeFolder === id ? 'true' : undefined}
               data-testid={`finder-nav-${id}`}
               onClick={() => switchFolder(id)}
             >
@@ -255,7 +256,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
                   >
                     <img
                       src={file.thumbnail}
-                      alt={file.name}
+                      alt=""
                       draggable={false}
                       style={{
                         width: '100%',
@@ -277,15 +278,19 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
                 type="button"
                 className="finder-file-card"
                 data-testid={`finder-file-${file.id}`}
-                onClick={() =>
-                  file.kind &&
+                onClick={() => {
+                  if (!file.kind) return;
+                  if (file.kind === 'skills') {
+                    openApp('skills');
+                    return;
+                  }
                   openFileWindow({
                     id: file.id,
                     title: file.name,
                     kind: file.kind,
                     refId: file.refId,
-                  })
-                }
+                  });
+                }}
               >
                 {file.thumbnail ? (
                   <div
@@ -304,7 +309,7 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
                   >
                     <img
                       src={file.thumbnail}
-                      alt={file.name}
+                      alt=""
                       draggable={false}
                       style={{
                         width: '100%',

@@ -31,8 +31,10 @@ test.describe('Saúl Sosa Desktop OS Core Flows', () => {
     await page.getByTestId('desktop-icon-about').click();
 
     await expect(page.getByTestId('window-about')).toBeVisible();
-    await expect(page.getByTestId('file-window-file-about-md')).toBeVisible();
-    await expect(page.getByTestId('file-window-file-about-photo')).toBeVisible();
+    if (!testInfo.project.name.startsWith('tablet-')) {
+      await expect(page.getByTestId('file-window-file-about-md')).toBeVisible();
+      await expect(page.getByTestId('file-window-file-about-photo')).toBeVisible();
+    }
   });
 
   test('Projects opens direct split-pane viewer with Guardian & Case Studies', async ({ page }) => {

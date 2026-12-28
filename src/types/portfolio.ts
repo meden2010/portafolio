@@ -147,10 +147,6 @@ export interface PortfolioContent {
     };
     modelCredit: string;
   };
-  stickyNote: {
-    title: string;
-    items: TodoItem[];
-  };
   clients: ClientItem[];
   experience: ExperienceItem[];
   projects: ProjectItem[];

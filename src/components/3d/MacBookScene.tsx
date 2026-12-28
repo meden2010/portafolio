@@ -358,7 +358,7 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
               justifyContent: 'space-between',
               padding: '68px 48px 72px',
               color: theme === 'light' && unlocked ? '#18211a' : '#ffffff',
-              fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
+              fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
               position: 'relative',
             }}
           >

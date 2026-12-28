@@ -58,6 +58,25 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [file.kind, file.id, topmostFileId, navigateCert]);
 
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      prevFocusRef.current = document.activeElement;
+    }
+    if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+      dialogRef.current.focus({ preventScroll: true });
+    }
+    return () => {
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (target && target.isConnected) {
+        target.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
   );
@@ -92,7 +111,7 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
   };
 
   const onResizeDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (window.innerWidth < 768) return;
+    if (isMobileViewport()) return;
     e.stopPropagation();
     focusFileWindow(file.id);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -428,13 +447,43 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     return null;
   };
 
-  const closeLabel = locale === 'es' ? `Cerrar ${file.title}` : `Close ${file.title}`;
-  const expandLabel = locale === 'es' ? `Expandir ${file.title}` : `Expand ${file.title}`;
+  const resolveDisplayTitle = (): string => {
+    switch (file.kind) {
+      case 'about-md':
+        return locale === 'en' ? 'about_me.md' : 'sobre_mi.md';
+      case 'skills':
+        return locale === 'en' ? 'QA_and_Skills.sys' : 'QA_y_Skills.sys';
+      case 'project': {
+        const proj = content.projects.find((p) => p.id === file.refId);
+        return proj ? `${proj.name}.app` : file.title;
+      }
+      case 'case-study': {
+        const idx = content.caseStudies.findIndex((cs) => cs.id === file.refId);
+        return idx >= 0 ? `CaseStudy_0${idx + 1}.md` : file.title;
+      }
+      case 'cert-preview': {
+        const cert = content.certificates.find((c) => c.id === file.refId);
+        return cert ? cert.title : file.title;
+      }
+      case 'event-item': {
+        const ev = content.events.find((e) => e.id === file.refId);
+        return ev ? `${ev.title.slice(0, 26)}${ev.title.length > 26 ? '…' : ''}.md` : file.title;
+      }
+      default:
+        return file.title;
+    }
+  };
+
+  const displayTitle = resolveDisplayTitle();
+  const closeLabel = locale === 'es' ? `Cerrar ${displayTitle}` : `Close ${displayTitle}`;
+  const expandLabel = locale === 'es' ? `Expandir ${displayTitle}` : `Expand ${displayTitle}`;
 
   return (
     <section
+      ref={dialogRef}
       role="dialog"
-      aria-label={file.title}
+      tabIndex={-1}
+      aria-label={displayTitle}
       data-testid={`file-window-${file.id}`}
       className="os-window"
       style={{
@@ -492,7 +541,7 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
             onClick={() => toggleExpandFileWindow(file.id)}
           />
         </div>
-        <span className="window-title">{file.title}</span>
+        <span className="window-title">{displayTitle}</span>
         <div className="window-titlebar-end">
           <button
             type="button"

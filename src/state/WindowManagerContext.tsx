@@ -268,15 +268,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const nextZIndex = useCallback(() => {
-    let val = 25;
-    setTopZ((prev) => {
-      val = prev + 1;
-      return val;
-    });
-    return val;
-  }, []);
-
   const pushMobileSheetHistory = useCallback(() => {
     if (!isMobileViewport() || mobileHistoryPushedRef.current) return;
     try {
@@ -376,9 +367,9 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       });
       setActiveApp(id);
 
-      // On desktop only: auto-open About Me markdown & photo windows with zero overlap
-      if (id === 'about' && !mobile) {
-        const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      // On wide desktop (>=1150px) only: auto-open About Me markdown & photo windows with zero overlap
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      if (id === 'about' && !mobile && vw >= 1150) {
         const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
         const leftW = compactRect.size.width;
         const finderH = compactRect.size.height;
@@ -538,17 +529,17 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     setActiveApp(id);
   }, []);
 
-  const focusApp = useCallback(
-    (id: AppId) => {
-      const z = nextZIndex();
+  const focusApp = useCallback((id: AppId) => {
+    setTopZ((prevZ) => {
+      const z = prevZ + 1;
       setWindows((prev) => ({
         ...prev,
         [id]: { ...prev[id], isMinimized: false, isMinimizing: false, zIndex: z },
       }));
-      setActiveApp(id);
-    },
-    [nextZIndex]
-  );
+      return z;
+    });
+    setActiveApp(id);
+  }, []);
 
   const moveApp = useCallback((id: AppId, position: { x: number; y: number }) => {
     setWindows((prev) => ({
