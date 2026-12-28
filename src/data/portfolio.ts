@@ -146,7 +146,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           'Seguridad y privacidad por diseño: sin backend SaaS ni telemetría; redacta secretos antes de enviar fragmentos al LLM, verifica webhooks con HMAC SHA-256 y lee .guardian.yml y AGENTS.md desde base_sha.',
         ],
         impactItems: [
-          'Cero falsos positivos por desalineación de diff y menor ruido gracias al embudo determinista, deduplicación por SHA-256 y pasada de verificación Critic.',
+          'Eliminación de comentarios desalineados con el diff y reducción de ruido entre pushes gracias al embudo determinista, deduplicación por SHA-256 y pasada de verificación Critic.',
           'Control real de costo y privacidad: ejecutable 100% local/self-hosted con Ollama (qwen2.5-coder:7b / gemma4:e4b), CLIs por suscripción o en GitHub Actions (meden2010/guardian@v1) con fallback automático y reporte de tokens consumidos.',
           'Validado en flujos reales de CI/CD con dogfooding continuo en este portafolio (PR #9 y PR #12) y suite de evaluación (evals/).',
         ],
@@ -212,7 +212,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'zenix-regression-ci',
         title: 'Regresión de 1 semana a 20–30 minutos en CI/CD',
-        context: 'ZenIIx (Racing Cargo) · QA Automation Lead (desde cero) · Plataforma logística B2B',
+        context: 'ZenIIx (Racing Cargo) · QA Developer (construyendo y liderando el área desde cero) · Plataforma logística B2B',
         metric: '>90% menos tiempo de regresión',
         problem:
           'La plataforma logística B2B de ZenIIx operaba sin un área de QA previa sobre cuatro módulos críticos para el negocio (embarques, cotizaciones, CRM y finanzas/SRM). Antes de cada release, validar los flujos principales dependía de alrededor de una semana completa de pruebas manuales repetitivas, frenando entregas y dejando margen a regresiones.',
@@ -273,10 +273,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           'Automatización de Planchado y Cargas Masivas: pruebas funcionales, de regresión, smoke e integración sobre Jobs masivos de miles a millones de registros entre Excel, ambientes (OXXO, RMS, DAS) y tablas MySQL, asegurando equivalencia exacta frente al proceso manual y correcta actualización de catálogos y legos por plaza.',
         ],
         impact:
-          'Cobertura de extremo a extremo desde la caja física hasta el middleware (webMethods) y la base de datos (MySQL) con cero alteración de datos en procesos automatizados a escala.',
+          'Cobertura de extremo a extremo desde la caja física hasta el middleware (webMethods) y la base de datos (MySQL), sin incidentes de alteración de datos en las migraciones y cargas masivas validadas.',
         impactItems: [
           'Cobertura de extremo a extremo en producción crítica: hardware POS → middleware webMethods → persistencia masiva en MySQL.',
-          'Cero alteración de datos en procesos automatizados a escala en migraciones y cargas masivas de tienda/plaza.',
+          'Sin incidentes de alteración de datos en las migraciones y cargas masivas de tienda/plaza validadas antes de despliegue.',
           'Gestión estructurada en entornos enterprise con ALM Octane y Azure DevOps (hasta 200 casos/sprint en hasta 3 proyectos en paralelo).',
         ],
         stack: ['POS Hardware–Software', 'MySQL', 'webMethods', 'Postman (REST API)', 'Batch Jobs / Excel', 'ALM Octane', 'Azure DevOps'],
@@ -468,7 +468,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'mty-techweek-2026',
         badge: '🎤 Speaker',
-        role: 'Speaker · QA Developer Executive @Racing Cargo',
+        role: 'Speaker · QA Developer @Racing Cargo',
         title: 'Workshop: "Tu metodología ya caducó: Cómo trabajan y se miden los equipos de desarrollo con IA en 2026"',
         organizer: 'Monterrey TechWeek · Visionaries Hub · Digital Hub MTY',
         date: '28 Sep – 03 Oct 2026',
@@ -699,7 +699,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           'Security & Privacy by Design: zero SaaS backend or telemetry; redacts secrets before sending snippets to the LLM, verifies webhooks with HMAC SHA-256, and always reads .guardian.yml and AGENTS.md from base_sha.',
         ],
         impactItems: [
-          'Zero false positives from diff line misalignment and lower noise via deterministic funneling, SHA-256 deduplication, and the default Critic verification pass.',
+          'Eliminates misaligned diff comments and repeated noise across pushes via deterministic funneling, SHA-256 deduplication, and the default Critic verification pass.',
           'Real cost and privacy control: runs 100% locally/self-hosted with Ollama (qwen2.5-coder:7b / gemma4:e4b), subscription CLIs, or in GitHub Actions (meden2010/guardian@v1) with automatic fallback and per-run token metrics.',
           'Validated in live CI/CD workflows via continuous dogfooding on this portfolio (PR #9 & PR #12) and an evaluation suite (evals/).',
         ],
@@ -765,7 +765,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'zenix-regression-ci',
         title: '1-Week Manual Regression Down to 20–30 Minutes in CI/CD',
-        context: 'ZenIIx (Racing Cargo) · QA Automation Lead (from scratch) · B2B Logistics Platform',
+        context: 'ZenIIx (Racing Cargo) · QA Developer (building & leading QA from scratch) · B2B Logistics Platform',
         metric: '>90% faster regression',
         problem:
           'ZenIIx’s B2B logistics platform operated with no prior QA function across four mission-critical modules (shipments, quotes, CRM, and finance/SRM). Every release required roughly a full week of repetitive manual testing, slowing down deployments and risking regressions.',
@@ -825,10 +825,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           'Automated Catalog Sync & Bulk Loads: executed functional, regression, smoke, and integration testing on batch Jobs processing thousands to millions of records across Excel, environments (OXXO, RMS, DAS), and MySQL tables, ensuring exact parity with manual processes.',
         ],
         impact:
-          'End-to-end coverage from physical checkout hardware through middleware (webMethods) to MySQL persistence with zero data corruption at scale.',
+          'End-to-end coverage from physical checkout hardware through middleware (webMethods) to MySQL persistence, with no data corruption incidents across validated batch migrations and catalog loads.',
         impactItems: [
           'End-to-end coverage in mission-critical retail: POS hardware → webMethods middleware → large-scale MySQL persistence.',
-          'Zero data corruption in automated batch migrations and store/region catalog loads before rollout.',
+          'No data corruption incidents across validated batch migrations and store/region catalog loads prior to rollout.',
           'Structured enterprise defect and cycle management in ALM Octane and Azure DevOps (up to 200 cases/sprint across 3 parallel projects).',
         ],
         stack: ['POS Hardware–Software', 'MySQL', 'webMethods', 'Postman (REST API)', 'Batch Jobs / Excel', 'ALM Octane', 'Azure DevOps'],
@@ -1020,7 +1020,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'mty-techweek-2026',
         badge: '🎤 Speaker',
-        role: 'Speaker · QA Developer Executive @Racing Cargo',
+        role: 'Speaker · QA Developer @Racing Cargo',
         title: 'Workshop: "Your Methodology Expired: How AI-Driven Engineering Teams Work & Measure Impact in 2026"',
         organizer: 'Monterrey TechWeek · Visionaries Hub · Digital Hub MTY',
         date: 'Sep 28 – Oct 03, 2026',
