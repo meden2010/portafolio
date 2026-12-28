@@ -113,6 +113,13 @@ export function ContactApp() {
             <span>{ui.labels.sendEmail}</span>
           </a>
         </div>
+        {copied && (
+          <span role="status" aria-live="polite" className="sr-only">
+            {locale === 'es'
+              ? 'Correo copiado al portapapeles.'
+              : 'Email copied to clipboard.'}
+          </span>
+        )}
         {copyFailed && (
           <p
             role="status"

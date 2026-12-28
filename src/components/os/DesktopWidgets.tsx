@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CheckSquare, ChevronDown, Download, Mail, Square } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
@@ -11,6 +11,8 @@ interface DesktopWidgetsProps {
   chromeVisible: boolean;
   onOpenCvModal: () => void;
 }
+
+const STICKY_AUTO_COLLAPSE_MS = 4500;
 
 const EXPLORE_SECTIONS: AppId[] = [
   'about',
@@ -32,6 +34,39 @@ export function DesktopWidgets({
 }: DesktopWidgetsProps) {
   const { content, locale } = usePreferences();
   const { visitedApps, openApp } = useWindowManager();
+  const [stickyExpanded, setStickyExpanded] = useState(true);
+  const autoCollapseTimerRef = useRef<number | null>(null);
+  const userTouchedStickyRef = useRef(false);
+
+  const clearAutoCollapse = () => {
+    if (autoCollapseTimerRef.current !== null) {
+      window.clearTimeout(autoCollapseTimerRef.current);
+      autoCollapseTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!chromeVisible) {
+      clearAutoCollapse();
+      return;
+    }
+    if (userTouchedStickyRef.current) return;
+    clearAutoCollapse();
+    autoCollapseTimerRef.current = window.setTimeout(() => {
+      if (!userTouchedStickyRef.current) {
+        setStickyExpanded(false);
+      }
+      autoCollapseTimerRef.current = null;
+    }, STICKY_AUTO_COLLAPSE_MS);
+
+    return clearAutoCollapse;
+  }, [chromeVisible]);
+
+  const handleToggleSticky = () => {
+    userTouchedStickyRef.current = true;
+    clearAutoCollapse();
+    setStickyExpanded((prev) => !prev);
+  };
 
   const completedCount = EXPLORE_SECTIONS.filter((id) => visitedApps.includes(id)).length;
   const allExplored = completedCount === EXPLORE_SECTIONS.length;
@@ -127,68 +162,93 @@ export function DesktopWidgets({
       </div>
 
       <aside
-        className={`sticky-note ${chromeVisible ? '' : 'is-hidden'}`}
+        className={`sticky-note ${chromeVisible ? '' : 'is-hidden'} ${
+          stickyExpanded ? 'is-expanded' : 'is-collapsed'
+        }`}
         aria-label={locale === 'es' ? 'Secciones por explorar' : 'Portfolio checklist'}
         data-testid="sticky-note"
+        onMouseEnter={() => {
+          if (!userTouchedStickyRef.current && stickyExpanded) {
+            clearAutoCollapse();
+          }
+        }}
+        onFocus={() => {
+          if (!userTouchedStickyRef.current && stickyExpanded) {
+            clearAutoCollapse();
+          }
+        }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 9,
-          }}
+        <button
+          type="button"
+          className="sticky-note-toggle"
+          aria-expanded={stickyExpanded}
+          aria-controls="sticky-note-panel"
+          data-testid="sticky-note-toggle"
+          onClick={handleToggleSticky}
         >
-          <p className="sticky-note-heading">
-            {locale === 'es' ? 'Explorar:' : 'Explore:'}
-          </p>
-          <span
-            data-testid="sticky-progress"
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'var(--window-bg)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--accent-border)',
-            }}
-          >
-            {completedCount}/{EXPLORE_SECTIONS.length}
+          <span className="sticky-note-heading">
+            {locale === 'es' ? 'Explorar' : 'Explore'}
           </span>
-        </div>
-        <ul>
-          {EXPLORE_SECTIONS.map((appId) => {
-            const visited = visitedApps.includes(appId);
-            const label = content.ui.apps[appId].desktopLabel;
-            return (
-              <li key={appId} className={visited ? 'is-done' : ''}>
-                <button
-                  type="button"
-                  className="sticky-note-btn"
-                  data-testid={`todo-${appId}`}
-                  onClick={() => openApp(appId, { locale })}
-                >
-                  <span aria-hidden="true" style={{ marginTop: 1, flexShrink: 0 }}>
-                    {visited ? <CheckSquare size={13} /> : <Square size={13} />}
-                  </span>
-                  <span>{label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {allExplored && (
-          <div className="sticky-note-egg" data-testid="egg-clue-explore">
-            <span>{locale === 'es' ? 'frag 3/3:' : 'frag 3/3:'}</span>{' '}
-            <code>{exploreCode}</code>
-            <small>
-              {locale === 'es'
-                ? 'Usa "unlock" en Terminal'
-                : 'Run "unlock" in Terminal'}
-            </small>
+          <span className="sticky-note-meta">
+            <span
+              data-testid="sticky-progress"
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                padding: '2px 8px',
+                borderRadius: 999,
+                background: 'var(--window-bg)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--accent-border)',
+              }}
+            >
+              {completedCount}/{EXPLORE_SECTIONS.length}
+            </span>
+            <ChevronDown size={14} className="sticky-note-chevron" aria-hidden="true" />
+          </span>
+        </button>
+
+        <div
+          id="sticky-note-panel"
+          className="sticky-note-panel"
+          aria-hidden={!stickyExpanded}
+        >
+          <div className="sticky-note-panel-inner">
+            <ul>
+              {EXPLORE_SECTIONS.map((appId) => {
+                const visited = visitedApps.includes(appId);
+                const label = content.ui.apps[appId].desktopLabel;
+                return (
+                  <li key={appId} className={visited ? 'is-done' : ''}>
+                    <button
+                      type="button"
+                      className="sticky-note-btn"
+                      data-testid={`todo-${appId}`}
+                      tabIndex={stickyExpanded ? 0 : -1}
+                      onClick={() => openApp(appId, { locale })}
+                    >
+                      <span aria-hidden="true" style={{ marginTop: 1, flexShrink: 0 }}>
+                        {visited ? <CheckSquare size={13} /> : <Square size={13} />}
+                      </span>
+                      <span>{label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {allExplored && (
+              <div className="sticky-note-egg" data-testid="egg-clue-explore">
+                <span>frag 3/3:</span>{' '}
+                <code>{exploreCode}</code>
+                <small>
+                  {locale === 'es'
+                    ? 'Usa "unlock" en Terminal'
+                    : 'Run "unlock" in Terminal'}
+                </small>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </aside>
     </>
   );

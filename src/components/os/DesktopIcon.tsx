@@ -203,6 +203,7 @@ export function DesktopIcon({
   const [pos, setPos] = useState<{ x: number; y: number } | null>(initialPos ?? null);
   const [isDragging, setIsDragging] = useState(false);
   const userDraggedRef = useRef(false);
+  const suppressClickRef = useRef(false);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -260,8 +261,8 @@ export function DesktopIcon({
     const wasDragged = dragRef.current.moved;
     dragRef.current = null;
     setIsDragging(false);
-    if (!wasDragged) {
-      onClick();
+    if (wasDragged) {
+      suppressClickRef.current = true;
     }
   };
 
@@ -271,10 +272,11 @@ export function DesktopIcon({
   };
 
   const handleClick = () => {
-    // Fallback for keyboard Enter/Space or mobile touch where pointer drag isn't active
-    if (isMobileViewport()) {
-      onClick();
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
     }
+    onClick();
   };
 
   const style: CSSProperties = {

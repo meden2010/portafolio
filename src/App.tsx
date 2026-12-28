@@ -112,8 +112,9 @@ class GameErrorBoundary extends Component<
 
 function DesktopShell() {
   const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
-  const { openApp, fileWindows } = useWindowManager();
+  const { openApp, fileWindows, openCount } = useWindowManager();
   const isMobile = useIsMobileViewport();
+  const mobileSheetOpen = isMobile && openCount > 0;
 
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [viewport, setViewport] = useState(() => ({
@@ -277,12 +278,14 @@ function DesktopShell() {
     ];
   }, [content.ui.apps, locale, openApp, viewport]);
 
-  const finderFolders: FinderFolderId[] = isMobile
+  const useUnifiedAbout = isMobile || viewport.w < 1150;
+
+  const finderFolders: FinderFolderId[] = useUnifiedAbout
     ? ['certificates', 'events']
     : ['about', 'certificates', 'events'];
 
   const standaloneApps: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
-    ...(isMobile ? [{ id: 'about' as AppId, render: () => <AboutApp /> }] : []),
+    ...(useUnifiedAbout ? [{ id: 'about' as AppId, render: () => <AboutApp /> }] : []),
     { id: 'projects', noPadding: true, render: () => <ProjectsApp /> },
     { id: 'experience', render: () => <ExperienceApp /> },
     { id: 'services', render: () => <ServicesApp /> },
@@ -314,62 +317,74 @@ function DesktopShell() {
         aria-hidden="true"
       />
 
-      <TopBar
-        visible={chromeVisible}
-        onReplayIntro={handleReplayIntro}
-        onOpenCvModal={() => setCvModalOpen(true)}
-      />
+      <div
+        className="os-desktop-layer"
+        // @ts-expect-error React 18 supports boolean inert attribute natively in modern browsers
+        inert={showIntro ? '' : undefined}
+      >
+        <TopBar
+          visible={chromeVisible}
+          onReplayIntro={handleReplayIntro}
+          onOpenCvModal={() => setCvModalOpen(true)}
+        />
 
-      <DesktopWidgets
-        revealStage={revealStage}
-        writeProgress={writeProgress}
-        chromeVisible={chromeVisible}
-        onOpenCvModal={() => setCvModalOpen(true)}
-      />
-
-      {/* Free-draggable Desktop Icons on PC/Tablet, clean app grid on mobile */}
-      <div className="desktop-icons-free-layer">
-        {desktopIcons.map((item, idx) => (
-          <DesktopIcon
-            key={item.id}
-            label={item.label}
-            variant={item.variant}
-            visible={chromeVisible}
-            staggerIndex={idx}
-            initialPos={item.pos}
-            testId={`desktop-icon-${item.id}`}
-            onClick={item.action}
-          />
-        ))}
-      </div>
-
-      {/* Compact Finder Folder Windows */}
-      {finderFolders.map((folderId) => (
-        <Window
-          key={folderId}
-          id={folderId}
-          title={content.ui.apps[folderId].title}
-          noPadding
+        <div
+          className="os-chrome-layer"
+          // @ts-expect-error React 18 supports boolean inert attribute natively in modern browsers
+          inert={mobileSheetOpen ? '' : undefined}
         >
-          <FinderFolderView initialFolder={folderId} />
-        </Window>
-      ))}
+          <DesktopWidgets
+            revealStage={revealStage}
+            writeProgress={writeProgress}
+            chromeVisible={chromeVisible}
+            onOpenCvModal={() => setCvModalOpen(true)}
+          />
 
-      {/* Separate floating File Viewer Windows (aboutme.md, IMG_Saul.png, Cert previews, Event details) */}
-      {fileWindows.map((file) => (
-        <FloatingFileWindowView key={file.id} file={file} />
-      ))}
+          {/* Free-draggable Desktop Icons on PC/Tablet, clean app grid on mobile */}
+          <div className="desktop-icons-free-layer">
+            {desktopIcons.map((item, idx) => (
+              <DesktopIcon
+                key={item.id}
+                label={item.label}
+                variant={item.variant}
+                visible={chromeVisible}
+                staggerIndex={idx}
+                initialPos={item.pos}
+                testId={`desktop-icon-${item.id}`}
+                onClick={item.action}
+              />
+            ))}
+          </div>
+        </div>
 
-      {/* Direct-open standalone apps (Projects split-pane, Experience, Services, Skills, Terminal, Contact, Trash + unified About on mobile) */}
-      {standaloneApps.map(({ id, noPadding, render }) => (
-        <Window key={id} id={id} title={content.ui.apps[id].title} noPadding={noPadding}>
-          {render()}
-        </Window>
-      ))}
+        {/* Compact Finder Folder Windows */}
+        {finderFolders.map((folderId) => (
+          <Window
+            key={folderId}
+            id={folderId}
+            title={content.ui.apps[folderId].title}
+            noPadding
+          >
+            <FinderFolderView initialFolder={folderId} />
+          </Window>
+        ))}
 
-      <Dock visible={chromeVisible} onOpenCvModal={() => setCvModalOpen(true)} />
+        {/* Separate floating File Viewer Windows (aboutme.md, IMG_Saul.png, Cert previews, Event details) */}
+        {fileWindows.map((file) => (
+          <FloatingFileWindowView key={file.id} file={file} />
+        ))}
 
-      <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
+        {/* Direct-open standalone apps (Projects split-pane, Experience, Services, Skills, Terminal, Contact, Trash + unified About on mobile) */}
+        {standaloneApps.map(({ id, noPadding, render }) => (
+          <Window key={id} id={id} title={content.ui.apps[id].title} noPadding={noPadding}>
+            {render()}
+          </Window>
+        ))}
+
+        <Dock visible={chromeVisible} onOpenCvModal={() => setCvModalOpen(true)} />
+
+        <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
+      </div>
 
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>

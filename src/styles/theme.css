@@ -20,6 +20,7 @@ html[data-theme='dark'] {
   --hero-prefix: rgba(235, 240, 248, 0.78);
   --hero-ink: #f6f8fc;
   --accent: #6ea8fe;
+  --accent-ink: #0b111c;
   --accent-soft: rgba(110, 168, 254, 0.16);
   --accent-border: rgba(110, 168, 254, 0.38);
   --border-glass: rgba(255, 255, 255, 0.14);
@@ -58,6 +59,7 @@ html[data-theme='light'] {
   --hero-prefix: rgba(24, 32, 43, 0.66);
   --hero-ink: #141c26;
   --accent: #316291;
+  --accent-ink: #ffffff;
   --accent-soft: rgba(49, 98, 145, 0.13);
   --accent-border: rgba(49, 98, 145, 0.34);
   --border-glass: rgba(24, 32, 43, 0.13);
@@ -68,7 +70,7 @@ html[data-theme='light'] {
   --icon-tile-bg: rgba(248, 250, 252, 0.88);
   --sticky-bg: rgba(246, 244, 236, 0.9);
   --sticky-ink: #1c232d;
-  --sticky-muted: #687280;
+  --sticky-muted: #56606e;
   --folder-front: #5278a0;
   --folder-back: #3b5a7c;
   --status-dot: #16a34a;
@@ -378,17 +380,33 @@ input:focus-visible {
   top: 56px;
   left: 26px;
   width: 228px;
-  padding: 15px 16px 16px;
+  padding: 10px 13px;
   background: var(--sticky-bg);
   color: var(--sticky-ink);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--border-glass);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
   z-index: 4;
+  overflow: hidden;
   transform: rotate(-1.2deg);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, background 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease;
+}
+
+.sticky-note.is-collapsed {
+  width: 172px;
+  border-radius: 18px;
+  transform: rotate(0deg);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease;
 }
 
 .sticky-note.is-hidden {
@@ -399,6 +417,63 @@ input:focus-visible {
 
 .sticky-note:hover {
   transform: rotate(0deg) translateY(-2px);
+}
+
+.sticky-note-toggle {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sticky-note-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sticky-note-chevron {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(180deg);
+}
+
+.sticky-note.is-collapsed .sticky-note-chevron {
+  transform: rotate(0deg);
+}
+
+.sticky-note-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-note.is-collapsed .sticky-note-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: grid-template-rows 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-note-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.sticky-note .sticky-note-panel-inner > ul {
+  padding-top: 10px;
 }
 
 .sticky-note h2 {
@@ -523,19 +598,53 @@ input:focus-visible {
 }
 
 /* Bottom Pill Dock */
+.dock-hotzone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  z-index: 879;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+
+.dock-handle {
+  width: 64px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  opacity: 0.34;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.dock-handle.is-hidden {
+  opacity: 0;
+  transform: translateY(6px) scaleX(0.7);
+}
+
 .os-dock-wrapper {
   position: fixed;
   left: 50%;
   bottom: 14px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(1);
   z-index: 880;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.os-dock-wrapper.is-hidden {
-  transform: translate(-50%, 130%);
+.os-dock-wrapper.is-hidden,
+.os-dock-wrapper.is-autohidden {
+  transform: translate(-50%, 118%) scale(0.96);
   opacity: 0;
   pointer-events: none;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .os-dock {
@@ -1082,14 +1191,6 @@ input:focus-visible {
   border: 0;
 }
 
-.intro-loading-curtain {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
 .intro-loading-label {
   font-size: 12.5px;
   font-weight: 600;
@@ -1110,7 +1211,10 @@ input:focus-visible {
 }
 
 .topbar-cv-more {
-  padding: 3px 5px;
+  min-width: 26px;
+  min-height: 26px;
+  justify-content: center;
+  padding: 3px 6px;
   border-top-left-radius: 4px;
   border-bottom-left-radius: 4px;
 }
@@ -1186,10 +1290,6 @@ input:focus-visible {
 }
 
 /* Desktop Dock instant tooltip */
-.dock-item {
-  position: relative;
-}
-
 .dock-item[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -1387,7 +1487,7 @@ input:focus-visible {
 
 .cv-option-badge.is-recommended {
   background: var(--accent);
-  color: #0b111c;
+  color: var(--accent-ink);
   border-color: transparent;
 }
 
@@ -1602,13 +1702,13 @@ input:focus-visible {
   }
 
   .os-topbar {
-    height: 42px;
+    height: 46px;
     padding: 0 10px;
   }
 
   .topbar-brand {
-    min-height: 30px;
-    padding: 4px 6px;
+    min-height: 36px;
+    padding: 6px 8px;
   }
 
   .topbar-left,
@@ -1617,8 +1717,8 @@ input:focus-visible {
   }
 
   .topbar-btn {
-    min-height: 30px;
-    padding: 4px 8px;
+    min-height: 36px;
+    padding: 6px 9px;
     font-size: 12px;
   }
 }
@@ -1728,7 +1828,7 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-panel);
+  background: var(--media-frame-bg);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1853,11 +1953,10 @@ dialog::backdrop {
 .egg-clue-inline {
   margin: 4px 0 0;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
-  opacity: 0.52;
+  opacity: 1;
   letter-spacing: 0.02em;
-  transition: opacity 0.2s ease;
   user-select: all;
 }
 

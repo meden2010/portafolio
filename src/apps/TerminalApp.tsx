@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
 import type { AppId } from '../types/portfolio';
@@ -10,6 +10,7 @@ import {
   loadFoundEggKeys,
   saveFoundEggKeys,
 } from '../utils/easterEgg';
+import { isMobileViewport } from '../utils/viewport';
 
 const EXPLORE_REQUIRED_APPS: AppId[] = [
   'about',
@@ -45,20 +46,33 @@ const VALID_APPS: AppId[] = [
 
 export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
-  const { openApp, openFileWindow, visitedApps } = useWindowManager();
+  const { openApp, visitedApps } = useWindowManager();
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
+  const getBannerText = (lang: 'es' | 'en') =>
+    lang === 'es'
+      ? 'SDET-OS v2.6 — Saúl Sosa Salazar. Escribe "help" para ver los comandos.'
+      : 'SDET-OS v2.6 — Saúl Sosa Salazar. Type "help" to list commands.';
+
   const [history, setHistory] = useState<TerminalLine[]>(() => [
     {
       type: 'output',
-      text:
-        locale === 'es'
-          ? 'SDET-OS v2.6 — Saúl Sosa Salazar. Escribe "help" para ver los comandos.'
-          : 'SDET-OS v2.6 — Saúl Sosa Salazar. Type "help" to list commands.',
+      text: getBannerText(locale),
     },
   ]);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setHistory((prev) => {
+      if (prev.length === 1 && prev[0].type === 'output') {
+        const nextBanner = getBannerText(locale);
+        if (prev[0].text === nextBanner) return prev;
+        return [{ type: 'output', text: nextBanner }];
+      }
+      return prev;
+    });
+  }, [locale]);
 
   const pushLines = (cmd: string, outputs: string[]) => {
     setHistory((prev) => [
@@ -297,40 +311,54 @@ export function TerminalApp() {
     if (cmd === 'open') {
       if (arg === 'guardian' || arg === 'grimoir') {
         openApp('projects', { projectId: arg });
-        openFileWindow({
-          id: arg,
-          title: `${arg === 'guardian' ? 'Guardian' : 'Grimoir'}.app`,
-          kind: 'project',
-          refId: arg,
-        });
-        pushLines(raw, [`Opening Projects → ${arg}...`]);
+        pushLines(raw, [
+          locale === 'es'
+            ? `Abriendo Proyectos → ${arg}...`
+            : `Opening Projects → ${arg}...`,
+        ]);
         return;
       }
       if (arg === 'cv' || arg === 'resume') {
         const url =
           locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
         window.open(url, '_blank', 'noopener,noreferrer');
-        pushLines(raw, [`Opening ${url}...`]);
+        pushLines(raw, [
+          locale === 'es' ? `Abriendo ${url}...` : `Opening ${url}...`,
+        ]);
         return;
       }
       if (arg && VALID_APPS.includes(arg as AppId)) {
         openApp(arg as AppId);
-        pushLines(raw, [`Opening ${arg}...`]);
+        pushLines(raw, [
+          locale === 'es' ? `Abriendo ${arg}...` : `Opening ${arg}...`,
+        ]);
         return;
       }
-      pushLines(raw, [`Usage: open <${VALID_APPS.join('|')}|guardian|grimoir>`]);
+      pushLines(raw, [
+        locale === 'es'
+          ? `Uso: open <${VALID_APPS.join('|')}|guardian|grimoir>`
+          : `Usage: open <${VALID_APPS.join('|')}|guardian|grimoir>`,
+      ]);
       return;
     }
 
     if (cmd === 'theme' && (arg === 'dark' || arg === 'light')) {
       setTheme(arg);
-      pushLines(raw, [`Theme switched to ${arg}.`]);
+      pushLines(raw, [
+        locale === 'es'
+          ? `Tema cambiado a ${arg === 'dark' ? 'oscuro' : 'claro'}.`
+          : `Theme switched to ${arg}.`,
+      ]);
       return;
     }
 
     if (cmd === 'lang' && (arg === 'es' || arg === 'en')) {
       setLocale(arg);
-      pushLines(raw, [`Language switched to ${arg.toUpperCase()}.`]);
+      pushLines(raw, [
+        arg === 'es'
+          ? 'Idioma cambiado a ES.'
+          : 'Language switched to EN.',
+      ]);
       return;
     }
 
@@ -430,7 +458,7 @@ export function TerminalApp() {
           onKeyDown={handleKeyDown}
           aria-label={locale === 'es' ? 'Entrada de comandos de terminal' : 'Terminal command input'}
           data-testid="terminal-input"
-          autoFocus
+          autoFocus={!isMobileViewport()}
         />
       </form>
     </div>

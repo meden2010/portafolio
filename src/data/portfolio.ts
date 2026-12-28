@@ -46,16 +46,6 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       modelCredit:
         'Trabajo 3D basado en "MacBook Pro ProledXDR" por Adreamyouvehadbefore (Sketchfab), bajo licencia CC-BY-4.0.',
     },
-    stickyNote: {
-      title: 'Pendientes:',
-      items: [
-        { text: 'Construir área QA desde cero', done: true },
-        { text: 'Bajar regresión de 1 sem a 25m', done: true },
-        { text: 'Automatizar 220+ casos en Playwright', done: true },
-        { text: 'Lanzar Guardian v1.4 en Rust', done: true },
-        { text: 'Tomar café antes del deploy', done: false },
-      ],
-    },
     clients: [
       {
         name: 'Racing Cargo',
@@ -535,7 +525,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         experience: { title: 'Experiencia y Clientes', desktopLabel: 'Experiencia' },
         projects: { title: 'Proyectos y Casos de Estudio', desktopLabel: 'Proyectos' },
         services: { title: 'Servicios Freelance', desktopLabel: 'Servicios' },
-        skills: { title: 'Habilidades — Monitor', desktopLabel: 'Habilidades' },
+        skills: { title: 'QA & Habilidades', desktopLabel: 'QA & Skills' },
         certificates: { title: 'Certificados', desktopLabel: 'Certificados' },
         events: { title: 'Eventos', desktopLabel: 'Eventos' },
         terminal: { title: 'Terminal — saul@sdet-os', desktopLabel: 'Terminal.sh' },
@@ -615,16 +605,6 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       },
       modelCredit:
         '3D work based on "MacBook Pro ProledXDR" by Adreamyouvehadbefore (Sketchfab), licensed under CC-BY-4.0.',
-    },
-    stickyNote: {
-      title: 'To do:',
-      items: [
-        { text: 'Build QA department from scratch', done: true },
-        { text: 'Cut 1-week regression down to 25m', done: true },
-        { text: 'Automate 220+ Playwright test cases', done: true },
-        { text: 'Ship Guardian v1.4 in Rust', done: true },
-        { text: 'Grab coffee before Friday deploy', done: false },
-      ],
     },
     clients: [
       {
@@ -1104,7 +1084,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         experience: { title: 'Experience & Clients', desktopLabel: 'Experience' },
         projects: { title: 'Projects & Case Studies', desktopLabel: 'Projects' },
         services: { title: 'Freelance Services', desktopLabel: 'Services' },
-        skills: { title: 'Skills — Monitor', desktopLabel: 'Skills' },
+        skills: { title: 'QA & Skills', desktopLabel: 'QA & Skills' },
         certificates: { title: 'Certificates', desktopLabel: 'Certificates' },
         events: { title: 'Events', desktopLabel: 'Events' },
         terminal: { title: 'Terminal — saul@sdet-os', desktopLabel: 'Terminal.sh' },

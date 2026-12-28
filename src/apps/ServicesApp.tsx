@@ -3,7 +3,7 @@ import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
 
 export function ServicesApp() {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
   const { openApp } = useWindowManager();
   const { services, profile, ui } = content;
 
@@ -67,7 +67,7 @@ export function ServicesApp() {
                 className="action-btn"
               >
                 <ExternalLink size={13} />
-                <span>{svc.exampleLabel ?? 'Ver ejemplo real'}</span>
+                <span>{svc.exampleLabel ?? (locale === 'es' ? 'Ver ejemplo real' : 'View real example')}</span>
               </a>
             )}
           </div>
