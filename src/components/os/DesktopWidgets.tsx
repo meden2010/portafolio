@@ -3,6 +3,7 @@ import { CheckSquare, ChevronDown, Download, Mail, Square } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
+import { getSessionEggCode } from '../../utils/easterEgg';
 
 interface DesktopWidgetsProps {
   revealStage: 'writing' | 'settled';
@@ -33,6 +34,8 @@ export function DesktopWidgets({
   const { visitedApps, openApp } = useWindowManager();
 
   const completedCount = EXPLORE_SECTIONS.filter((id) => visitedApps.includes(id)).length;
+  const allExplored = completedCount === EXPLORE_SECTIONS.length;
+  const exploreCode = getSessionEggCode('explore');
   const primaryCv =
     locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
 
@@ -115,6 +118,12 @@ export function DesktopWidgets({
             <span>{content.ui.topBar.contact}</span>
           </button>
         </div>
+
+        {allExplored && (
+          <div className="mobile-explore-egg" data-testid="egg-clue-explore-mobile">
+            <span>frag 3/3:</span> <code>{exploreCode}</code>
+          </div>
+        )}
       </div>
 
       <aside
@@ -169,6 +178,17 @@ export function DesktopWidgets({
             );
           })}
         </ul>
+        {allExplored && (
+          <div className="sticky-note-egg" data-testid="egg-clue-explore">
+            <span>{locale === 'es' ? 'frag 3/3:' : 'frag 3/3:'}</span>{' '}
+            <code>{exploreCode}</code>
+            <small>
+              {locale === 'es'
+                ? 'Usa "unlock" en Terminal'
+                : 'Run "unlock" in Terminal'}
+            </small>
+          </div>
+        )}
       </aside>
     </>
   );

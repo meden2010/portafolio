@@ -128,8 +128,17 @@ function getCompactFinderRect(id: AppId) {
 
   const isLargeStandalone =
     id === 'projects' || id === 'services' || id === 'experience' || id === 'skills';
-  const w = isLargeStandalone ? Math.min(860, vw - 48) : Math.min(680, vw - 48);
-  const h = isLargeStandalone ? Math.min(600, vh - 124) : Math.min(460, vh - 144);
+  const isArcade = id === 'bugroids';
+  const w = isArcade
+    ? Math.min(760, vw - 48)
+    : isLargeStandalone
+      ? Math.min(860, vw - 48)
+      : Math.min(680, vw - 48);
+  const h = isArcade
+    ? Math.min(540, vh - 124)
+    : isLargeStandalone
+      ? Math.min(600, vh - 124)
+      : Math.min(460, vh - 144);
   return {
     position: {
       x: Math.max(24, Math.round((vw - w) / 2)),
@@ -173,6 +182,7 @@ const APP_IDS: AppId[] = [
   'terminal',
   'contact',
   'trash',
+  'bugroids',
 ];
 
 function createInitialWindows(): Record<AppId, WindowState> {

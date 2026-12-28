@@ -1,8 +1,10 @@
 import { FileX2 } from 'lucide-react';
 import { usePreferences } from '../state/PreferencesContext';
+import { getSessionEggCode } from '../utils/easterEgg';
 
 export function TrashApp() {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
+  const trashCode = getSessionEggCode('trash');
 
   return (
     <div className="stack-md">
@@ -25,6 +27,15 @@ export function TrashApp() {
           <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>{item.note}</p>
         </div>
       ))}
+
+      <p
+        className="egg-clue-inline"
+        data-testid="egg-clue-trash"
+      >
+        {locale === 'es'
+          ? `[debug] frag 1/3: ${trashCode} · prueba "unlock" en Terminal`
+          : `[debug] frag 1/3: ${trashCode} · try "unlock" in Terminal`}
+      </p>
     </div>
   );
 }

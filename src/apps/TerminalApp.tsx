@@ -2,6 +2,26 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { usePreferences } from '../state/PreferencesContext';
 import { useWindowManager } from '../state/WindowManagerContext';
 import type { AppId } from '../types/portfolio';
+import {
+  EGG_KEYS,
+  findEggKeyByCode,
+  getSessionEggCode,
+  isBugRoidsUnlocked,
+  loadFoundEggKeys,
+  saveFoundEggKeys,
+} from '../utils/easterEgg';
+
+const EXPLORE_REQUIRED_APPS: AppId[] = [
+  'about',
+  'projects',
+  'experience',
+  'services',
+  'skills',
+  'certificates',
+  'events',
+  'terminal',
+  'contact',
+];
 
 const QA_REPORT_URL = 'https://meden2010.github.io/portafolio/';
 const BASE_COMMANDS = ['help', 'whoami', 'ls', 'cat about', 'open ', 'theme ', 'lang ', 'report', 'contact', 'clear'];
@@ -25,7 +45,7 @@ const VALID_APPS: AppId[] = [
 
 export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
-  const { openApp, openFileWindow } = useWindowManager();
+  const { openApp, openFileWindow, visitedApps } = useWindowManager();
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
@@ -64,6 +84,7 @@ export function TerminalApp() {
     const parts = raw.toLowerCase().split(/\s+/);
     const cmd = parts[0];
     const arg = parts[1];
+    const args = parts.slice(1);
 
     if (cmd === 'clear') {
       setHistory([]);
@@ -71,8 +92,8 @@ export function TerminalApp() {
     }
 
     if (cmd === 'help') {
-      pushLines(
-        raw,
+      const unlocked = isBugRoidsUnlocked();
+      const base =
         locale === 'es'
           ? [
               'Comandos disponibles:',
@@ -97,8 +118,15 @@ export function TerminalApp() {
               '  report              Open live Playwright E2E report',
               '  contact             Show contact links',
               '  clear               Clear terminal output',
-            ]
-      );
+            ];
+      if (unlocked) {
+        base.push(
+          locale === 'es'
+            ? '  play                Ejecutar BUG-ROIDS (Easter Egg desbloqueado)'
+            : '  play                Launch BUG-ROIDS (Easter Egg unlocked)'
+        );
+      }
+      pushLines(raw, base);
       return;
     }
 
@@ -115,9 +143,148 @@ export function TerminalApp() {
     }
 
     if (cmd === 'ls') {
+      if (arg === '-a' || arg === '-la' || arg === '-al') {
+        pushLines(raw, [
+          '.   ..   .keys_hint',
+          'about/   experience/   projects/   services/   skills/',
+          'certificates/   events/   contact.mail   resume.pdf   trash/',
+        ]);
+      } else {
+        pushLines(raw, [
+          'about/   experience/   projects/   services/   skills/',
+          'certificates/   events/   contact.mail   resume.pdf',
+        ]);
+      }
+      return;
+    }
+
+    if (cmd === 'cat' && arg === '.keys_hint') {
+      const exploredCount = EXPLORE_REQUIRED_APPS.filter((id) => visitedApps.includes(id)).length;
+      const allExplored = exploredCount === EXPLORE_REQUIRED_APPS.length;
+      const lines =
+        locale === 'es'
+          ? [
+              '3 fragmentos ocultos desbloquean BUG-ROIDS:',
+              '  1. Algo descartado en la Papelera.',
+              '  2. La letra chica en Sobre mí.',
+              allExplored
+                ? `  3. Explorar 9/9 completado -> frag 3/3: ${getSessionEggCode('explore')}`
+                : `  3. Explora todas las secciones (${exploredCount}/9 visitadas).`,
+              'Luego usa: unlock <clave>',
+            ]
+          : [
+              '3 hidden fragments unlock BUG-ROIDS:',
+              '  1. Something discarded in the Trash.',
+              '  2. The fine print in About Me.',
+              allExplored
+                ? `  3. Explore 9/9 completed -> frag 3/3: ${getSessionEggCode('explore')}`
+                : `  3. Visit all portfolio sections (${exploredCount}/9 visited).`,
+              'Then run: unlock <key>',
+            ];
+      pushLines(raw, lines);
+      return;
+    }
+
+    if (cmd === 'unlock') {
+      const current = new Set(loadFoundEggKeys());
+      if (args.length === 0) {
+        const lines = [
+          locale === 'es'
+            ? `Uso: unlock <clave> — Progreso: ${current.size}/${EGG_KEYS.length}`
+            : `Usage: unlock <key> — Progress: ${current.size}/${EGG_KEYS.length}`,
+        ];
+        if (current.size < EGG_KEYS.length) {
+          lines.push(
+            locale === 'es'
+              ? 'Pista: prueba "ls -a" y "cat .keys_hint".'
+              : 'Hint: try "ls -a" and "cat .keys_hint".'
+          );
+        }
+        pushLines(raw, lines);
+        return;
+      }
+
+      const outputs: string[] = [];
+      let newlyCompleted = false;
+      for (const token of args) {
+        const match = findEggKeyByCode(token);
+        if (!match) {
+          outputs.push(
+            locale === 'es'
+              ? `✗ Clave inválida: ${token.toUpperCase()}`
+              : `✗ Invalid key: ${token.toUpperCase()}`
+          );
+          continue;
+        }
+        if (current.has(match.id)) {
+          outputs.push(
+            locale === 'es'
+              ? `• ${match.code} ya estaba registrada (${match.label.es}).`
+              : `• ${match.code} already registered (${match.label.en}).`
+          );
+        } else {
+          current.add(match.id);
+          outputs.push(
+            locale === 'es'
+              ? `✓ Fragmento aceptado: ${match.code} (${match.label.es}) [${current.size}/${EGG_KEYS.length}]`
+              : `✓ Fragment accepted: ${match.code} (${match.label.en}) [${current.size}/${EGG_KEYS.length}]`
+          );
+          if (current.size === EGG_KEYS.length) {
+            newlyCompleted = true;
+          }
+        }
+      }
+
+      const nextList = Array.from(current);
+      saveFoundEggKeys(nextList);
+
+      if (newlyCompleted) {
+        outputs.push(
+          locale === 'es'
+            ? '★ ¡Todos los fragmentos reunidos! Desbloqueando BUG-ROIDS...'
+            : '★ All fragments collected! Unlocking BUG-ROIDS...'
+        );
+        openApp('bugroids');
+      } else if (nextList.length < EGG_KEYS.length) {
+        const remaining = EGG_KEYS.find((k) => !current.has(k.id));
+        if (remaining) {
+          outputs.push(
+            locale === 'es'
+              ? `Faltan ${EGG_KEYS.length - nextList.length}: ${remaining.hint.es}`
+              : `${EGG_KEYS.length - nextList.length} left: ${remaining.hint.en}`
+          );
+        }
+      } else {
+        outputs.push(
+          locale === 'es'
+            ? 'BUG-ROIDS ya está desbloqueado. Escribe "play" para jugar.'
+            : 'BUG-ROIDS is already unlocked. Type "play" to launch.'
+        );
+      }
+      pushLines(raw, outputs);
+      return;
+    }
+
+    if (cmd === 'play' || cmd === 'asteroids' || cmd === 'bugroids') {
+      if (!isBugRoidsUnlocked()) {
+        const found = loadFoundEggKeys().length;
+        pushLines(
+          raw,
+          locale === 'es'
+            ? [
+                `Acceso denegado [${found}/${EGG_KEYS.length} claves].`,
+                'Usa "unlock <clave>" o explora con "ls -a".',
+              ]
+            : [
+                `Access denied [${found}/${EGG_KEYS.length} keys].`,
+                'Use "unlock <key>" or inspect with "ls -a".',
+              ]
+        );
+        return;
+      }
+      openApp('bugroids');
       pushLines(raw, [
-        'about/   experience/   projects/   services/   skills/',
-        'certificates/   events/   contact.mail   resume.pdf',
+        locale === 'es' ? 'Iniciando BUG-ROIDS...' : 'Launching BUG-ROIDS...',
       ]);
       return;
     }
