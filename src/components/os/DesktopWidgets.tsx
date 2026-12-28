@@ -118,6 +118,12 @@ export function DesktopWidgets({
             <span>{content.ui.topBar.contact}</span>
           </button>
         </div>
+
+        {allExplored && (
+          <div className="mobile-explore-egg" data-testid="egg-clue-explore-mobile">
+            <span>frag 3/3:</span> <code>{exploreCode}</code>
+          </div>
+        )}
       </div>
 
       <aside

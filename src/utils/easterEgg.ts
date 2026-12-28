@@ -32,8 +32,8 @@ const KEY_TEMPLATES: Omit<EggKeyMeta, 'code'>[] = [
     prefix: 'QA',
     label: { es: 'Explorar (9/9)', en: 'Explore (9/9)' },
     hint: {
-      es: 'Completa las 9 secciones en la nota Explorar.',
-      en: 'Complete all 9 sections in the Explore sticky note.',
+      es: 'Completa las 9 secciones del portafolio (Explorar 9/9).',
+      en: 'Complete all 9 portfolio sections (Explore 9/9).',
     },
   },
 ];
@@ -43,42 +43,65 @@ export const EGG_KEYS_STORAGE_KEY = 'sdet_os_egg_keys';
 export const EGG_UNLOCKED_STORAGE_KEY = 'sdet_os_egg_unlocked';
 export const BUGROIDS_HIGHSCORE_KEY = 'sdet_os_bugroids_highscore';
 
+// In-memory fallbacks keep codes & progress stable even if sessionStorage fails or throws
+let memorySessionCodes: Record<EggKeyId, string> | null = null;
+let memoryFoundKeys: EggKeyId[] = [];
+let memoryUnlocked = false;
+
 function randomThreeDigits(): string {
   return String(Math.floor(100 + Math.random() * 900));
 }
 
-function getOrCreateSessionCodes(): Record<EggKeyId, string> {
-  const fallback: Record<EggKeyId, string> = {
+function createFreshSessionCodes(): Record<EggKeyId, string> {
+  return {
     trash: `TEST${randomThreeDigits()}`,
     about: `BUG${randomThreeDigits()}`,
     explore: `QA${randomThreeDigits()}`,
   };
-  if (typeof window === 'undefined') return fallback;
+}
 
+function getOrCreateSessionCodes(): Record<EggKeyId, string> {
+  if (typeof window === 'undefined') {
+    if (!memorySessionCodes) memorySessionCodes = createFreshSessionCodes();
+    return memorySessionCodes;
+  }
+
+  let parsed: Partial<Record<EggKeyId, string>> | null = null;
   try {
     const raw = window.sessionStorage.getItem(EGG_SESSION_CODES_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Record<EggKeyId, string>>;
-      if (
-        typeof parsed.trash === 'string' &&
-        /^TEST\d{3}$/.test(parsed.trash) &&
-        typeof parsed.about === 'string' &&
-        /^BUG\d{3}$/.test(parsed.about) &&
-        typeof parsed.explore === 'string' &&
-        /^QA\d{3}$/.test(parsed.explore)
-      ) {
-        return {
-          trash: parsed.trash,
-          about: parsed.about,
-          explore: parsed.explore,
-        };
-      }
+      parsed = JSON.parse(raw) as Partial<Record<EggKeyId, string>>;
     }
-    window.sessionStorage.setItem(EGG_SESSION_CODES_KEY, JSON.stringify(fallback));
   } catch {
-    // Ignore storage errors
+    parsed = null;
   }
-  return fallback;
+
+  if (
+    parsed &&
+    typeof parsed.trash === 'string' &&
+    /^TEST\d{3}$/.test(parsed.trash) &&
+    typeof parsed.about === 'string' &&
+    /^BUG\d{3}$/.test(parsed.about) &&
+    typeof parsed.explore === 'string' &&
+    /^QA\d{3}$/.test(parsed.explore)
+  ) {
+    memorySessionCodes = {
+      trash: parsed.trash,
+      about: parsed.about,
+      explore: parsed.explore,
+    };
+    return memorySessionCodes;
+  }
+
+  if (!memorySessionCodes) {
+    memorySessionCodes = createFreshSessionCodes();
+  }
+  try {
+    window.sessionStorage.setItem(EGG_SESSION_CODES_KEY, JSON.stringify(memorySessionCodes));
+  } catch {
+    // Keep stable in-memory codes when storage writes fail
+  }
+  return memorySessionCodes;
 }
 
 export function getSessionEggKeys(): EggKeyMeta[] {
@@ -93,7 +116,6 @@ export function getSessionEggCode(id: EggKeyId): string {
   return getOrCreateSessionCodes()[id];
 }
 
-// Keep EGG_KEYS getter-compatible for TerminalApp & helpers
 export const EGG_KEYS: EggKeyMeta[] = getSessionEggKeys();
 
 export function normalizeEggKey(input: string): string {
@@ -106,38 +128,50 @@ export function findEggKeyByCode(input: string): EggKeyMeta | undefined {
 }
 
 export function loadFoundEggKeys(): EggKeyId[] {
-  if (typeof window === 'undefined') return [];
+  if (typeof window === 'undefined') return [...memoryFoundKeys];
   try {
     const raw = window.sessionStorage.getItem(EGG_KEYS_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return [...memoryFoundKeys];
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return [...memoryFoundKeys];
     const validIds = new Set<string>(KEY_TEMPLATES.map((k) => k.id));
-    return parsed.filter((id): id is EggKeyId => typeof id === 'string' && validIds.has(id));
+    const stored = parsed.filter((id): id is EggKeyId => typeof id === 'string' && validIds.has(id));
+    const merged = Array.from(new Set([...memoryFoundKeys, ...stored]));
+    memoryFoundKeys = merged;
+    return merged;
   } catch {
-    return [];
+    return [...memoryFoundKeys];
   }
 }
 
 export function saveFoundEggKeys(ids: EggKeyId[]): void {
+  const unique = Array.from(new Set(ids));
+  memoryFoundKeys = unique;
+  if (unique.length >= KEY_TEMPLATES.length) {
+    memoryUnlocked = true;
+  }
   if (typeof window === 'undefined') return;
   try {
-    window.sessionStorage.setItem(EGG_KEYS_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
-    if (ids.length >= KEY_TEMPLATES.length) {
+    window.sessionStorage.setItem(EGG_KEYS_STORAGE_KEY, JSON.stringify(unique));
+    if (unique.length >= KEY_TEMPLATES.length) {
       window.sessionStorage.setItem(EGG_UNLOCKED_STORAGE_KEY, '1');
     }
   } catch {
-    // Ignore storage errors
+    // In-memory state already preserved above
   }
 }
 
 export function isBugRoidsUnlocked(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (memoryUnlocked) return true;
+  if (typeof window === 'undefined') return memoryFoundKeys.length >= KEY_TEMPLATES.length;
   try {
-    if (window.sessionStorage.getItem(EGG_UNLOCKED_STORAGE_KEY) === '1') return true;
+    if (window.sessionStorage.getItem(EGG_UNLOCKED_STORAGE_KEY) === '1') {
+      memoryUnlocked = true;
+      return true;
+    }
     return loadFoundEggKeys().length >= KEY_TEMPLATES.length;
   } catch {
-    return false;
+    return memoryFoundKeys.length >= KEY_TEMPLATES.length;
   }
 }
 
@@ -151,11 +185,14 @@ export function loadBugRoidsHighScore(): number {
   }
 }
 
-export function saveBugRoidsHighScore(score: number): void {
-  if (typeof window === 'undefined') return;
+export function saveBugRoidsHighScore(score: number): number {
+  const candidate = Math.max(0, Math.floor(score));
+  const best = Math.max(loadBugRoidsHighScore(), candidate);
+  if (typeof window === 'undefined') return best;
   try {
-    window.localStorage.setItem(BUGROIDS_HIGHSCORE_KEY, String(Math.max(0, Math.floor(score))));
+    window.localStorage.setItem(BUGROIDS_HIGHSCORE_KEY, String(best));
   } catch {
     // Ignore storage errors
   }
+  return best;
 }

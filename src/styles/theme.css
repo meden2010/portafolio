@@ -1985,10 +1985,30 @@ dialog::backdrop {
   color: #00e5ff;
 }
 
+.mobile-explore-egg {
+  display: none;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--accent-border);
+  background: var(--window-bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-primary);
+  gap: 6px;
+  align-items: center;
+  user-select: all;
+}
+
+.mobile-explore-egg code {
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .bugroids-stage {
   position: relative;
   flex: 1;
-  min-height: 220px;
+  min-height: 0;
   overflow: hidden;
   background: #050507;
 }
@@ -2127,5 +2147,11 @@ dialog::backdrop {
 @media (max-width: 900px), (pointer: coarse) {
   .bugroids-touch-bar {
     display: flex;
+  }
+}
+
+@media (max-width: 900px) {
+  .mobile-explore-egg {
+    display: inline-flex;
   }
 }

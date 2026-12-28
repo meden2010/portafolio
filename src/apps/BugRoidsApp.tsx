@@ -376,9 +376,9 @@ export function BugRoidsApp() {
       scoreRef.current += pts;
       setScore(scoreRef.current);
       if (scoreRef.current > highScoreRef.current) {
-        highScoreRef.current = scoreRef.current;
-        setHighScore(scoreRef.current);
-        saveBugRoidsHighScore(scoreRef.current);
+        const persistedBest = saveBugRoidsHighScore(scoreRef.current);
+        highScoreRef.current = persistedBest;
+        setHighScore(persistedBest);
       }
       addPopup(`+${pts}`, x, y, color);
     },
@@ -464,12 +464,31 @@ export function BugRoidsApp() {
     return () => observer.disconnect();
   }, [spawnWave]);
 
+  // Close AudioContext on unmount to avoid leaking audio hardware contexts
   useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        void audioRef.current.close().catch(() => {});
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const clearInputs = () => {
+      inputRef.current = { left: false, right: false, thrust: false, fire: false };
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.isContentEditable)
       ) {
         return;
       }
@@ -486,16 +505,16 @@ export function BugRoidsApp() {
       } else if (e.code === 'Space') {
         inputRef.current.fire = true;
         e.preventDefault();
-        if (phaseRef.current === 'title' || phaseRef.current === 'gameover') {
+        if (!e.repeat && (phaseRef.current === 'title' || phaseRef.current === 'gameover')) {
           startGame();
         }
       } else if (e.code === 'Enter') {
-        if (phaseRef.current === 'title' || phaseRef.current === 'gameover') {
+        if (!e.repeat && (phaseRef.current === 'title' || phaseRef.current === 'gameover')) {
           e.preventDefault();
           startGame();
         }
       } else if (e.code === 'KeyP') {
-        if (phaseRef.current === 'playing' || phaseRef.current === 'paused') {
+        if (!e.repeat && (phaseRef.current === 'playing' || phaseRef.current === 'paused')) {
           e.preventDefault();
           togglePause();
         }
@@ -509,11 +528,19 @@ export function BugRoidsApp() {
       else if (e.code === 'Space') inputRef.current.fire = false;
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) clearInputs();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearInputs);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', clearInputs);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [startGame, togglePause]);
 

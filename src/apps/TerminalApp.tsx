@@ -5,10 +5,23 @@ import type { AppId } from '../types/portfolio';
 import {
   EGG_KEYS,
   findEggKeyByCode,
+  getSessionEggCode,
   isBugRoidsUnlocked,
   loadFoundEggKeys,
   saveFoundEggKeys,
 } from '../utils/easterEgg';
+
+const EXPLORE_REQUIRED_APPS: AppId[] = [
+  'about',
+  'projects',
+  'experience',
+  'services',
+  'skills',
+  'certificates',
+  'events',
+  'terminal',
+  'contact',
+];
 
 const QA_REPORT_URL = 'https://meden2010.github.io/portafolio/';
 const BASE_COMMANDS = ['help', 'whoami', 'ls', 'cat about', 'open ', 'theme ', 'lang ', 'report', 'contact', 'clear'];
@@ -32,7 +45,7 @@ const VALID_APPS: AppId[] = [
 
 export function TerminalApp() {
   const { content, locale, setLocale, setTheme } = usePreferences();
-  const { openApp, openFileWindow } = useWindowManager();
+  const { openApp, openFileWindow, visitedApps } = useWindowManager();
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
@@ -146,24 +159,29 @@ export function TerminalApp() {
     }
 
     if (cmd === 'cat' && arg === '.keys_hint') {
-      pushLines(
-        raw,
+      const exploredCount = EXPLORE_REQUIRED_APPS.filter((id) => visitedApps.includes(id)).length;
+      const allExplored = exploredCount === EXPLORE_REQUIRED_APPS.length;
+      const lines =
         locale === 'es'
           ? [
               '3 fragmentos ocultos desbloquean BUG-ROIDS:',
               '  1. Algo descartado en la Papelera.',
               '  2. La letra chica en Sobre mí.',
-              '  3. Completa las 9/9 secciones en la nota Explorar.',
+              allExplored
+                ? `  3. Explorar 9/9 completado -> frag 3/3: ${getSessionEggCode('explore')}`
+                : `  3. Explora todas las secciones (${exploredCount}/9 visitadas).`,
               'Luego usa: unlock <clave>',
             ]
           : [
               '3 hidden fragments unlock BUG-ROIDS:',
               '  1. Something discarded in the Trash.',
               '  2. The fine print in About Me.',
-              '  3. Complete all 9/9 sections in the Explore sticky note.',
+              allExplored
+                ? `  3. Explore 9/9 completed -> frag 3/3: ${getSessionEggCode('explore')}`
+                : `  3. Visit all portfolio sections (${exploredCount}/9 visited).`,
               'Then run: unlock <key>',
-            ]
-      );
+            ];
+      pushLines(raw, lines);
       return;
     }
 

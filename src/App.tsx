@@ -75,6 +75,41 @@ function shouldSkipIntroByDefault(): boolean {
   return false;
 }
 
+class GameErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Keep desktop usable if lazy game chunk fails to load
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="bugroids-shell" style={{ alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, textAlign: 'center' }}>
+          <p style={{ margin: 0, fontSize: 12, color: '#f8d820' }}>
+            BUG-ROIDS // FAILED TO LOAD MODULE
+          </p>
+          <button
+            type="button"
+            className="bugroids-arcade-btn"
+            onClick={() => this.setState({ hasError: false })}
+          >
+            RETRY
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function DesktopShell() {
   const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
   const { openApp, fileWindows } = useWindowManager();
@@ -259,9 +294,11 @@ function DesktopShell() {
       id: 'bugroids',
       noPadding: true,
       render: () => (
-        <Suspense fallback={null}>
-          <LazyBugRoidsApp />
-        </Suspense>
+        <GameErrorBoundary>
+          <Suspense fallback={null}>
+            <LazyBugRoidsApp />
+          </Suspense>
+        </GameErrorBoundary>
       ),
     },
   ];
