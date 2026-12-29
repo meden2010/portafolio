@@ -451,10 +451,12 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     if (totalClosed > 0 && !isMobileViewport()) {
       const snapshotWindows = {} as Record<AppId, WindowState>;
       for (const id of APP_IDS) {
+        const win = windows[id];
         snapshotWindows[id] = {
-          ...windows[id],
-          position: { ...windows[id].position },
-          size: { ...windows[id].size },
+          ...win,
+          ...(win.isMinimizing ? { isMinimizing: false, isMinimized: true } : {}),
+          position: { ...win.position },
+          size: { ...win.size },
         };
       }
       const snapshotFiles = fileWindows.map((f) => ({
