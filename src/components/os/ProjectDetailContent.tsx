@@ -17,7 +17,7 @@ export function ProjectDetailView({
         {project.logo && (
           <img
             src={project.logo}
-            alt={`${project.name} logo`}
+            alt={locale === 'es' ? `Logotipo de ${project.name}` : `${project.name} logo`}
             loading="lazy"
             decoding="async"
             style={{
@@ -49,7 +49,7 @@ export function ProjectDetailView({
         >
           <ExpandableImage
             src={project.animation}
-            alt={`${project.name} animation`}
+            alt={locale === 'es' ? `Animación de ${project.name}` : `${project.name} animation`}
             darkSurface
             buttonStyle={{ display: 'flex', justifyContent: 'center' }}
             style={{ maxWidth: '100%', height: 112, display: 'block', margin: '0 auto' }}
@@ -156,7 +156,7 @@ export function ProjectDetailView({
           </div>
           <ExpandableImage
             src={project.diagram}
-            alt={`${project.name} diagram`}
+            alt={locale === 'es' ? `Diagrama de ${project.name}` : `${project.name} diagram`}
             caption={locale === 'es' ? `${project.name} — Diagrama de flujo` : `${project.name} — Workflow diagram`}
             style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
           />
@@ -165,7 +165,7 @@ export function ProjectDetailView({
         <div className="surface-panel">
           <code
             style={{
-              fontFamily: "'JetBrains Mono', monospace",
+              fontFamily: 'var(--font-mono)',
               fontSize: 12,
               color: 'var(--accent)',
             }}
@@ -322,7 +322,7 @@ export function CaseStudyDetailView({
           </div>
           <ExpandableImage
             src={caseStudy.diagram}
-            alt={`${caseStudy.title} diagram`}
+            alt={locale === 'es' ? `Diagrama de ${caseStudy.title}` : `${caseStudy.title} diagram`}
             caption={
               locale === 'es'
                 ? `${caseStudy.title} — Diagrama de arquitectura`

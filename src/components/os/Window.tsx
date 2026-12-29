@@ -14,7 +14,7 @@ interface WindowProps {
 
 export function Window({ id, title, noPadding = false, children }: WindowProps) {
   const { locale } = usePreferences();
-  const { windows, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp, resizeApp } =
+  const { windows, activeApp, closeApp, minimizeApp, toggleMaximizeApp, focusApp, moveApp, resizeApp } =
     useWindowManager();
   const win = windows[id];
   const isMobile = useIsMobileViewport();
@@ -123,9 +123,12 @@ export function Window({ id, title, noPadding = false, children }: WindowProps) 
       ref={dialogRef}
       tabIndex={-1}
       role="dialog"
+      aria-modal={isMobile ? 'true' : undefined}
       aria-label={title}
       data-testid={`window-${id}`}
-      className={`os-window ${win.isMinimizing ? 'is-minimizing' : ''}`}
+      className={`os-window ${activeApp === id ? 'is-active' : ''} ${
+        win.isMinimizing ? 'is-minimizing' : ''
+      }`}
       style={{
         left: win.position.x,
         top: win.position.y,

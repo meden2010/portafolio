@@ -16,7 +16,7 @@ export function TrashApp() {
               alignItems: 'center',
               gap: 8,
               marginBottom: 4,
-              fontFamily: "'JetBrains Mono', monospace",
+              fontFamily: 'var(--font-mono)',
               fontSize: 12.5,
               fontWeight: 600,
             }}

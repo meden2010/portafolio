@@ -23,6 +23,7 @@ import { Dock } from './components/os/Dock';
 import { FloatingFileWindowView } from './components/os/FloatingFileWindow';
 import { FinderFolderView, type FinderFolderId } from './components/os/FinderFolderShell';
 import { ImageLightboxProvider } from './components/os/ImageLightbox';
+import { QuickLauncher } from './components/os/QuickLauncher';
 import { TopBar } from './components/os/TopBar';
 import { Window } from './components/os/Window';
 import { PreferencesProvider, usePreferences } from './state/PreferencesContext';
@@ -76,7 +77,7 @@ function shouldSkipIntroByDefault(): boolean {
 }
 
 class GameErrorBoundary extends Component<
-  { children: ReactNode },
+  { locale: 'es' | 'en'; children: ReactNode },
   { hasError: boolean }
 > {
   state = { hasError: false };
@@ -91,17 +92,18 @@ class GameErrorBoundary extends Component<
 
   render() {
     if (this.state.hasError) {
+      const isEs = this.props.locale === 'es';
       return (
         <div className="bugroids-shell" style={{ alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, textAlign: 'center' }}>
           <p style={{ margin: 0, fontSize: 12, color: '#f8d820' }}>
-            BUG-ROIDS // FAILED TO LOAD MODULE
+            {isEs ? 'BUG-ROIDS // NO SE PUDO CARGAR EL MÓDULO' : 'BUG-ROIDS // FAILED TO LOAD MODULE'}
           </p>
           <button
             type="button"
             className="bugroids-arcade-btn"
             onClick={() => this.setState({ hasError: false })}
           >
-            RETRY
+            {isEs ? 'REINTENTAR' : 'RETRY'}
           </button>
         </div>
       );
@@ -117,6 +119,18 @@ function DesktopShell() {
   const mobileSheetOpen = isMobile && openCount > 0;
 
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [quickLauncherOpen, setQuickLauncherOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickLauncherOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
     h: typeof window !== 'undefined' ? window.innerHeight : 720,
@@ -195,7 +209,8 @@ function DesktopShell() {
     const { w, h } = viewport;
     const colRight = Math.max(w - 122, 480);
     const colRightInner = Math.max(w - 234, 360);
-    const bottomRow = Math.max(h - 190, 420);
+    const rowStep = h < 660 ? 86 : 102;
+    const bottomRow = Math.max(h - 172, 60 + rowStep * 4);
 
     return [
       {
@@ -230,42 +245,42 @@ function DesktopShell() {
         id: 'services',
         label: content.ui.apps.services.desktopLabel,
         variant: 'folder' as IconVariant,
-        pos: { x: colRightInner, y: 162 },
+        pos: { x: colRightInner, y: 60 + rowStep },
         action: () => openApp('services'),
       },
       {
         id: 'skills',
         label: content.ui.apps.skills.desktopLabel,
         variant: 'skills' as IconVariant,
-        pos: { x: colRight, y: 162 },
+        pos: { x: colRight, y: 60 + rowStep },
         action: () => openApp('skills'),
       },
       {
         id: 'certificates',
         label: content.ui.apps.certificates.desktopLabel,
         variant: 'certificates' as IconVariant,
-        pos: { x: colRightInner, y: 264 },
+        pos: { x: colRightInner, y: 60 + rowStep * 2 },
         action: () => openApp('certificates'),
       },
       {
         id: 'events',
         label: content.ui.apps.events.desktopLabel,
         variant: 'events' as IconVariant,
-        pos: { x: colRight, y: 264 },
+        pos: { x: colRight, y: 60 + rowStep * 2 },
         action: () => openApp('events'),
       },
       {
         id: 'terminal',
         label: content.ui.apps.terminal.desktopLabel,
         variant: 'terminal' as IconVariant,
-        pos: { x: colRightInner, y: 366 },
+        pos: { x: colRightInner, y: 60 + rowStep * 3 },
         action: () => openApp('terminal'),
       },
       {
         id: 'contact',
         label: content.ui.apps.contact.desktopLabel,
         variant: 'contact' as IconVariant,
-        pos: { x: colRight, y: 366 },
+        pos: { x: colRight, y: 60 + rowStep * 3 },
         action: () => openApp('contact'),
       },
       {
@@ -297,7 +312,7 @@ function DesktopShell() {
       id: 'bugroids',
       noPadding: true,
       render: () => (
-        <GameErrorBoundary>
+        <GameErrorBoundary locale={locale}>
           <Suspense fallback={null}>
             <LazyBugRoidsApp />
           </Suspense>
@@ -326,6 +341,7 @@ function DesktopShell() {
           visible={chromeVisible}
           onReplayIntro={handleReplayIntro}
           onOpenCvModal={() => setCvModalOpen(true)}
+          onOpenQuickLauncher={() => setQuickLauncherOpen(true)}
         />
 
         <div
@@ -342,7 +358,9 @@ function DesktopShell() {
 
           {/* Free-draggable Desktop Icons on PC/Tablet, clean app grid on mobile */}
           <div className="desktop-icons-free-layer">
-            {desktopIcons.map((item, idx) => (
+            {desktopIcons
+              .filter((item) => !isMobile || (item.id !== 'resume' && item.id !== 'contact'))
+              .map((item, idx) => (
               <DesktopIcon
                 key={item.id}
                 label={item.label}
@@ -384,6 +402,12 @@ function DesktopShell() {
         <Dock visible={chromeVisible} onOpenCvModal={() => setCvModalOpen(true)} />
 
         <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
+
+        <QuickLauncher
+          open={quickLauncherOpen}
+          onClose={() => setQuickLauncherOpen(false)}
+          onOpenCvModal={() => setCvModalOpen(true)}
+        />
       </div>
 
       {showIntro && (

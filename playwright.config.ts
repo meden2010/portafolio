@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const chromeChannel = process.env.CI ? undefined : 'chrome';
+// Use Playwright's bundled chromium_headless_shell so macOS never opens Google Chrome.app in the Dock
+const chromeChannel = process.env.PW_USE_SYSTEM_CHROME === '1' ? 'chrome' : undefined;
 
 export default defineConfig({
   testDir: './tests',

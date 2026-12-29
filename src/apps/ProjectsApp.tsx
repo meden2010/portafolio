@@ -8,9 +8,9 @@ export function ProjectsApp() {
   const { selectedProjectId, setSelectedProjectId } = useWindowManager();
   const { projects, caseStudies, ui } = content;
 
-  const activeProject = projects.find((p) => p.id === selectedProjectId);
-  const activeCaseStudy =
-    caseStudies.find((c) => c.id === selectedProjectId) ?? (!activeProject ? caseStudies[0] : undefined);
+  const activeCaseStudy = caseStudies.find((c) => c.id === selectedProjectId);
+  const activeProject =
+    projects.find((p) => p.id === selectedProjectId) ?? (!activeCaseStudy ? projects[0] : undefined);
   const activeId = activeProject?.id ?? activeCaseStudy?.id;
 
   return (

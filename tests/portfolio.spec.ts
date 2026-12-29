@@ -44,7 +44,7 @@ test.describe('Saúl Sosa Desktop OS Core Flows', () => {
     const projectsWin = page.getByTestId('window-projects');
     await expect(projectsWin).toBeVisible();
     await expect(projectsWin).toContainText('Guardian');
-    await projectsWin.getByRole('button', { name: /Guardian/i }).click();
+    await projectsWin.getByTestId('finder-item-guardian').click();
     await expect(projectsWin).toContainText('Tree-sitter');
   });
 

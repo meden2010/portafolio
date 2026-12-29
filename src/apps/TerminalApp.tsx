@@ -87,9 +87,8 @@ export function TerminalApp() {
     });
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const raw = input.trim();
+  const runCommand = (rawInput: string) => {
+    const raw = rawInput.trim();
     if (!raw) return;
     setCmdHistory((prev) => [...prev, raw]);
     setHistoryIndex(-1);
@@ -303,8 +302,16 @@ export function TerminalApp() {
       return;
     }
 
-    if (cmd === 'cat' && (arg === 'about' || arg === 'about.md')) {
-      pushLines(raw, content.profile.aboutParagraphs);
+    if (cmd === 'cat') {
+      if (arg === 'about' || arg === 'about.md') {
+        pushLines(raw, content.profile.aboutParagraphs);
+        return;
+      }
+      pushLines(raw, [
+        locale === 'es'
+          ? 'Uso: cat about (o cat .keys_hint)'
+          : 'Usage: cat about (or cat .keys_hint)',
+      ]);
       return;
     }
 
@@ -321,9 +328,15 @@ export function TerminalApp() {
       if (arg === 'cv' || arg === 'resume') {
         const url =
           locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
         pushLines(raw, [
-          locale === 'es' ? `Abriendo ${url}...` : `Opening ${url}...`,
+          win
+            ? locale === 'es'
+              ? `Abriendo ${url}...`
+              : `Opening ${url}...`
+            : locale === 'es'
+              ? `Ventana emergente bloqueada por el navegador. Abre manualmente: ${url}`
+              : `Popup blocked by browser. Open manually: ${url}`,
         ]);
         return;
       }
@@ -342,32 +355,46 @@ export function TerminalApp() {
       return;
     }
 
-    if (cmd === 'theme' && (arg === 'dark' || arg === 'light')) {
-      setTheme(arg);
+    if (cmd === 'theme') {
+      if (arg === 'dark' || arg === 'light') {
+        setTheme(arg);
+        pushLines(raw, [
+          locale === 'es'
+            ? `Tema cambiado a ${arg === 'dark' ? 'oscuro' : 'claro'}.`
+            : `Theme switched to ${arg}.`,
+        ]);
+        return;
+      }
       pushLines(raw, [
-        locale === 'es'
-          ? `Tema cambiado a ${arg === 'dark' ? 'oscuro' : 'claro'}.`
-          : `Theme switched to ${arg}.`,
+        locale === 'es' ? 'Uso: theme <dark|light>' : 'Usage: theme <dark|light>',
       ]);
       return;
     }
 
-    if (cmd === 'lang' && (arg === 'es' || arg === 'en')) {
-      setLocale(arg);
+    if (cmd === 'lang') {
+      if (arg === 'es' || arg === 'en') {
+        setLocale(arg);
+        pushLines(raw, [
+          arg === 'es' ? 'Idioma cambiado a ES.' : 'Language switched to EN.',
+        ]);
+        return;
+      }
       pushLines(raw, [
-        arg === 'es'
-          ? 'Idioma cambiado a ES.'
-          : 'Language switched to EN.',
+        locale === 'es' ? 'Uso: lang <es|en>' : 'Usage: lang <es|en>',
       ]);
       return;
     }
 
     if (cmd === 'report' || cmd === 'qa') {
-      window.open(QA_REPORT_URL, '_blank', 'noopener,noreferrer');
+      const win = window.open(QA_REPORT_URL, '_blank', 'noopener,noreferrer');
       pushLines(raw, [
-        locale === 'es'
-          ? `Abriendo reporte Playwright E2E: ${QA_REPORT_URL}`
-          : `Opening Playwright E2E report: ${QA_REPORT_URL}`,
+        win
+          ? locale === 'es'
+            ? `Abriendo reporte Playwright E2E: ${QA_REPORT_URL}`
+            : `Opening Playwright E2E report: ${QA_REPORT_URL}`
+          : locale === 'es'
+            ? `Ventana emergente bloqueada por el navegador. Abre manualmente: ${QA_REPORT_URL}`
+            : `Popup blocked by browser. Open manually: ${QA_REPORT_URL}`,
       ]);
       return;
     }
@@ -387,6 +414,11 @@ export function TerminalApp() {
         ? `Comando no encontrado: ${cmd}. Escribe "help" para ver los comandos disponibles.`
         : `Command not found: ${cmd}. Type "help" for available commands.`,
     ]);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    runCommand(input);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -436,17 +468,19 @@ export function TerminalApp() {
         el?.focus();
       }}
     >
-      {history.map((line, idx) =>
-        line.type === 'input' ? (
-          <div key={idx}>
-            <span className="terminal-prompt">saul@sdet-os:~$</span> {line.text}
-          </div>
-        ) : (
-          <div key={idx} style={{ color: 'var(--terminal-muted)', whiteSpace: 'pre-wrap' }}>
-            {line.text}
-          </div>
-        )
-      )}
+      <div role="log" aria-live="polite" aria-relevant="additions">
+        {history.map((line, idx) =>
+          line.type === 'input' ? (
+            <div key={idx}>
+              <span className="terminal-prompt">saul@sdet-os:~$</span> {line.text}
+            </div>
+          ) : (
+            <div key={idx} style={{ color: 'var(--terminal-muted)', whiteSpace: 'pre-wrap' }}>
+              {line.text}
+            </div>
+          )
+        )}
+      </div>
 
       <form onSubmit={handleSubmit} className="terminal-input-row">
         <span className="terminal-prompt">saul@sdet-os:~$</span>
@@ -461,6 +495,30 @@ export function TerminalApp() {
           autoFocus={!isMobileViewport()}
         />
       </form>
+
+      <div
+        className="terminal-quick-bar"
+        aria-label={locale === 'es' ? 'Comandos rápidos' : 'Quick commands'}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {['whoami', 'open projects', 'report', 'contact', 'help'].map((quickCmd) => (
+          <button
+            key={quickCmd}
+            type="button"
+            className="terminal-quick-chip"
+            onClick={() => {
+              runCommand(quickCmd);
+              const el = containerRef.current?.querySelector('input');
+              el?.focus();
+            }}
+          >
+            {quickCmd}
+          </button>
+        ))}
+        <span className="kbd-hint" aria-hidden="true">
+          Tab
+        </span>
+      </div>
     </div>
   );
 }

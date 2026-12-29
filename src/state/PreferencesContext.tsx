@@ -31,15 +31,23 @@ const LOCALE_KEY = 'saul-os-locale';
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeRaw] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return 'dark';
-    const saved = window.localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    try {
+      const saved = window.localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Ignore storage restrictions
+    }
     return 'dark';
   });
 
   const [locale, setLocaleRaw] = useState<Locale>(() => {
     if (typeof window === 'undefined') return 'es';
-    const saved = window.localStorage.getItem(LOCALE_KEY);
-    if (saved === 'es' || saved === 'en') return saved;
+    try {
+      const saved = window.localStorage.getItem(LOCALE_KEY);
+      if (saved === 'es' || saved === 'en') return saved;
+    } catch {
+      // Ignore storage restrictions
+    }
     return 'es';
   });
 
@@ -64,13 +72,32 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    window.localStorage.setItem(THEME_KEY, theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0e1014' : '#b7beb1');
+    }
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', locale);
-    window.localStorage.setItem(LOCALE_KEY, locale);
+    try {
+      window.localStorage.setItem(LOCALE_KEY, locale);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, [locale]);
+
+  useEffect(() => {
+    return () => {
+      if (themeTimer.current) window.clearTimeout(themeTimer.current);
+      if (localeTimer.current) window.clearTimeout(localeTimer.current);
+    };
+  }, []);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({

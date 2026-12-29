@@ -125,7 +125,7 @@ export function DesktopWidgets({
               data-testid="hero-cv-primary"
             >
               <Download size={14} aria-hidden="true" />
-              <span>{locale === 'es' ? 'Descargar CV' : 'Download Resume'}</span>
+              <span>{locale === 'es' ? 'CV Moderno' : 'Modern CV'}</span>
             </a>
             <button
               type="button"
@@ -247,6 +247,24 @@ export function DesktopWidgets({
                 </small>
               </div>
             )}
+            <div
+              style={{
+                marginTop: 10,
+                paddingTop: 8,
+                borderTop: '1px solid var(--border-subtle)',
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
+                fontSize: 10.5,
+                color: 'var(--sticky-muted)',
+              }}
+            >
+              <span className="kbd-hint">⌘K</span>
+              <span>{locale === 'es' ? 'buscar' : 'quick open'}</span>
+              <span className="kbd-hint">Esc</span>
+              <span>{locale === 'es' ? 'cerrar' : 'close'}</span>
+            </div>
           </div>
         </div>
       </aside>
