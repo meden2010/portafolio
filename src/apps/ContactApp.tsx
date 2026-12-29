@@ -73,14 +73,13 @@ export function ContactApp() {
           </div>
           <button
             type="button"
-            className="action-btn"
-            style={{ padding: '4px 8px' }}
+            className="action-btn touch-icon-btn"
             aria-label={
               locale === 'es' ? 'Quitar servicio seleccionado' : 'Clear selected service'
             }
             onClick={() => setSelectedServiceTitle(null)}
           >
-            <X size={13} />
+            <X size={13} aria-hidden="true" />
           </button>
         </div>
       )}

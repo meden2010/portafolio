@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Award,
   Briefcase,
@@ -45,13 +44,8 @@ const SIDEBAR_FOLDERS: { id: FinderFolderId; icon: typeof User }[] = [
 
 export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolderId }) {
   const { content, locale } = usePreferences();
-  const { openApp, markVisited, openFileWindow } = useWindowManager();
-  const [activeFolder, setActiveFolder] = useState<FinderFolderId>(initialFolder);
-
-  const switchFolder = (folder: FinderFolderId) => {
-    setActiveFolder(folder);
-    markVisited(folder);
-  };
+  const { openApp, openFileWindow } = useWindowManager();
+  const activeFolder = initialFolder;
 
   const getFilesForFolder = (folder: FinderFolderId): FinderFileItem[] => {
     if (folder === 'about') {
@@ -191,7 +185,10 @@ export function FinderFolderView({ initialFolder }: { initialFolder: FinderFolde
               className={`finder-nav-btn ${activeFolder === id ? 'is-active' : ''}`}
               aria-current={activeFolder === id ? 'true' : undefined}
               data-testid={`finder-nav-${id}`}
-              onClick={() => switchFolder(id)}
+              onClick={() => {
+                if (id === activeFolder) return;
+                openApp(id as AppId, { locale });
+              }}
             >
               <Icon size={14} />
               <span>{content.ui.apps[id as AppId].desktopLabel}</span>

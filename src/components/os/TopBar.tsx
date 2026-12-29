@@ -6,6 +6,7 @@ import {
   Mail,
   Moon,
   RotateCcw,
+  Search,
   Sun,
   X,
 } from 'lucide-react';
@@ -16,9 +17,10 @@ interface TopBarProps {
   visible: boolean;
   onReplayIntro: () => void;
   onOpenCvModal: () => void;
+  onOpenQuickLauncher: () => void;
 }
 
-export function TopBar({ visible, onReplayIntro, onOpenCvModal }: TopBarProps) {
+export function TopBar({ visible, onReplayIntro, onOpenCvModal, onOpenQuickLauncher }: TopBarProps) {
   const { theme, toggleTheme, locale, toggleLocale, content } = usePreferences();
   const { openApp, openCount, closeAllWindows } = useWindowManager();
   const [clock, setClock] = useState<string>('');
@@ -122,6 +124,17 @@ export function TopBar({ visible, onReplayIntro, onOpenCvModal }: TopBarProps) {
       </div>
 
       <div className="topbar-right">
+        <button
+          type="button"
+          className="topbar-btn topbar-hide-mobile"
+          onClick={onOpenQuickLauncher}
+          data-testid="topbar-quick-launcher"
+          title={locale === 'es' ? 'Buscar y atajos (⌘K / Ctrl+K)' : 'Search & shortcuts (⌘K / Ctrl+K)'}
+        >
+          <Search size={13} aria-hidden="true" />
+          <span>{locale === 'es' ? 'Buscar' : 'Search'}</span>
+          <span className="kbd-hint" aria-hidden="true">⌘K</span>
+        </button>
         <button
           type="button"
           className="topbar-btn topbar-pill"

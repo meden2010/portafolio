@@ -75,10 +75,29 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, isMobile]);
 
+  const prevMinimizedCountRef = useRef(0);
+  const minimizedCount = Object.values(windows).filter((w) => w.isOpen && w.isMinimized).length;
+
+  useEffect(() => {
+    if (!isMobile && visible && minimizedCount > prevMinimizedCountRef.current) {
+      clearHideTimer();
+      setDockRevealed(true);
+      scheduleHide(2200);
+    }
+    prevMinimizedCountRef.current = minimizedCount;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minimizedCount, isMobile, visible]);
+
   const handleDockReveal = () => {
     isHoveredRef.current = true;
     clearHideTimer();
     setDockRevealed(true);
+  };
+
+  const handleDockHandleClick = () => {
+    clearHideTimer();
+    setDockRevealed(true);
+    scheduleHide(DOCK_AUTO_HIDE_MS);
   };
 
   const handleDockLeave = () => {
@@ -164,11 +183,16 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
       {visible && (
         <div
           className="dock-hotzone"
-          aria-hidden="true"
           data-testid="dock-hotzone"
           onMouseEnter={handleDockReveal}
         >
-          <span className={`dock-handle ${isDockShown ? 'is-hidden' : ''}`} />
+          <button
+            type="button"
+            className={`dock-handle ${isDockShown ? 'is-hidden' : ''}`}
+            tabIndex={isDockShown ? -1 : 0}
+            aria-label={locale === 'es' ? 'Mostrar barra de aplicaciones' : 'Reveal application dock'}
+            onClick={handleDockHandleClick}
+          />
         </div>
       )}
       <nav
@@ -193,7 +217,8 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
       >
         <div className="os-dock">
           {MAIN_DOCK_APPS.map(({ id, icon: Icon }) => {
-            const isOpen = windows[id].isOpen;
+            const win = windows[id];
+            const isOpen = win.isOpen;
             const label = content.ui.apps[id].desktopLabel;
             return (
               <button
@@ -206,7 +231,12 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
                 onClick={() => handleDockClick(id)}
               >
                 <Icon size={19} aria-hidden="true" />
-                {isOpen && <span className="dock-item-dot" aria-hidden="true" />}
+                {isOpen && (
+                  <span
+                    className={`dock-item-dot ${win.isMinimized ? 'is-minimized' : ''}`}
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
@@ -222,7 +252,12 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
             onClick={() => handleDockClick('trash')}
           >
             <Trash2 size={18} aria-hidden="true" />
-            {windows.trash.isOpen && <span className="dock-item-dot" aria-hidden="true" />}
+            {windows.trash.isOpen && (
+              <span
+                className={`dock-item-dot ${windows.trash.isMinimized ? 'is-minimized' : ''}`}
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
       </nav>

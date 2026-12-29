@@ -136,7 +136,7 @@ export function CvModal({ open, onClose }: CvModalProps) {
           data-testid="cv-modal-close"
           onClick={() => dialogRef.current?.close()}
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
 
@@ -162,8 +162,12 @@ export function CvModal({ open, onClose }: CvModalProps) {
             <strong className="cv-option-title">{item.title}</strong>
             <span className="cv-option-sub">{item.subtitle}</span>
             <span className="cv-option-cta">
-              <Download size={14} />
-              <span>{locale === 'es' ? 'Abrir PDF' : 'Open PDF'}</span>
+              <Download size={14} aria-hidden="true" />
+              <span>
+                {locale === 'es'
+                  ? `Abrir PDF · ${item.ats ? '~245 KB' : '~1.2 MB'}`
+                  : `Open PDF · ${item.ats ? '~245 KB' : '~1.2 MB'}`}
+              </span>
             </span>
           </a>
         ))}

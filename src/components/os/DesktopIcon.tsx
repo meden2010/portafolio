@@ -299,12 +299,6 @@ export function DesktopIcon({
       onPointerUp={onPointerUp}
       onPointerCancel={clearDrag}
       onLostPointerCapture={clearDrag}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick();
-        }
-      }}
       onClick={handleClick}
       data-testid={testId}
     >

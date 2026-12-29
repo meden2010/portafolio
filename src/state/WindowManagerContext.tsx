@@ -380,18 +380,18 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         const mdH = Math.max(460, vh - 132);
         const docLang = options?.locale ?? (document.documentElement.lang === 'en' ? 'en' : 'es');
         openFileWindow({
-          id: 'file-about-md',
-          title: docLang === 'en' ? 'about_me.md' : 'sobre_mi.md',
-          kind: 'about-md',
-          position: { x: Math.min(mdX, Math.max(24, vw - mdW - 16)), y: 46 },
-          size: { width: Math.min(mdW, vw - 32), height: mdH },
-        });
-        openFileWindow({
           id: 'file-about-photo',
           title: 'IMG_Saul.png',
           kind: 'about-photo',
           position: { x: 16, y: photoY },
           size: { width: leftW, height: photoH },
+        });
+        openFileWindow({
+          id: 'file-about-md',
+          title: docLang === 'en' ? 'about_me.md' : 'sobre_mi.md',
+          kind: 'about-md',
+          position: { x: Math.min(mdX, Math.max(24, vw - mdW - 16)), y: 46 },
+          size: { width: Math.min(mdW, vw - 32), height: mdH },
         });
       }
     },
@@ -409,6 +409,11 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         isExpanded: false,
       },
     }));
+    if (id === 'about') {
+      setFileWindows((prev) =>
+        prev.filter((f) => f.id !== 'file-about-md' && f.id !== 'file-about-photo')
+      );
+    }
     setActiveApp((prev) => (prev === id ? null : prev));
   }, []);
 

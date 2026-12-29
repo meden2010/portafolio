@@ -358,7 +358,7 @@ function MacBookRig({ canStart, onReady, onComplete, onPhaseChange }: RigProps) 
               justifyContent: 'space-between',
               padding: '68px 48px 72px',
               color: theme === 'light' && unlocked ? '#18211a' : '#ffffff',
-              fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+              fontFamily: 'var(--font-sans)',
               position: 'relative',
             }}
           >
@@ -460,6 +460,11 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        finishIntro();
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -468,7 +473,7 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
       ) {
         return;
       }
-      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+      if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         finishIntro();
       }
@@ -544,6 +549,10 @@ export function MacBookScene({ onComplete }: MacBookSceneProps) {
         aria-hidden={sceneReady}
       >
         <div className="intro-loading-dot" />
+        <strong style={{ fontSize: 15, letterSpacing: '-0.01em' }}>
+          {content.profile.name}
+        </strong>
+        <span style={{ fontSize: 12.5, opacity: 0.78 }}>{content.profile.role}</span>
         <span className="intro-loading-label">
           {locale === 'es' ? 'Cargando entorno 3D…' : 'Loading 3D environment…'}
         </span>

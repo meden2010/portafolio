@@ -319,8 +319,6 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
       return (
         <div
           className="stack-md"
-          onContextMenu={(e) => e.preventDefault()}
-          style={{ userSelect: 'none' }}
           data-testid={`protected-cert-${cert.id}`}
         >
           <div
@@ -341,25 +339,30 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
-                className="action-btn"
-                style={{ padding: '4px 8px' }}
+                className="action-btn touch-icon-btn"
                 aria-label={locale === 'es' ? 'Certificado anterior' : 'Previous certificate'}
                 onClick={() => navigateCert(-1)}
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={14} aria-hidden="true" />
               </button>
-              <span style={{ fontSize: 11.5, color: 'var(--text-muted)', minWidth: 34, textAlign: 'center' }}>
+              <span
+                role="status"
+                aria-live="polite"
+                style={{ fontSize: 11.5, color: 'var(--text-muted)', minWidth: 34, textAlign: 'center' }}
+              >
                 {certIdx + 1} / {certs.length}
               </span>
               <button
                 type="button"
-                className="action-btn"
-                style={{ padding: '4px 8px' }}
+                className="action-btn touch-icon-btn"
                 aria-label={locale === 'es' ? 'Siguiente certificado' : 'Next certificate'}
                 onClick={() => navigateCert(1)}
               >
-                <ChevronRight size={14} />
+                <ChevronRight size={14} aria-hidden="true" />
               </button>
+              <span className="kbd-hint" aria-hidden="true">
+                ← →
+              </span>
               <span
                 className="tag-chip is-accent"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
@@ -371,12 +374,14 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
           </div>
 
           <div
+            onContextMenu={(e) => e.preventDefault()}
             style={{
               position: 'relative',
               borderRadius: 10,
               overflow: 'hidden',
               border: '1px solid var(--border-subtle)',
               background: '#ffffff',
+              userSelect: 'none',
             }}
           >
             <img
@@ -391,60 +396,20 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
                 userSelect: 'none',
               }}
             />
-            <button
-              type="button"
-              onClick={() => navigateCert(-1)}
-              aria-label={locale === 'es' ? 'Certificado anterior' : 'Previous certificate'}
-              style={{
-                position: 'absolute',
-                left: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                border: '1px solid rgba(255,255,255,0.22)',
-                background: 'rgba(15, 17, 23, 0.72)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                backdropFilter: 'blur(6px)',
-              }}
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateCert(1)}
-              aria-label={locale === 'es' ? 'Siguiente certificado' : 'Next certificate'}
-              style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                border: '1px solid rgba(255,255,255,0.22)',
-                background: 'rgba(15, 17, 23, 0.72)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                backdropFilter: 'blur(6px)',
-              }}
-            >
-              <ChevronRight size={18} />
-            </button>
           </div>
         </div>
       );
     }
 
-    return null;
+    return (
+      <div className="surface-panel">
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          {locale === 'es'
+            ? 'No se encontró el contenido de este archivo. Cierra la ventana y vuelve a abrirlo.'
+            : 'This file preview could not be loaded. Close the window and reopen it.'}
+        </p>
+      </div>
+    );
   };
 
   const resolveDisplayTitle = (): string => {
@@ -482,10 +447,11 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
     <section
       ref={dialogRef}
       role="dialog"
+      aria-modal={isMobile ? 'true' : undefined}
       tabIndex={-1}
       aria-label={displayTitle}
       data-testid={`file-window-${file.id}`}
-      className="os-window"
+      className={`os-window ${topmostFileId === file.id ? 'is-active' : ''}`}
       style={{
         left: file.position.x,
         top: file.position.y,
@@ -520,18 +486,6 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
             tabIndex={isMobile ? -1 : 0}
             data-testid={`close-file-${file.id}`}
             onClick={() => closeFileWindow(file.id)}
-          />
-          <button
-            type="button"
-            className="traffic-btn traffic-minimize is-disabled"
-            aria-disabled="true"
-            tabIndex={-1}
-            aria-label={
-              locale === 'es'
-                ? 'Minimizar no disponible en vista de archivo'
-                : 'Minimize unavailable for file preview'
-            }
-            onClick={(e) => e.preventDefault()}
           />
           <button
             type="button"
