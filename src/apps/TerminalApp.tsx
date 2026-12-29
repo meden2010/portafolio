@@ -62,6 +62,7 @@ export function TerminalApp() {
     },
   ]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setHistory((prev) => {
@@ -466,8 +467,7 @@ export function TerminalApp() {
       className="terminal-shell"
       data-testid="terminal-shell"
       onClick={() => {
-        const el = containerRef.current?.querySelector('input');
-        el?.focus();
+        inputRef.current?.focus();
       }}
     >
       <div role="log" aria-live="polite" aria-relevant="additions">
@@ -487,6 +487,7 @@ export function TerminalApp() {
       <form onSubmit={handleSubmit} className="terminal-input-row">
         <span className="terminal-prompt">saul@sdet-os:~$</span>
         <input
+          ref={inputRef}
           type="text"
           className="terminal-input"
           value={input}
@@ -510,8 +511,7 @@ export function TerminalApp() {
             className="terminal-quick-chip"
             onClick={() => {
               runCommand(quickCmd);
-              const el = containerRef.current?.querySelector('input');
-              el?.focus();
+              inputRef.current?.focus();
             }}
           >
             {quickCmd}
