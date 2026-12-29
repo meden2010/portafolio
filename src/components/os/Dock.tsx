@@ -94,6 +94,12 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
     setDockRevealed(true);
   };
 
+  const handleDockHandleClick = () => {
+    clearHideTimer();
+    setDockRevealed(true);
+    scheduleHide(DOCK_AUTO_HIDE_MS);
+  };
+
   const handleDockLeave = () => {
     isHoveredRef.current = false;
     scheduleHide(DOCK_LEAVE_HIDE_MS);
@@ -185,7 +191,7 @@ export function Dock({ visible, onOpenCvModal }: DockProps) {
             className={`dock-handle ${isDockShown ? 'is-hidden' : ''}`}
             tabIndex={isDockShown ? -1 : 0}
             aria-label={locale === 'es' ? 'Mostrar barra de aplicaciones' : 'Reveal application dock'}
-            onClick={handleDockReveal}
+            onClick={handleDockHandleClick}
           />
         </div>
       )}
