@@ -328,7 +328,8 @@ export function TerminalApp() {
       if (arg === 'cv' || arg === 'resume') {
         const url =
           locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
-        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        const win = window.open(url, '_blank');
+        if (win) win.opener = null;
         pushLines(raw, [
           win
             ? locale === 'es'
@@ -386,7 +387,8 @@ export function TerminalApp() {
     }
 
     if (cmd === 'report' || cmd === 'qa') {
-      const win = window.open(QA_REPORT_URL, '_blank', 'noopener,noreferrer');
+      const win = window.open(QA_REPORT_URL, '_blank');
+      if (win) win.opener = null;
       pushLines(raw, [
         win
           ? locale === 'es'
