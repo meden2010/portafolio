@@ -5,12 +5,26 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Award, Calendar, Cpu, FileText, Mail, TerminalSquare, Trash2 } from 'lucide-react';
+import {
+  Award,
+  Briefcase,
+  Calendar,
+  Cpu,
+  FileText,
+  FolderKanban,
+  Mail,
+  TerminalSquare,
+  Trash2,
+  Wrench,
+} from 'lucide-react';
 import { isMobileViewport } from '../../utils/viewport';
 
 export type IconVariant =
   | 'folder'
   | 'pdf'
+  | 'projects'
+  | 'experience'
+  | 'services'
   | 'terminal'
   | 'skills'
   | 'certificates'
@@ -73,6 +87,63 @@ function renderGraphic(variant: IconVariant) {
         >
           <FileText size={17} />
           <span>PDF</span>
+        </div>
+      );
+    case 'projects':
+      return (
+        <div
+          style={{
+            width: 44,
+            height: 40,
+            borderRadius: 10,
+            background: 'var(--icon-tile-bg)',
+            color: 'var(--accent)',
+            border: '1px solid var(--border-glass)',
+            backdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <FolderKanban size={20} />
+        </div>
+      );
+    case 'experience':
+      return (
+        <div
+          style={{
+            width: 44,
+            height: 40,
+            borderRadius: 10,
+            background: 'var(--icon-tile-bg)',
+            color: 'var(--accent)',
+            border: '1px solid var(--border-glass)',
+            backdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Briefcase size={20} />
+        </div>
+      );
+    case 'services':
+      return (
+        <div
+          style={{
+            width: 44,
+            height: 40,
+            borderRadius: 10,
+            background: 'var(--icon-tile-bg)',
+            color: 'var(--accent)',
+            border: '1px solid var(--border-glass)',
+            backdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Wrench size={20} />
         </div>
       );
     case 'terminal':

@@ -143,9 +143,11 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
       return (
         <div
           style={{
+            height: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            justifyContent: 'center',
             gap: 10,
           }}
         >
@@ -154,14 +156,24 @@ export function FloatingFileWindowView({ file }: { file: FloatingFileData }) {
             alt={content.profile.name}
             draggable={false}
             style={{
-              width: '100%',
+              maxWidth: '100%',
+              maxHeight: 'calc(100% - 28px)',
+              width: 'auto',
+              height: 'auto',
               borderRadius: 10,
-              objectFit: 'cover',
-              aspectRatio: file.kind === 'about-photo-2' ? '4 / 3' : '1 / 1',
+              objectFit: 'contain',
               border: '1px solid var(--border-subtle)',
+              display: 'block',
             }}
           />
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>
+          <span
+            style={{
+              fontSize: 12,
+              color: 'var(--text-secondary)',
+              fontWeight: 500,
+              flexShrink: 0,
+            }}
+          >
             {content.profile.name} — {content.profile.location}
           </span>
         </div>

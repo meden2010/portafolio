@@ -113,4 +113,20 @@ test.describe('Saúl Sosa Desktop OS Core Flows', () => {
     const clientSection = expWin.getByText('Clientes y Empresas').locator('..');
     await expect(clientSection).not.toContainText(' · ');
   });
+
+  test('Events opens direct split-pane viewer like Projects and switches between events', async ({
+    page,
+  }) => {
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+    await page.getByTestId('desktop-icon-events').click();
+
+    const eventsWin = page.getByTestId('window-events');
+    await expect(eventsWin).toBeVisible();
+    await expect(eventsWin.getByTestId('finder-events')).toBeVisible();
+    await expect(eventsWin).toContainText('Nexo');
+
+    await eventsWin.getByTestId('finder-event-mty-techweek-2026').click();
+    await expect(eventsWin.getByTestId('event-detail-mty-techweek-2026')).toBeVisible();
+    await expect(eventsWin).toContainText('Monterrey TechWeek');
+  });
 });

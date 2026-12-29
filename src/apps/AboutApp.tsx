@@ -76,34 +76,27 @@ export function AboutApp() {
         </div>
       )}
 
-      <div>
-        {profile.aboutParagraphs.map((paragraph, i) => (
-          <p key={i} className="app-lead">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-
-      {profile.secondaryPhoto && (
-        <div
-          className="surface-panel"
-          style={{ padding: 10, display: 'flex', justifyContent: 'center' }}
-        >
-          <img
-            src={profile.secondaryPhoto}
-            alt={profile.name}
-            loading="lazy"
-            decoding="async"
-            style={{
-              width: '100%',
-              maxHeight: 280,
-              objectFit: 'cover',
-              borderRadius: 8,
-              display: 'block',
-            }}
-          />
+      <div className={profile.secondaryPhoto ? 'about-bio-split' : 'about-bio-copy'}>
+        <div className="about-bio-copy">
+          {profile.aboutParagraphs.map((paragraph, i) => (
+            <p key={i} className="app-lead">
+              {paragraph}
+            </p>
+          ))}
         </div>
-      )}
+
+        {profile.secondaryPhoto && (
+          <div className="surface-panel about-portrait-card">
+            <img
+              src={profile.secondaryPhoto}
+              alt={profile.name}
+              loading="lazy"
+              decoding="async"
+              className="about-portrait-img"
+            />
+          </div>
+        )}
+      </div>
 
       <div className="grid-2">
         <div className="surface-panel">

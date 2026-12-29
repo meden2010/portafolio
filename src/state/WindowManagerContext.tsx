@@ -92,7 +92,7 @@ interface WindowManagerContextValue {
   updateFileWindowRef: (id: string, refId: string, title: string) => void;
 }
 
-const FINDER_IDS: AppId[] = ['about', 'certificates', 'events'];
+const FINDER_IDS: AppId[] = ['about', 'certificates'];
 const VISITED_STORAGE_KEY = 'portfolio_visited_apps';
 
 function getFolderFileCount(id: AppId): number {
@@ -131,7 +131,11 @@ function getCompactFinderRect(id: AppId) {
   }
 
   const isLargeStandalone =
-    id === 'projects' || id === 'services' || id === 'experience' || id === 'skills';
+    id === 'projects' ||
+    id === 'events' ||
+    id === 'services' ||
+    id === 'experience' ||
+    id === 'skills';
   const isArcade = id === 'bugroids';
   const w = isArcade
     ? Math.min(760, vw - 48)

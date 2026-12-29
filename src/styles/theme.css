@@ -2473,7 +2473,95 @@ dialog::backdrop {
   font-size: 12px;
 }
 
+/* About bio split (eliminates right-side gutter and frames vertical portrait naturally) */
+.about-bio-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  gap: 18px;
+  align-items: start;
+}
+
+.about-bio-copy .app-lead {
+  max-width: none;
+}
+
+.about-portrait-card {
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-portrait-img {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+  display: block;
+}
+
+/* Events split-pane sidebar items & larger showcase gallery */
+.finder-event-nav-btn {
+  align-items: flex-start;
+  padding: 9px 10px;
+}
+
+.finder-event-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+
+.finder-event-nav-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.finder-event-nav-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.event-gallery-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.event-gallery-card {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (max-width: 767px), (pointer: coarse) {
+  .about-bio-split {
+    grid-template-columns: 1fr;
+  }
+
+  .about-portrait-card {
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
   .bugroids-touch-bar {
     display: flex;
   }

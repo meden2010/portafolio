@@ -11,6 +11,7 @@ import {
 import { RotateCcw, X } from 'lucide-react';
 import { AboutApp } from './apps/AboutApp';
 import { ContactApp } from './apps/ContactApp';
+import { EventsApp } from './apps/EventsApp';
 import { ExperienceApp } from './apps/ExperienceApp';
 import { ProjectsApp } from './apps/ProjectsApp';
 import { ServicesApp } from './apps/ServicesApp';
@@ -238,21 +239,21 @@ function DesktopShell() {
       {
         id: 'projects',
         label: content.ui.apps.projects.desktopLabel,
-        variant: 'folder' as IconVariant,
+        variant: 'projects' as IconVariant,
         pos: { x: colRightInner, y: 60 },
         action: () => openApp('projects'),
       },
       {
         id: 'experience',
         label: content.ui.apps.experience.desktopLabel,
-        variant: 'folder' as IconVariant,
+        variant: 'experience' as IconVariant,
         pos: { x: colRight, y: 60 },
         action: () => openApp('experience'),
       },
       {
         id: 'services',
         label: content.ui.apps.services.desktopLabel,
-        variant: 'folder' as IconVariant,
+        variant: 'services' as IconVariant,
         pos: { x: colRightInner, y: 60 + rowStep },
         action: () => openApp('services'),
       },
@@ -266,7 +267,7 @@ function DesktopShell() {
       {
         id: 'certificates',
         label: content.ui.apps.certificates.desktopLabel,
-        variant: 'certificates' as IconVariant,
+        variant: 'folder' as IconVariant,
         pos: { x: colRightInner, y: 60 + rowStep * 2 },
         action: () => openApp('certificates'),
       },
@@ -304,12 +305,13 @@ function DesktopShell() {
   const useUnifiedAbout = isMobile || viewport.w < 1150;
 
   const finderFolders: FinderFolderId[] = useUnifiedAbout
-    ? ['certificates', 'events']
-    : ['about', 'certificates', 'events'];
+    ? ['certificates']
+    : ['about', 'certificates'];
 
   const standaloneApps: { id: AppId; noPadding?: boolean; render: () => JSX.Element }[] = [
     ...(useUnifiedAbout ? [{ id: 'about' as AppId, render: () => <AboutApp /> }] : []),
     { id: 'projects', noPadding: true, render: () => <ProjectsApp /> },
+    { id: 'events', noPadding: true, render: () => <EventsApp /> },
     { id: 'experience', render: () => <ExperienceApp /> },
     { id: 'services', render: () => <ServicesApp /> },
     { id: 'skills', render: () => <SystemMonitorApp /> },
