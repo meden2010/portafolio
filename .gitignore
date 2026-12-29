@@ -5,3 +5,7 @@ playwright-report/
 Certificados/
 .DS_Store
 *.log
+.agent/
+.agents/
+.impeccable/
+*.tsbuildinfo

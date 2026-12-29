@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
+import { getQuickOpenShortcut } from '../../utils/platform';
 
 interface TopBarProps {
   visible: boolean;
@@ -44,6 +45,7 @@ export function TopBar({ visible, onReplayIntro, onOpenCvModal, onOpenQuickLaunc
   const primaryCv =
     locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
   const themeLabel = theme === 'dark' ? content.ui.topBar.themeDark : content.ui.topBar.themeLight;
+  const shortcutLabel = getQuickOpenShortcut();
 
   return (
     <header
@@ -105,6 +107,11 @@ export function TopBar({ visible, onReplayIntro, onOpenCvModal, onOpenQuickLaunc
           type="button"
           className="topbar-btn topbar-hide-mobile"
           onClick={onReplayIntro}
+          title={
+            locale === 'es'
+              ? 'Reproducir intro 3D (mantiene tus ventanas abiertas)'
+              : 'Replay 3D intro (keeps your open windows)'
+          }
         >
           <RotateCcw size={13} aria-hidden="true" />
           <span>{content.ui.topBar.replay3d}</span>
@@ -129,11 +136,15 @@ export function TopBar({ visible, onReplayIntro, onOpenCvModal, onOpenQuickLaunc
           className="topbar-btn topbar-hide-mobile"
           onClick={onOpenQuickLauncher}
           data-testid="topbar-quick-launcher"
-          title={locale === 'es' ? 'Buscar y atajos (⌘K / Ctrl+K)' : 'Search & shortcuts (⌘K / Ctrl+K)'}
+          title={
+            locale === 'es'
+              ? `Buscar y atajos (${shortcutLabel})`
+              : `Search & shortcuts (${shortcutLabel})`
+          }
         >
           <Search size={13} aria-hidden="true" />
           <span>{locale === 'es' ? 'Buscar' : 'Search'}</span>
-          <span className="kbd-hint" aria-hidden="true">⌘K</span>
+          <span className="kbd-hint" aria-hidden="true">{shortcutLabel}</span>
         </button>
         <button
           type="button"

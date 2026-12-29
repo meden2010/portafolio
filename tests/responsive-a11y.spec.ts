@@ -244,4 +244,40 @@ test.describe('Multi-viewport safety net (Responsive, Performance & A11y)', () =
     await page.keyboard.press('ArrowUp');
     await expect(termInput).toHaveValue('whoami');
   });
+
+  test('Sticky note starts collapsed, Close All supports Undo, and QuickLauncher shows window status', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile-'), 'Desktop workspace UX flow');
+
+    await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+
+    // Sticky note starts collapsed by default
+    await expect(page.getByTestId('sticky-note')).toHaveClass(/is-collapsed/);
+    await expect(page.getByTestId('sticky-note-toggle')).toHaveAttribute('aria-expanded', 'false');
+
+    // Open two windows, trigger Close All, then Undo to restore both
+    await page.getByTestId('desktop-icon-projects').click();
+    await page.getByTestId('dock-contact').click();
+    await expect(page.getByTestId('window-projects')).toBeVisible();
+    await expect(page.getByTestId('window-contact')).toBeVisible();
+
+    await page.getByTestId('close-all-windows').click();
+    await expect(page.getByTestId('window-projects')).toBeHidden();
+    await expect(page.getByTestId('window-contact')).toBeHidden();
+    await expect(page.getByTestId('undo-close-all-toast')).toBeVisible();
+
+    await page.getByTestId('undo-close-all-btn').click();
+    await expect(page.getByTestId('window-projects')).toBeVisible();
+    await expect(page.getByTestId('window-contact')).toBeVisible();
+
+    // Open QuickLauncher and verify open status badge & reset action
+    await page.getByTestId('topbar-quick-launcher').click();
+    const launcher = page.getByTestId('quick-launcher');
+    await expect(launcher).toBeVisible();
+    await expect(launcher).toContainText('Abierta');
+    await expect(launcher).toContainText('Restablecer diseño de ventanas');
+    await page.keyboard.press('Escape');
+    await expect(launcher).toBeHidden();
+  });
 });
