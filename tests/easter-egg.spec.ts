@@ -47,9 +47,11 @@ test.describe('BUG-ROIDS Easter Egg E2E', () => {
       await page.getByTestId(`todo-${id}`).dispatchEvent('click');
     }
     await expect(page.getByTestId('sticky-progress')).toHaveText('9/9');
+    await expect(page.getByTestId('sticky-note')).toHaveClass(/is-expanded/);
     const exploreClue = page.getByTestId('egg-clue-explore');
     await expect(exploreClue).toBeVisible();
-    const exploreClueText = await exploreClue.innerText();
+    await expect(exploreClue).toContainText(/QA\d{3}/);
+    const exploreClueText = (await exploreClue.textContent()) ?? '';
     const exploreMatch = exploreClueText.match(/QA\d{3}/);
     expect(exploreMatch).not.toBeNull();
     const exploreCode = exploreMatch![0];
