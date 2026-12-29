@@ -57,6 +57,7 @@ interface WindowManagerContextValue {
   fileWindows: FloatingFileWindow[];
   openCount: number;
   topmostFileId: string | null;
+  closedSnapshotCount: number;
   setSelectedProjectId: (id: string) => void;
   setSelectedServiceTitle: (title: string | null) => void;
   markVisited: (id: AppId) => void;
@@ -66,6 +67,9 @@ interface WindowManagerContextValue {
   ) => void;
   closeApp: (id: AppId) => void;
   closeAllWindows: () => void;
+  undoCloseAll: () => void;
+  dismissUndoCloseAll: () => void;
+  resetWindowLayouts: () => void;
   closeTopmostWindow: () => boolean;
   minimizeApp: (id: AppId) => void;
   toggleMaximizeApp: (id: AppId) => void;
@@ -228,7 +232,28 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [, setTopZ] = useState(24);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedServiceTitle, setSelectedServiceTitle] = useState<string | null>(null);
+  const [closedSnapshot, setClosedSnapshot] = useState<{
+    windows: Record<AppId, WindowState>;
+    fileWindows: FloatingFileWindow[];
+    activeApp: AppId | null;
+    count: number;
+  } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
   const mobileHistoryPushedRef = useRef(false);
+
+  const clearUndoTimer = useCallback(() => {
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  }, []);
+
+  const dismissUndoCloseAll = useCallback(() => {
+    clearUndoTimer();
+    setClosedSnapshot(null);
+  }, [clearUndoTimer]);
+
+  useEffect(() => clearUndoTimer, [clearUndoTimer]);
 
   const openWindowsList = useMemo(
     () => APP_IDS.map((id) => windows[id]).filter((w) => w.isOpen && !w.isMinimized),
@@ -334,6 +359,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         setSelectedServiceTitle(options.serviceTitle);
       }
       markVisited(id);
+      dismissUndoCloseAll();
 
       const mobile = isMobileViewport();
       if (mobile) {
@@ -395,7 +421,7 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [markVisited, openFileWindow, pushMobileSheetHistory]
+    [dismissUndoCloseAll, markVisited, openFileWindow, pushMobileSheetHistory]
   );
 
   const closeApp = useCallback((id: AppId) => {
@@ -418,10 +444,81 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const closeAllWindows = useCallback(() => {
+    const visibleAppCount = APP_IDS.filter(
+      (id) => windows[id].isOpen && !windows[id].isMinimized
+    ).length;
+    const totalClosed = visibleAppCount + fileWindows.length;
+    if (totalClosed > 0 && !isMobileViewport()) {
+      const snapshotWindows = {} as Record<AppId, WindowState>;
+      for (const id of APP_IDS) {
+        snapshotWindows[id] = {
+          ...windows[id],
+          position: { ...windows[id].position },
+          size: { ...windows[id].size },
+        };
+      }
+      const snapshotFiles = fileWindows.map((f) => ({
+        ...f,
+        position: { ...f.position },
+        size: { ...f.size },
+      }));
+      clearUndoTimer();
+      setClosedSnapshot({
+        windows: snapshotWindows,
+        fileWindows: snapshotFiles,
+        activeApp,
+        count: totalClosed,
+      });
+      undoTimerRef.current = window.setTimeout(() => {
+        setClosedSnapshot(null);
+        undoTimerRef.current = null;
+      }, 6500);
+    } else {
+      dismissUndoCloseAll();
+    }
     setWindows(createInitialWindows());
     setFileWindows([]);
     setActiveApp(null);
-  }, []);
+  }, [activeApp, clearUndoTimer, dismissUndoCloseAll, fileWindows, windows]);
+
+  const undoCloseAll = useCallback(() => {
+    if (!closedSnapshot) return;
+    clearUndoTimer();
+    setWindows(closedSnapshot.windows);
+    setFileWindows(closedSnapshot.fileWindows);
+    setActiveApp(closedSnapshot.activeApp);
+    setClosedSnapshot(null);
+  }, [clearUndoTimer, closedSnapshot]);
+
+  const resetWindowLayouts = useCallback(() => {
+    dismissUndoCloseAll();
+    setWindows((prev) => {
+      const next = { ...prev };
+      for (const id of APP_IDS) {
+        const rect = getCompactFinderRect(id);
+        next[id] = {
+          ...prev[id],
+          isExpanded: false,
+          isMinimized: false,
+          isMinimizing: false,
+          position: rect.position,
+          size: rect.size,
+        };
+      }
+      return next;
+    });
+    setFileWindows((prev) =>
+      prev.map((f, idx) => {
+        const rect = getLargeFileRect(idx % 4);
+        return {
+          ...f,
+          isExpanded: false,
+          position: rect.position,
+          size: rect.size,
+        };
+      })
+    );
+  }, [dismissUndoCloseAll]);
 
   const closeFileWindow = useCallback((id: string) => {
     setFileWindows((prev) => prev.filter((f) => f.id !== id));
@@ -618,12 +715,16 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       fileWindows,
       openCount,
       topmostFileId,
+      closedSnapshotCount: closedSnapshot?.count ?? 0,
       setSelectedProjectId,
       setSelectedServiceTitle,
       markVisited,
       openApp,
       closeApp,
       closeAllWindows,
+      undoCloseAll,
+      dismissUndoCloseAll,
+      resetWindowLayouts,
       closeTopmostWindow,
       minimizeApp,
       toggleMaximizeApp,
@@ -647,10 +748,14 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       fileWindows,
       openCount,
       topmostFileId,
+      closedSnapshot,
       markVisited,
       openApp,
       closeApp,
       closeAllWindows,
+      undoCloseAll,
+      dismissUndoCloseAll,
+      resetWindowLayouts,
       closeTopmostWindow,
       minimizeApp,
       toggleMaximizeApp,

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { CheckSquare, ChevronDown, Download, Mail, Square } from 'lucide-react';
 import { usePreferences } from '../../state/PreferencesContext';
 import { useWindowManager } from '../../state/WindowManagerContext';
 import type { AppId } from '../../types/portfolio';
 import { getSessionEggCode } from '../../utils/easterEgg';
+import { getQuickOpenShortcut } from '../../utils/platform';
 
 interface DesktopWidgetsProps {
   revealStage: 'writing' | 'settled';
@@ -11,8 +12,6 @@ interface DesktopWidgetsProps {
   chromeVisible: boolean;
   onOpenCvModal: () => void;
 }
-
-const STICKY_AUTO_COLLAPSE_MS = 4500;
 
 const EXPLORE_SECTIONS: AppId[] = [
   'about',
@@ -34,43 +33,23 @@ export function DesktopWidgets({
 }: DesktopWidgetsProps) {
   const { content, locale } = usePreferences();
   const { visitedApps, openApp } = useWindowManager();
-  const [stickyExpanded, setStickyExpanded] = useState(true);
-  const autoCollapseTimerRef = useRef<number | null>(null);
-  const userTouchedStickyRef = useRef(false);
-
-  const clearAutoCollapse = () => {
-    if (autoCollapseTimerRef.current !== null) {
-      window.clearTimeout(autoCollapseTimerRef.current);
-      autoCollapseTimerRef.current = null;
-    }
-  };
-
-  useEffect(() => {
-    if (!chromeVisible) {
-      clearAutoCollapse();
-      return;
-    }
-    if (userTouchedStickyRef.current) return;
-    clearAutoCollapse();
-    autoCollapseTimerRef.current = window.setTimeout(() => {
-      if (!userTouchedStickyRef.current) {
-        setStickyExpanded(false);
-      }
-      autoCollapseTimerRef.current = null;
-    }, STICKY_AUTO_COLLAPSE_MS);
-
-    return clearAutoCollapse;
-  }, [chromeVisible]);
+  const [stickyExpanded, setStickyExpanded] = useState(false);
 
   const handleToggleSticky = () => {
-    userTouchedStickyRef.current = true;
-    clearAutoCollapse();
     setStickyExpanded((prev) => !prev);
   };
 
   const completedCount = EXPLORE_SECTIONS.filter((id) => visitedApps.includes(id)).length;
   const allExplored = completedCount === EXPLORE_SECTIONS.length;
+
+  useEffect(() => {
+    if (allExplored) {
+      setStickyExpanded(true);
+    }
+  }, [allExplored]);
+
   const exploreCode = getSessionEggCode('explore');
+  const shortcutLabel = getQuickOpenShortcut();
   const primaryCv =
     locale === 'es' ? content.profile.cvFiles.modern_es : content.profile.cvFiles.modern_en;
 
@@ -167,16 +146,6 @@ export function DesktopWidgets({
         }`}
         aria-label={locale === 'es' ? 'Secciones por explorar' : 'Portfolio checklist'}
         data-testid="sticky-note"
-        onMouseEnter={() => {
-          if (!userTouchedStickyRef.current && stickyExpanded) {
-            clearAutoCollapse();
-          }
-        }}
-        onFocus={() => {
-          if (!userTouchedStickyRef.current && stickyExpanded) {
-            clearAutoCollapse();
-          }
-        }}
       >
         <button
           type="button"
@@ -260,7 +229,7 @@ export function DesktopWidgets({
                 color: 'var(--sticky-muted)',
               }}
             >
-              <span className="kbd-hint">⌘K</span>
+              <span className="kbd-hint">{shortcutLabel}</span>
               <span>{locale === 'es' ? 'buscar' : 'quick open'}</span>
               <span className="kbd-hint">Esc</span>
               <span>{locale === 'es' ? 'cerrar' : 'close'}</span>

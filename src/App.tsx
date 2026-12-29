@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { RotateCcw, X } from 'lucide-react';
 import { AboutApp } from './apps/AboutApp';
 import { ContactApp } from './apps/ContactApp';
 import { ExperienceApp } from './apps/ExperienceApp';
@@ -114,7 +115,14 @@ class GameErrorBoundary extends Component<
 
 function DesktopShell() {
   const { content, locale, themeTransitioning, localeTransitioning } = usePreferences();
-  const { openApp, fileWindows, openCount } = useWindowManager();
+  const {
+    openApp,
+    fileWindows,
+    openCount,
+    closedSnapshotCount,
+    undoCloseAll,
+    dismissUndoCloseAll,
+  } = useWindowManager();
   const isMobile = useIsMobileViewport();
   const mobileSheetOpen = isMobile && openCount > 0;
 
@@ -400,6 +408,38 @@ function DesktopShell() {
         ))}
 
         <Dock visible={chromeVisible} onOpenCvModal={() => setCvModalOpen(true)} />
+
+        {closedSnapshotCount > 0 && (
+          <div
+            className="os-undo-toast"
+            role="status"
+            aria-live="polite"
+            data-testid="undo-close-all-toast"
+          >
+            <span>
+              {locale === 'es'
+                ? `Se cerraron ${closedSnapshotCount} ventanas`
+                : `Closed ${closedSnapshotCount} windows`}
+            </span>
+            <button
+              type="button"
+              className="action-btn is-primary os-undo-toast-btn"
+              onClick={undoCloseAll}
+              data-testid="undo-close-all-btn"
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>{locale === 'es' ? 'Deshacer' : 'Undo'}</span>
+            </button>
+            <button
+              type="button"
+              className="action-btn touch-icon-btn"
+              onClick={dismissUndoCloseAll}
+              aria-label={locale === 'es' ? 'Descartar notificación' : 'Dismiss notification'}
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <CvModal open={cvModalOpen} onClose={() => setCvModalOpen(false)} />
 

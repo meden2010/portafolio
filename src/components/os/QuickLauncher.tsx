@@ -7,6 +7,7 @@ import {
   FileText,
   FolderKanban,
   Languages,
+  LayoutGrid,
   Mail,
   Moon,
   Search,
@@ -31,13 +32,14 @@ interface QuickAction {
   id: string;
   label: string;
   hint: string;
+  statusBadge?: { label: string; kind: 'open' | 'minimized' };
   icon: typeof User;
   run: () => void;
 }
 
 export function QuickLauncher({ open, onClose, onOpenCvModal }: QuickLauncherProps) {
   const { content, locale, theme, toggleTheme, toggleLocale } = usePreferences();
-  const { openApp } = useWindowManager();
+  const { windows, openApp, resetWindowLayouts } = useWindowManager();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
@@ -71,19 +73,36 @@ export function QuickLauncher({ open, onClose, onOpenCvModal }: QuickLauncherPro
     ];
 
     return [
-      ...appEntries.map(({ id, icon }) => ({
-        id: `app-${id}`,
-        label: content.ui.apps[id].desktopLabel,
-        hint: content.ui.apps[id].title,
-        icon,
-        run: () => openApp(id, { locale }),
-      })),
+      ...appEntries.map(({ id, icon }) => {
+        const win = windows[id];
+        const statusBadge: QuickAction['statusBadge'] =
+          win?.isOpen && win.isMinimized
+            ? { label: locale === 'es' ? 'Minimizada' : 'Minimized', kind: 'minimized' }
+            : win?.isOpen
+              ? { label: locale === 'es' ? 'Abierta' : 'Open', kind: 'open' }
+              : undefined;
+        return {
+          id: `app-${id}`,
+          label: content.ui.apps[id].desktopLabel,
+          hint: content.ui.apps[id].title,
+          statusBadge,
+          icon,
+          run: () => openApp(id, { locale }),
+        };
+      }),
       {
         id: 'cv-modal',
         label: locale === 'es' ? 'Descargar CV (4 versiones)' : 'Download Resume (4 versions)',
         hint: 'ATS & Modern · ES / EN',
         icon: FileText,
         run: onOpenCvModal,
+      },
+      {
+        id: 'reset-windows',
+        label: locale === 'es' ? 'Restablecer diseño de ventanas' : 'Reset window layout',
+        hint: locale === 'es' ? 'Organizar y restaurar posiciones' : 'Arrange & restore positions',
+        icon: LayoutGrid,
+        run: resetWindowLayouts,
       },
       {
         id: 'toggle-theme',
@@ -114,7 +133,7 @@ export function QuickLauncher({ open, onClose, onOpenCvModal }: QuickLauncherPro
         run: toggleLocale,
       },
     ];
-  }, [content.ui.apps, locale, onOpenCvModal, openApp, theme, toggleLocale, toggleTheme]);
+  }, [content.ui.apps, locale, onOpenCvModal, openApp, resetWindowLayouts, theme, toggleLocale, toggleTheme, windows]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -219,6 +238,13 @@ export function QuickLauncher({ open, onClose, onOpenCvModal }: QuickLauncherPro
                 <span className="quick-launcher-item-main">
                   <Icon size={15} aria-hidden="true" />
                   <span>{item.label}</span>
+                  {item.statusBadge && (
+                    <span
+                      className={`quick-launcher-status is-${item.statusBadge.kind}`}
+                    >
+                      {item.statusBadge.label}
+                    </span>
+                  )}
                 </span>
                 <span className="quick-launcher-item-hint">{item.hint}</span>
               </button>
@@ -235,16 +261,19 @@ export function QuickLauncher({ open, onClose, onOpenCvModal }: QuickLauncherPro
 
       <div className="quick-launcher-footer">
         <span>
-          <span className="kbd-hint">Esc</span> {locale === 'es' ? 'Cerrar ventana' : 'Close window'}
+          <span className="kbd-hint">↑↓</span> {locale === 'es' ? 'Navegar' : 'Navigate'}
+        </span>
+        <span>
+          <span className="kbd-hint">Enter</span> {locale === 'es' ? 'Abrir' : 'Open'}
+        </span>
+        <span>
+          <span className="kbd-hint">Esc</span> {locale === 'es' ? 'Cerrar' : 'Close'}
         </span>
         <span>
           <span className="kbd-hint">← →</span> {locale === 'es' ? 'Certificados' : 'Certificates'}
         </span>
         <span>
-          <span className="kbd-hint">Tab</span> {locale === 'es' ? 'Autocompletar Terminal' : 'Terminal autocomplete'}
-        </span>
-        <span>
-          {locale === 'es' ? 'Doble clic en título: expandir' : 'Double-click titlebar: expand'}
+          <span className="kbd-hint">Tab</span> {locale === 'es' ? 'Terminal' : 'Terminal'}
         </span>
       </div>
     </dialog>
