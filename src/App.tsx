@@ -239,7 +239,7 @@ function DesktopShell() {
       {
         id: 'projects',
         label: content.ui.apps.projects.desktopLabel,
-        variant: 'projects' as IconVariant,
+        variant: 'folder' as IconVariant,
         pos: { x: colRightInner, y: 60 },
         action: () => openApp('projects'),
       },
@@ -274,7 +274,7 @@ function DesktopShell() {
       {
         id: 'events',
         label: content.ui.apps.events.desktopLabel,
-        variant: 'events' as IconVariant,
+        variant: 'folder' as IconVariant,
         pos: { x: colRight, y: 60 + rowStep * 2 },
         action: () => openApp('events'),
       },
