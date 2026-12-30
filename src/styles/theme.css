@@ -2475,10 +2475,15 @@ dialog::backdrop {
 
 /* About bio split (eliminates right-side gutter and frames vertical portrait naturally) */
 .about-bio-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  display: flex;
+  flex-wrap: wrap;
   gap: 18px;
   align-items: start;
+}
+
+.about-bio-copy {
+  flex: 1 1 280px;
+  min-width: 0;
 }
 
 .about-bio-copy .app-lead {
@@ -2486,6 +2491,9 @@ dialog::backdrop {
 }
 
 .about-portrait-card {
+  flex: 0 1 240px;
+  max-width: 100%;
+  margin: 0 auto;
   padding: 8px;
   display: flex;
   justify-content: center;
@@ -2493,12 +2501,10 @@ dialog::backdrop {
 }
 
 .about-portrait-img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: 360px;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: center top;
   border-radius: 8px;
   display: block;
 }
@@ -2553,13 +2559,8 @@ dialog::backdrop {
 }
 
 @media (max-width: 767px), (pointer: coarse) {
-  .about-bio-split {
-    grid-template-columns: 1fr;
-  }
-
   .about-portrait-card {
     max-width: 300px;
-    margin: 0 auto;
   }
 
   .bugroids-touch-bar {
