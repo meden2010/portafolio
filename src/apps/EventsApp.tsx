@@ -1,15 +1,53 @@
+import { useState } from 'react';
 import { Calendar, ExternalLink, MapPin } from 'lucide-react';
 import { ExpandableImage } from '../components/os/ImageLightbox';
 import { usePreferences } from '../state/PreferencesContext';
 
 export function EventsApp() {
-  const { content } = usePreferences();
+  const { content, locale } = usePreferences();
   const { events } = content;
+  const [selectedId, setSelectedId] = useState<string>(() => events[0]?.id ?? '');
+
+  const activeEvent = events.find((ev) => ev.id === selectedId) ?? events[0];
+
+  if (!activeEvent) {
+    return null;
+  }
 
   return (
-    <div className="stack-md">
-      {events.map((ev) => (
-        <article key={ev.id} className="surface-panel">
+    <div className="finder-layout" data-testid="finder-events">
+      <aside className="finder-sidebar">
+        <div>
+          <div className="finder-group-title">
+            {locale === 'es' ? 'Eventos y Charlas' : 'Events & Talks'}
+          </div>
+          {events.map((ev) => {
+            const isActive = activeEvent.id === ev.id;
+            return (
+              <button
+                key={ev.id}
+                type="button"
+                className={`finder-nav-btn finder-event-nav-btn ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                data-testid={`finder-event-${ev.id}`}
+                onClick={() => setSelectedId(ev.id)}
+              >
+                <Calendar size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span className="finder-event-nav-text">
+                  <span className="finder-event-nav-title">{ev.title}</span>
+                  <span className="finder-event-nav-meta">
+                    {ev.badge ? `${ev.badge} · ` : ''}
+                    {ev.date}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      <div className="finder-content">
+        <article className="stack-md" data-testid={`event-detail-${activeEvent.id}`}>
           <div
             style={{
               display: 'flex',
@@ -17,64 +55,67 @@ export function EventsApp() {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 8,
-              marginBottom: 8,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {ev.badge && <span className="tag-chip is-accent">{ev.badge}</span>}
-              {ev.role && (
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  {ev.role}
+              {activeEvent.badge && <span className="tag-chip is-accent">{activeEvent.badge}</span>}
+              {activeEvent.role && (
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  {activeEvent.role}
                 </span>
               )}
             </div>
-            <span className="tag-chip">{ev.date}</span>
+            <span className="tag-chip">{activeEvent.date}</span>
           </div>
 
-          <h3
-            style={{
-              margin: '0 0 6px',
-              fontSize: 15.5,
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 7,
-            }}
-          >
-            <Calendar size={15} />
-            <span>{ev.title}</span>
-          </h3>
+          <div>
+            <h2
+              style={{
+                margin: '0 0 8px',
+                fontSize: 21,
+                fontWeight: 700,
+                lineHeight: 1.3,
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 9,
+              }}
+            >
+              <Calendar size={19} aria-hidden="true" style={{ flexShrink: 0, marginTop: 4 }} />
+              <span>{activeEvent.title}</span>
+            </h2>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 13,
+                color: 'var(--text-muted)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <MapPin size={14} aria-hidden="true" />
+              <span>
+                {activeEvent.organizer} — {activeEvent.location}
+              </span>
+            </p>
+          </div>
 
-          <p
-            style={{
-              margin: '0 0 10px',
-              fontSize: 12.5,
-              color: 'var(--text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-            }}
-          >
-            <MapPin size={13} />
-            <span>
-              {ev.organizer} — {ev.location}
-            </span>
-          </p>
+          <div className="surface-panel">
+            <p
+              style={{
+                margin: 0,
+                fontSize: 14,
+                lineHeight: 1.65,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {activeEvent.summary}
+            </p>
+          </div>
 
-          <p
-            style={{
-              margin: '0 0 12px',
-              fontSize: 13.3,
-              lineHeight: 1.55,
-              color: 'var(--text-secondary)',
-            }}
-          >
-            {ev.summary}
-          </p>
-
-          {ev.stack && ev.stack.length > 0 && (
-            <div className="tag-list" style={{ marginBottom: 12 }}>
-              {ev.stack.map((tech) => (
+          {activeEvent.stack && activeEvent.stack.length > 0 && (
+            <div className="tag-list">
+              {activeEvent.stack.map((tech) => (
                 <span key={tech} className="tag-chip">
                   {tech}
                 </span>
@@ -82,44 +123,46 @@ export function EventsApp() {
             </div>
           )}
 
-          {ev.images && ev.images.length > 0 && (
+          {activeEvent.images && activeEvent.images.length > 0 && (
             <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: ev.images.length > 1 ? 'repeat(auto-fit, minmax(210px, 1fr))' : '1fr',
-                gap: 10,
-                marginBottom: ev.link ? 12 : 0,
-              }}
+              className={`event-gallery-grid ${
+                activeEvent.images.length === 1 ? 'is-single' : ''
+              }`}
             >
-              {ev.images.map((img) => (
-                <ExpandableImage
-                  key={img.src}
-                  src={img.src}
-                  alt={img.alt}
-                  caption={img.alt}
-                  style={{
-                    width: '100%',
-                    maxHeight: 260,
-                    objectFit: 'cover',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-subtle)',
-                    display: 'block',
-                  }}
-                />
+              {activeEvent.images.map((img) => (
+                <div key={img.src} className="surface-panel event-gallery-card">
+                  <ExpandableImage
+                    src={img.src}
+                    alt={img.alt}
+                    caption={img.alt}
+                    style={{
+                      width: '100%',
+                      maxHeight: activeEvent.images!.length === 1 ? 460 : 380,
+                      objectFit: 'contain',
+                      borderRadius: 8,
+                      display: 'block',
+                    }}
+                  />
+                </div>
               ))}
             </div>
           )}
 
-          {ev.link && (
+          {activeEvent.link && (
             <div>
-              <a href={ev.link} target="_blank" rel="noreferrer" className="action-btn is-primary">
-                <ExternalLink size={14} />
-                <span>{ev.linkLabel ?? 'LinkedIn'}</span>
+              <a
+                href={activeEvent.link}
+                target="_blank"
+                rel="noreferrer"
+                className="action-btn is-primary"
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>{activeEvent.linkLabel ?? 'LinkedIn'}</span>
               </a>
             </div>
           )}
         </article>
-      ))}
+      </div>
     </div>
   );
 }
