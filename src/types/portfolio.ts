@@ -33,13 +33,20 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+export interface AutonomyLevel {
+  title: string;
+  items: string[];
+  requiresConfirmation?: boolean;
+}
+
 export interface ProjectItem {
   id: string;
   name: string;
+  category: 'open-source' | 'personal';
   stack: string[];
   type: string;
   roleStatus?: string;
-  repo: string;
+  repo?: string;
   exampleUrl?: string;
   exampleLabel?: string;
   summary: string;
@@ -47,12 +54,14 @@ export interface ProjectItem {
   solutionIntro?: string;
   solutionItems?: string[];
   impactItems?: string[];
+  autonomy?: { intro: string; levels: AutonomyLevel[] };
   highlights: string[];
   architectureNote: string;
   logo?: string;
   animation?: string;
-  screenshots?: { src: string; caption: string }[];
+  screenshots?: { src: string; caption: string; alt?: string; portrait?: boolean }[];
   diagram?: string;
+  diagramAlt?: string;
 }
 
 export interface CaseStudyItem {
@@ -173,12 +182,14 @@ export interface PortfolioContent {
     apps: Record<AppId, { title: string; desktopLabel: string }>;
     labels: {
       openSource: string;
+      personalProject: string;
       caseStudies: string;
       clientsHeader: string;
       experienceHeader: string;
       problem: string;
       solution: string;
       impact: string;
+      autonomy: string;
       viewRepo: string;
       downloadCv: string;
       recommendedForLang: string;

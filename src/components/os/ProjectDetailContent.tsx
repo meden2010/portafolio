@@ -125,6 +125,28 @@ export function ProjectDetailView({
         </ul>
       )}
 
+      {project.autonomy && (
+        <section className="surface-panel" data-testid="autonomy-panel">
+          <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>{labels.autonomy}</h3>
+          <p className="autonomy-intro">{project.autonomy.intro}</p>
+          <div className="autonomy-grid">
+            {project.autonomy.levels.map((level) => (
+              <div
+                key={level.title}
+                className={`autonomy-level ${level.requiresConfirmation ? 'is-confirm' : ''}`}
+              >
+                <h4>{level.title}</h4>
+                <ul>
+                  {level.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {project.impactItems && project.impactItems.length > 0 && (
         <div className="surface-panel" style={{ borderColor: 'var(--accent-border)' }}>
           <h3 style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--accent)' }}>
@@ -156,7 +178,10 @@ export function ProjectDetailView({
           </div>
           <ExpandableImage
             src={project.diagram}
-            alt={locale === 'es' ? `Diagrama de ${project.name}` : `${project.name} diagram`}
+            alt={
+              project.diagramAlt ??
+              (locale === 'es' ? `Diagrama de ${project.name}` : `${project.name} diagram`)
+            }
             caption={locale === 'es' ? `${project.name} — Diagrama de flujo` : `${project.name} — Workflow diagram`}
             style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }}
           />
@@ -192,9 +217,16 @@ export function ProjectDetailView({
               >
                 <ExpandableImage
                   src={shot.src}
-                  alt={shot.caption}
+                  alt={shot.alt ?? shot.caption}
                   caption={shot.caption}
-                  style={{ width: '100%', height: 'auto', borderRadius: 6, display: 'block' }}
+                  style={{
+                    width: '100%',
+                    maxWidth: shot.portrait ? 360 : undefined,
+                    height: 'auto',
+                    margin: '0 auto',
+                    borderRadius: 6,
+                    display: 'block',
+                  }}
                 />
                 <figcaption style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                   {shot.caption}
@@ -205,18 +237,22 @@ export function ProjectDetailView({
         </div>
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <a href={project.repo} target="_blank" rel="noreferrer" className="action-btn is-primary">
-          <ExternalLink size={14} />
-          <span>{labels.viewRepo}</span>
-        </a>
-        {project.exampleUrl && (
-          <a href={project.exampleUrl} target="_blank" rel="noreferrer" className="action-btn">
-            <ExternalLink size={14} />
-            <span>{project.exampleLabel ?? (locale === 'es' ? 'Ver ejemplo' : 'View example')}</span>
-          </a>
-        )}
-      </div>
+      {(project.repo || project.exampleUrl) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {project.repo && (
+            <a href={project.repo} target="_blank" rel="noreferrer" className="action-btn is-primary">
+              <ExternalLink size={14} />
+              <span>{labels.viewRepo}</span>
+            </a>
+          )}
+          {project.exampleUrl && (
+            <a href={project.exampleUrl} target="_blank" rel="noreferrer" className="action-btn">
+              <ExternalLink size={14} />
+              <span>{project.exampleLabel ?? (locale === 'es' ? 'Ver ejemplo' : 'View example')}</span>
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }

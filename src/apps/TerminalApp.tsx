@@ -114,7 +114,7 @@ export function TerminalApp() {
               '  whoami              Mostrar resumen del perfil',
               '  ls                  Listar aplicaciones del escritorio',
               '  cat about           Leer biografía',
-              '  open <app>          Abrir ventana (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
+              '  open <app>          Abrir ventana (projects, guardian, grimoir, meden, certificates, events, about, experience, services, skills, contact)',
               '  theme <dark|light>  Cambiar tema del sistema',
               '  lang <es|en>        Cambiar idioma (ES/EN)',
               '  report              Abrir reporte Playwright E2E en vivo',
@@ -126,7 +126,7 @@ export function TerminalApp() {
               '  whoami              Print profile summary',
               '  ls                  List desktop applications',
               '  cat about           Read bio summary',
-              '  open <app>          Open window (projects, guardian, grimoir, certificates, events, about, experience, services, skills, contact)',
+              '  open <app>          Open window (projects, guardian, grimoir, meden, certificates, events, about, experience, services, skills, contact)',
               '  theme <dark|light>  Switch OS theme',
               '  lang <es|en>        Switch OS language',
               '  report              Open live Playwright E2E report',
@@ -317,7 +317,7 @@ export function TerminalApp() {
     }
 
     if (cmd === 'open') {
-      if (arg === 'guardian' || arg === 'grimoir') {
+      if (arg === 'guardian' || arg === 'grimoir' || arg === 'meden') {
         openApp('projects', { projectId: arg });
         pushLines(raw, [
           locale === 'es'
@@ -351,8 +351,8 @@ export function TerminalApp() {
       }
       pushLines(raw, [
         locale === 'es'
-          ? `Uso: open <${VALID_APPS.join('|')}|guardian|grimoir>`
-          : `Usage: open <${VALID_APPS.join('|')}|guardian|grimoir>`,
+          ? `Uso: open <${VALID_APPS.join('|')}|guardian|grimoir|meden>`
+          : `Usage: open <${VALID_APPS.join('|')}|guardian|grimoir|meden>`,
       ]);
       return;
     }
@@ -448,7 +448,7 @@ export function TerminalApp() {
       let match: string | undefined;
       if (current.startsWith('open ')) {
         const prefix = current.slice(5);
-        const candidates = [...VALID_APPS, 'guardian', 'grimoir', 'cv'];
+        const candidates = [...VALID_APPS, 'guardian', 'grimoir', 'meden', 'cv'];
         const found = candidates.find((c) => c.startsWith(prefix));
         if (found) match = `open ${found}`;
       } else {

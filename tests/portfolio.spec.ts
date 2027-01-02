@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('Saúl Sosa Desktop OS Core Flows', () => {
@@ -129,4 +130,57 @@ test.describe('Saúl Sosa Desktop OS Core Flows', () => {
     await expect(eventsWin.getByTestId('event-detail-mty-techweek-2026')).toBeVisible();
     await expect(eventsWin).toContainText('Monterrey TechWeek');
   });
+
+  for (const lang of ['es', 'en'] as const) {
+    test(`Meden opens from Terminal with autonomy rules and no repo link (${lang})`, async ({ page }) => {
+      await page.goto('/?skipIntro=1', { waitUntil: 'networkidle' });
+      await page.getByTestId('desktop-icon-terminal').click();
+      const terminalInput = page.getByTestId('window-terminal').locator('input');
+      await terminalInput.fill(`lang ${lang}`);
+      await terminalInput.press('Enter');
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await terminalInput.fill('open me');
+      await terminalInput.press('Tab');
+      await expect(terminalInput).toHaveValue('open meden');
+      await terminalInput.press('Enter');
+
+      const projectsWin = page.getByTestId('window-projects');
+      await expect(projectsWin.getByTestId('finder-item-meden')).toHaveAttribute('aria-current', 'true');
+      await expect(projectsWin.getByRole('heading', { name: 'Meden', level: 2 })).toBeVisible();
+
+      const autonomy = projectsWin.getByTestId('autonomy-panel');
+      await expect(autonomy).toContainText(
+        lang === 'es' ? 'está configurado para pedir confirmación' : 'is configured to ask for confirmation'
+      );
+      await expect(autonomy.getByRole('heading', { level: 4 })).toHaveCount(3);
+      await expect(projectsWin.locator('.finder-content a')).toHaveCount(0);
+
+      const diagram = projectsWin.locator(`img[src$="meden-diagram-${lang}.png"]`);
+      await diagram.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => diagram.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+
+      const screenshot = projectsWin.locator('img[src$="meden-telegram.webp"]');
+      await screenshot.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => screenshot.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+
+      const overflow = await projectsWin
+        .locator('.finder-content')
+        .evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+
+      const axe = await new AxeBuilder({ page })
+        .include('[data-testid="window-projects"] .finder-content')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(
+        axe.violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)
+      ).toEqual([]);
+    });
+  }
 });

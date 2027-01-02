@@ -1047,6 +1047,45 @@ input:focus-visible {
   gap: 14px;
 }
 
+.autonomy-intro {
+  margin: 0 0 10px;
+  font-size: 13.2px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.autonomy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+}
+
+.autonomy-level {
+  padding: 11px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.autonomy-level.is-confirm {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.autonomy-level h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.autonomy-level ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
