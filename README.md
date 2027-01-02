@@ -9,7 +9,7 @@ Portafolio interactivo inspirado en un escritorio macOS (**SDET-OS**), construid
 ## Características principales
 
 - **Escritorio interactivo tipo OS:** ventanas arrastrables y redimensionables en desktop, navegación adaptada a móvil, Finder para Sobre mí / Certificados / Eventos, Dock y TopBar con cambio instantáneo de idioma y tema.
-- **Proyectos Open Source & Casos de Estudio:** vista split-pane con arquitectura, problema, solución e impacto de [Guardian](https://github.com/meden2010/guardian) (`v1.4.2`, revisor de PRs con IA en Rust) y [Grimoir](https://github.com/meden2010/grimoir) (reporter HTML offline unificado para Playwright, Vitest, k6 y Lighthouse), además de casos reales de automatización QA y retail/POS.
+- **Proyectos Open Source & Casos de Estudio:** vista split-pane con arquitectura, problema, solución e impacto de [Guardian](https://github.com/meden2010/guardian) (`v1.4.2`, revisor de PRs con IA en Rust) y [Grimoir](https://github.com/meden2010/grimoir) (reporter HTML offline unificado para Playwright, Vitest, k6 y Lighthouse), además de Meden (asistente personal por Telegram sobre Hermes Agent) y casos reales de automatización QA y retail/POS.
 - **Terminal interactiva (`Terminal.sh`):** comandos `help`, `whoami`, `ls`, `cat about`, `open <app>`, `theme`, `lang`, `report`, `contact` — y un **Easter Egg oculto** desbloqueable explorando el sistema (documentado en [EASTER_EGG.md](./EASTER_EGG.md)).
 - **Certificados protegidos:** vistas previas en imagen con marca de agua (sin exponer los PDFs originales en el repositorio).
 - **Calidad y accesibilidad verificadas en CI:**

@@ -22,7 +22,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         'Hola, soy Saúl, ingeniero en Tecnología de Software especializado en QA Automation desde Nuevo León, México.',
         'Empecé en QA manual en GTIM, en proyectos para FEMSA / OXXO, donde por más de tres años validé sistemas críticos de retail de punta a punta: puntos de venta físicos y periféricos (escáneres, pinpads, lectores de INE, básculas, dispositivos Feria e impresoras), flujos Front y Back Office, integraciones con webMethods y MySQL para OXXO Lealtad (Spin Premia), y Jobs masivos de miles a millones de registros (Planchado y Cargas Masivas). Ahí aprendí a entender un sistema complejo a fondo antes de automatizarlo.',
         'Con esa base, en Racing Cargo (ZenIIx) construí desde cero el área de QA: estrategia, más de 220 casos automatizados en Playwright (68 suites con Page Object Model), pruebas de API con Bruno, pipelines en GitHub Actions con una acción propia en Docker, integración automática con Qase TestOps y pruebas de performance con k6. Con eso bajé las regresiones de una semana a 20–30 minutos.',
-        'En mis proyectos personales exploro ideas que nacen de mi trabajo en QA, como Guardian, un revisor de PRs con IA en Rust, y Grimoir, un generador de reportes unificados para pruebas de Playwright, Vitest, k6 y Lighthouse.',
+        'En mis proyectos personales exploro ideas que nacen de mi trabajo en QA, como Guardian, un revisor de PRs con IA en Rust, y Grimoir, un generador de reportes unificados para pruebas de Playwright, Vitest, k6 y Lighthouse. También construí Meden, mi asistente personal por Telegram.',
       ],
       summary:
         'Ingeniero en Tecnología de Software con más de 4 años en QA manual y automatizado en logística B2B y retail/POS. Como primer QA en Racing Cargo, construí el área desde cero, reduciendo los tiempos de regresión en >90% mediante Playwright, Docker, CI/CD y flujos multi-agente con IA.',
@@ -108,6 +108,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'guardian',
         name: 'Guardian',
+        category: 'open-source',
         stack: [
           'Rust',
           'Tokio / Axum',
@@ -163,6 +164,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'grimoir',
         name: 'Grimoir',
+        category: 'open-source',
         stack: ['TypeScript', 'Bun / Node.js', 'Playwright', 'Vitest', 'k6', 'Lighthouse', 'Chart.js'],
         type: 'Open Source · Unified QA Reporter',
         roleStatus: 'Autor y Maintainer · Open Source (v0.1.0, MIT) · Activo',
@@ -198,6 +200,61 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           { src: '/images/projects/grimoir-performance.webp', caption: 'Vista Performance (k6)' },
         ],
         diagram: '/images/projects/grimoir-diagram-es.png',
+      },
+      {
+        id: 'meden',
+        name: 'Meden',
+        category: 'personal',
+        stack: ['Hermes Agent', 'Telegram', 'Notion', 'Obsidian', 'SSH', 'Tailscale', 'Cron'],
+        type: 'Proyecto personal · Asistente con IA',
+        roleStatus: 'Proyecto personal · En uso diario',
+        summary:
+          'Meden es mi asistente personal. Vive en un servidor en casa, le hablo por Telegram con texto o voz y se encarga de tareas, pagos, hábitos y recordatorios. Lo construí sobre Hermes Agent, de Nous Research; mi trabajo fue diseñar la arquitectura, las integraciones y las reglas que definen qué puede hacer solo y cuándo debe pedirme confirmación.',
+        problem:
+          'Mis pendientes, pagos y notas vivían en herramientas distintas, y mantenerlas al día dependía de que me acordara. Un asistente con acceso a todo lo resuelve, pero abre otra pregunta: ¿cuánta autonomía le das a un agente que puede borrar, enviar mensajes o tocar tus finanzas?',
+        solutionIntro: 'Diseñé Meden con una sola entrada y responsabilidades separadas:',
+        solutionItems: [
+          'Una sola conversación: le escribo o le hablo por Telegram y adapta la respuesta, breve y natural en voz, estructurada en texto.',
+          'Acción y conocimiento separados: Notion guarda lo que se hace (tareas, pagos, hábitos y proyectos) y Obsidian lo que se sabe (decisiones y conclusiones). La documentación técnica vive en una bóveda aparte.',
+          'Registro en lenguaje natural: le reporto un gasto y lo registra, convierte entre MXN y USD con el tipo de cambio FIX de Banxico y actualiza el saldo correspondiente.',
+          'Coordinación entre equipos: desde el servidor delega trabajo a agentes de código locales en mi MacBook, por SSH sobre Tailscale.',
+          'Rutinas programadas: resumen matutino, avisos de pagos próximos, check-in de hábitos y planeación semanal.',
+        ],
+        autonomy: {
+          intro:
+            'Meden está configurado para pedir confirmación antes de las acciones delicadas. Es una regla en su prompt de sistema, no un bloqueo por código.',
+          levels: [
+            { title: 'Actúa por su cuenta', items: ['Leer información', 'Resumir', 'Proponer opciones'] },
+            { title: 'Ejecuta si se lo reporto', items: ['Registrar gastos y pagos', 'Marcar hábitos', 'Actualizar tareas'] },
+            {
+              title: 'Pide confirmación',
+              items: ['Borrar información', 'Enviar mensajes externos', 'Hacer otros cambios en finanzas'],
+              requiresConfirmation: true,
+            },
+          ],
+        },
+        impactItems: [
+          'Consulto y actualizo mi día desde una sola conversación, por texto o voz.',
+          'Cada dato tiene un lugar definido: lo accionable en Notion y el conocimiento en Obsidian.',
+          'Aplico el mismo principio que en QA con IA: automatizar lo repetible y mantener a una persona en las decisiones de riesgo.',
+        ],
+        highlights: [
+          'Asistente personal por Telegram, con texto y voz, sobre Hermes Agent.',
+          'Reglas de autonomía configuradas para pedir confirmación en acciones delicadas.',
+        ],
+        architectureNote: 'Telegram → Meden (Hermes Agent) → Notion / Obsidian / agentes de código locales',
+        logo: '/images/projects/meden-logo.svg',
+        screenshots: [
+          {
+            src: '/images/projects/meden-telegram.webp',
+            caption: 'Consulta real por voz en Telegram: Meden transcribe la pregunta, consulta GitHub y responde con audio y texto. Los datos internos están ocultos.',
+            alt: 'Conversación de Telegram con Meden: una nota de voz, su transcripción, la llamada a una herramienta de GitHub y la respuesta en audio y texto, con datos internos ocultos.',
+            portrait: true,
+          },
+        ],
+        diagram: '/images/projects/meden-diagram-es.png',
+        diagramAlt:
+          'Arquitectura de Meden: los mensajes de Telegram y las rutinas programadas llegan a Meden en un servidor en casa. Si la acción es delicada, está configurado para pedir confirmación; después ejecuta en Notion, Obsidian, Banxico o agentes de código locales.',
       },
     ],
     caseStudies: [
@@ -535,12 +592,14 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       },
       labels: {
         openSource: 'Open Source',
+        personalProject: 'Proyecto personal',
         caseStudies: 'Casos de Estudio',
         clientsHeader: 'Clientes y Empresas',
         experienceHeader: 'Trayectoria Profesional',
         problem: 'Problema',
         solution: 'Solución e implementación',
         impact: 'Impacto y resultados',
+        autonomy: 'Reglas de autonomía',
         viewRepo: 'Abrir repositorio en GitHub',
         downloadCv: 'Descargar CV',
         recommendedForLang: 'Recomendado en Español',
@@ -582,7 +641,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         'Hi, I’m Saúl, a Software Technology Engineer specialized in QA Automation based in Nuevo León, Mexico.',
         'I started in manual QA at GTIM on projects for FEMSA / OXXO, where for over three years I validated mission-critical retail systems end to end: physical POS terminals and peripherals (scanners, bank pinpads, ID readers, scales, transit card readers, receipt printers), Front & Back Office flows, webMethods and MySQL integrations for OXXO Loyalty (Spin Premia), and high-volume batch Jobs processing thousands to millions of records. That taught me to understand complex systems deeply before automating them.',
         'With that foundation, at Racing Cargo (ZenIIx) I built the QA area from scratch: strategy, 220+ automated test cases in Playwright (68 suites with Page Object Model), Bruno API tests, GitHub Actions pipelines with a custom Docker Composite Action, automated Qase TestOps reporting, and k6 performance testing — cutting regressions from one week to 20–30 minutes.',
-        'In my personal projects I explore ideas born from day-to-day QA work, such as Guardian, an AI-powered PR reviewer in Rust, and Grimoir, a unified offline HTML test reporter for Playwright, Vitest, k6, and Lighthouse.',
+        'In my personal projects I explore ideas born from day-to-day QA work, such as Guardian, an AI-powered PR reviewer in Rust, and Grimoir, a unified offline HTML test reporter for Playwright, Vitest, k6, and Lighthouse. I also built Meden, my personal assistant over Telegram.',
       ],
       summary:
         'Software Technology Engineer with 4+ years of experience in manual and automated QA across B2B logistics and enterprise retail/POS. As the first QA at Racing Cargo, I built the QA function from scratch, cutting regression times by >90% using Playwright, Docker, CI/CD, and multi-agent AI workflows.',
@@ -668,6 +727,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'guardian',
         name: 'Guardian',
+        category: 'open-source',
         stack: [
           'Rust',
           'Tokio / Axum',
@@ -723,6 +783,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       {
         id: 'grimoir',
         name: 'Grimoir',
+        category: 'open-source',
         stack: ['TypeScript', 'Bun / Node.js', 'Playwright', 'Vitest', 'k6', 'Lighthouse', 'Chart.js'],
         type: 'Open Source · Unified QA Reporter',
         roleStatus: 'Author & Maintainer · Open Source (v0.1.0, MIT) · Active',
@@ -758,6 +819,61 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           { src: '/images/projects/grimoir-performance.webp', caption: 'Performance Tab (k6)' },
         ],
         diagram: '/images/projects/grimoir-diagram-en.png',
+      },
+      {
+        id: 'meden',
+        name: 'Meden',
+        category: 'personal',
+        stack: ['Hermes Agent', 'Telegram', 'Notion', 'Obsidian', 'SSH', 'Tailscale', 'Cron'],
+        type: 'Personal Project · AI Assistant',
+        roleStatus: 'Personal Project · In daily use',
+        summary:
+          'Meden is my personal assistant. It runs on a home server, I talk to it over Telegram by text or voice, and it handles tasks, payments, habits, and reminders. I built it on Hermes Agent by Nous Research; my work was designing the architecture, the integrations, and the rules that define what it can do alone and when it should ask me to confirm.',
+        problem:
+          'My to-dos, payments, and notes lived in separate tools, and keeping them current depended on my remembering to do it. An assistant with access to everything solves that, but raises another question: how much autonomy do you give an agent that can delete things, send messages, or touch your finances?',
+        solutionIntro: 'I designed Meden with a single entry point and separate responsibilities:',
+        solutionItems: [
+          'One conversation: I type or talk over Telegram and it adapts its reply, brief and natural for voice, structured for text.',
+          'Action and knowledge kept apart: Notion holds what gets done (tasks, payments, habits, and projects) and Obsidian holds what is known (decisions and conclusions). Technical documentation lives in a separate vault.',
+          'Natural-language logging: I report an expense and it records it, converts between MXN and USD using the Banxico FIX exchange rate, and updates the matching balance.',
+          'Cross-machine coordination: from the server, it delegates work to local coding agents on my MacBook through SSH over Tailscale.',
+          'Scheduled routines: morning summary, upcoming payment reminders, habit check-in, and weekly planning.',
+        ],
+        autonomy: {
+          intro:
+            'Meden is configured to ask for confirmation before sensitive actions. This is a rule in its system prompt, not a block enforced in code.',
+          levels: [
+            { title: 'Acts on its own', items: ['Read information', 'Summarize', 'Suggest options'] },
+            { title: 'Acts when I report it', items: ['Log expenses and payments', 'Check off habits', 'Update tasks'] },
+            {
+              title: 'Asks for confirmation',
+              items: ['Delete information', 'Send external messages', 'Make other financial changes'],
+              requiresConfirmation: true,
+            },
+          ],
+        },
+        impactItems: [
+          'I check and update my day from a single conversation, by text or voice.',
+          'Every piece of data has a defined home: actionable items in Notion and knowledge in Obsidian.',
+          'I apply the same principle as in AI-assisted QA: automate the repeatable work and keep a person in the risky decisions.',
+        ],
+        highlights: [
+          'Personal assistant over Telegram, by text and voice, built on Hermes Agent.',
+          'Autonomy rules configured to ask for confirmation on sensitive actions.',
+        ],
+        architectureNote: 'Telegram → Meden (Hermes Agent) → Notion / Obsidian / local coding agents',
+        logo: '/images/projects/meden-logo.svg',
+        screenshots: [
+          {
+            src: '/images/projects/meden-telegram.webp',
+            caption: 'Real voice request on Telegram (reply in Spanish): Meden transcribes the question, checks GitHub, and answers with audio and text. Internal details are redacted.',
+            alt: 'Telegram conversation with Meden: a voice note, its transcript, a GitHub tool call, and a reply in audio and Spanish text, with internal details redacted.',
+            portrait: true,
+          },
+        ],
+        diagram: '/images/projects/meden-diagram-en.png',
+        diagramAlt:
+          'Meden architecture: Telegram messages and scheduled routines reach Meden on a home server. If an action is sensitive, it is configured to ask for confirmation; it then acts through Notion, Obsidian, Banxico, or local coding agents.',
       },
     ],
     caseStudies: [
@@ -1094,12 +1210,14 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       },
       labels: {
         openSource: 'Open Source',
+        personalProject: 'Personal Project',
         caseStudies: 'Case Studies',
         clientsHeader: 'Clients & Companies',
         experienceHeader: 'Work Experience',
         problem: 'Problem',
         solution: 'Solution & Architecture',
         impact: 'Impact & Results',
+        autonomy: 'Autonomy rules',
         viewRepo: 'Open GitHub repository',
         downloadCv: 'Download Resume',
         recommendedForLang: 'Recommended in English',
